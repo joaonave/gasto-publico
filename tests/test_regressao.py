@@ -411,3 +411,10 @@ def test_orgao_estadual_nao_ganha_cidade_e_nao_e_postado():
     assert "DE FORTALEZA" not in redacao._manchete_padrao(f)
     assert any("não municipal" in m for m in qa.revisar(f, set()))
     assert any("não municipal" in m for m in qa.revisar(dict(f, orgao="SECRETARIA DO TURISMO"), set()))
+
+
+def test_acervo_respeita_janela_de_6_meses():
+    from robo import acervo, config
+    assert config.IDADE_MAX_DIAS == 180 and acervo._iso("12/08/2026") == "2026-08-12"
+    assert not shows._recente({"dataAssinatura": (HOJE - timedelta(days=200)).isoformat()})
+    assert shows._recente({"dataAssinatura": (HOJE - timedelta(days=150)).isoformat()})

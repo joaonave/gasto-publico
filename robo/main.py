@@ -8,7 +8,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import (card, emendas, emendas_portal, homicidios, itens, municipio, outros_pncp, pix, pncp, pontos,
+from . import (acervo, card, emendas, emendas_portal, homicidios, itens, municipio, outros_pncp, pix, pncp, pontos,
                publicar, qa, ranking, redacao, shows)
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -103,6 +103,14 @@ def executar(data=None):
     except Exception as e:  # noqa: BLE001
         log.append(f"Erro nas emendas (sem ranking e sem Pix hoje): {e}")
 
+    # acervo dos últimos 6 meses: o melhor do período concorre junto com o dia anterior
+    ids = {f["id"] for f in candidatos}
+    vistos = set(estado["vistos"])
+    do_acervo = [f for f in acervo.carregar()["fatos"].values() if f["id"] not in vistos and f["id"] not in ids
+                 and shows._recente({"dataAssinatura": acervo._iso(f.get("data_assinatura"))})]
+    candidatos += do_acervo
+    log.append(f"Acervo (6 meses): {len(do_acervo)} candidatos ainda não publicados")
+
     # poucos candidatos: contratos dos dias anteriores ainda não publicados
     vagas = pontos.TETO_DIA - (estado.get("pub_qtd", 0) if estado.get("pub_dia") == dia else 0)
     alvo = 3 * vagas if vagas >= 3 else 0
@@ -149,7 +157,8 @@ def executar(data=None):
         cod = pop.cod(f) if redacao.eh_municipal(f.get("orgao")) else ""
         cidade = municipio.comentario(f, muni.dados(cod), pop.por_cod.get(cod), hom.de(cod),
                                       getattr(hom, "anos", "")) if cod else ""
-        post["dados_municipio"] = "\n".join(x for x in (itens.linha(f.get("item_confirmado")), cidade) if x)
+        assinado = f"📅 Contrato assinado em {f['data_assinatura']}" if f.get("data_assinatura") else ""
+        post["dados_municipio"] = "\n".join(x for x in (assinado, itens.linha(f.get("item_confirmado")), cidade) if x)
         post["erros"] += qa.conferencia_final(f, post)  # último portão antes do Buffer
         status = "OK" if not post["erros"] else "BLOQUEADO: " + "; ".join(post["erros"])
         hab = f" | R$/hab {f['por_habitante']:.2f}" if f.get("por_habitante") else ""

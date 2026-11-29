@@ -23,7 +23,7 @@ PALAVRAS_EXCLUIR = [r"patroc[ií]nio", r"boat show", r"auto show", r"show ?room"
 PALAVRAS_ESTRUTURA = [r"\bpalco", r"sonoriza", r"ilumina", r"\btenda", r"gerador", r"estrutura"]
 
 VALOR_MINIMO = 200_000  # R$
-IDADE_MAX_DIAS = 90     # só posta contratos assinados nos últimos N dias
+IDADE_MAX_DIAS = 180    # só posta contratos assinados nos últimos N dias (acervo de 6 meses)
 
 # PNCP
 PNCP_BASE = "https://pncp.gov.br/api/consulta/v1/contratos"
