@@ -404,3 +404,10 @@ def test_imagem_vai_no_primeiro_item_da_thread():
     m = publicar._mutacao({"texto_final": "A", "resposta": "B", "card": "cards/x.png"}, "c", "2026-11-29T11:00:00Z")
     thread = m[m.index("thread:"):]
     assert "assets: [{ image: { url:" in thread.split("}, {")[0]
+
+
+def test_orgao_estadual_nao_ganha_cidade_e_nao_e_postado():
+    f = dict(_show(), orgao="ESTADO DO CEARA", municipio="Fortaleza", uf="CE")
+    assert "DE FORTALEZA" not in redacao._manchete_padrao(f)
+    assert any("não municipal" in m for m in qa.revisar(f, set()))
+    assert any("não municipal" in m for m in qa.revisar(dict(f, orgao="SECRETARIA DO TURISMO"), set()))
