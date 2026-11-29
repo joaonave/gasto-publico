@@ -24,6 +24,7 @@ jobs:
           case "$T" in apagar:??????????*) python -m robo.fila --apagar "${T#apagar:}" > dados/diag/fila.txt 2>&1 || true;; *) : > dados/diag/fila.txt;; esac
           python -m robo.fila --listar >> dados/diag/fila.txt 2>&1 || true
           python -m robo.fila --metricas > dados/diag/metricas.json 2> dados/diag/metricas_erro.txt || true
+          python -m robo.fila --schema > dados/diag/schema.txt 2>&1 || true
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

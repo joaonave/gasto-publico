@@ -77,6 +77,18 @@ def apagar_com(trecho):
 if __name__ == "__main__":
     if "--apagar" in sys.argv:
         apagar_com(sys.argv[sys.argv.index("--apagar") + 1])
+    elif "--schema" in sys.argv:
+        q = '{ __schema { types { name inputFields { name type { name kind ofType { name kind ofType { name } } } } } } }'
+        for t in publicar._gql(q)["__schema"]["types"]:
+            if t["inputFields"] and any(k in t["name"].lower() for k in ("thread", "asset", "image", "twitter", "createpost")):
+                print(t["name"], [(f["name"], f["type"].get("name") or (f["type"].get("ofType") or {}).get("name")) for f in t["inputFields"]])
+        q2 = ('query { posts(first: 5, input: { organizationId: %s, filter: { channelIds: [%s] } }) '
+              '{ edges { node { id status text assets { __typename } } } } }')
+        org = publicar._gql("query { account { organizations { id } } }")["account"]["organizations"][0]["id"]
+        try:
+            print(publicar._gql(q2 % (json.dumps(org), json.dumps(publicar.canal_x()["id"]))))
+        except RuntimeError as e:
+            print("assets:", str(e)[:400])
     elif "--metricas" in sys.argv:
         print(json.dumps(metricas(), ensure_ascii=False))
     elif "--listar" in sys.argv:
