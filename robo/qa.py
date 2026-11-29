@@ -22,6 +22,7 @@ _LINK_CONTRATO = re.compile(r"^https://pncp\.gov\.br/app/contratos/(\d{14})/(\d{
 LIMITE_SHOW_SEM_ARTISTA = 1_500_000   # cachê muito alto sem artista: provável pacote/evento inteiro
 LIMITE_SHOW = 5_000_000
 CONTRATOS = ("show", "midia", "inusitada")
+MIN_POR_HAB = {"show": 2.0, "midia": 3.0, "inusitada": 0.3}  # abaixo disso não é notícia (Bauru: R$ 0,91)
 
 
 def _sa(t):
@@ -49,6 +50,10 @@ def revisar(f, manchetes_do_dia):
             motivos.append("valor fora do padrão para um show (provável evento inteiro)")
         if _PACOTE.search(obj) and not f.get("inclui_estrutura"):
             motivos.append("objeto inclui estrutura e a manchete não diz")
+    if tipo in CONTRATOS and f.get("por_habitante") is not None:
+        choca = f["por_habitante"] >= MIN_POR_HAB.get(tipo, 1) or (f.get("pix") and f.get("sem_esgoto", 0) >= 50)
+        if not choca:
+            motivos.append(f"irrelevante para a cidade: R$ {f['por_habitante']:.2f} por morador")
     m = f.get("manchete_padrao") or ""
     if m and m in manchetes_do_dia:
         motivos.append("manchete repetida no dia")

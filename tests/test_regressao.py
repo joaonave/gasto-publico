@@ -390,3 +390,10 @@ def test_rodada_extra_nao_agenda_em_cima_de_post_existente(monkeypatch):
 def _utc():
     from datetime import timezone
     return timezone.utc
+
+
+def test_bauru_show_de_r_0_91_por_morador_nao_e_noticia():
+    f = dict(_show(), por_habitante=0.91, pix={"total": 396_000, "autor": "Dep. X"}, sem_esgoto=3.1)
+    assert any("irrelevante" in m for m in qa.revisar(f, set()))
+    assert not any("irrelevante" in m for m in qa.revisar(dict(f, por_habitante=8.0), set()))
+    assert not any("irrelevante" in m for m in qa.revisar(dict(f, sem_esgoto=97), set()))

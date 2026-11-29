@@ -91,10 +91,12 @@ def executar(data=None):
            f"execução {datetime.now(BRT):%d/%m %H:%M}", ""]
 
     candidatos, linhas, cadastro = [], [], {}
+    pncp_fora = False
     try:
         candidatos += _candidatos_pncp(data, estado, log)
     except Exception as e:  # noqa: BLE001
-        log.append(f"Erro no PNCP: {e}")
+        pncp_fora = True  # já tentou de novo várias vezes: não insiste nos dias anteriores
+        log.append(f"Erro no PNCP (fora do ar?): {str(e)[:200]}")
     try:
         linhas, cadastro, rk = _emendas(estado, dia, log)
         candidatos += rk
@@ -106,7 +108,7 @@ def executar(data=None):
     alvo = 3 * vagas if vagas >= 3 else 0
     base = datetime.strptime(data, "%Y%m%d")
     for k in range(1, DIAS_ATRAS + 1):
-        if len(candidatos) >= alvo:
+        if len(candidatos) >= alvo or pncp_fora:
             break
         d = (base - timedelta(days=k)).strftime("%Y%m%d")
         ids = {f["id"] for f in candidatos}
@@ -196,7 +198,9 @@ def executar(data=None):
     for f, _ in segurados:
         estado["vistos"] += [f["id"]] + f.get("ids_extras", [])
 
-    estado["ultima_rodada"] = dia
+    # fila quase cheia = dia feito; com fonte fora do ar ou poucos posts, as próximas tentativas completam
+    if estado.get("pub_dia") == dia and estado.get("pub_qtd", 0) >= pontos.TETO_DIA - 2:
+        estado["ultima_rodada"] = dia
     SAIDA.mkdir(exist_ok=True)
     arq = SAIDA / f"{data}.md"
     arq.write_text("\n".join(log), encoding="utf-8")

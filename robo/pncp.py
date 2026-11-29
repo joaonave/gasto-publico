@@ -14,14 +14,14 @@ def _get(params):
             print(f"  PNCP conexão: {str(e)[:80]}; nova tentativa")
             time.sleep(15)
             continue
-        if r.status_code == 429:
-            print(f"  PNCP 429, aguardando {config.PNCP_ESPERA_429_SEG}s")
+        if r.status_code == 429 or r.status_code >= 500:  # limite ou PNCP fora do ar: espera e tenta de novo
+            print(f"  PNCP {r.status_code}, aguardando {config.PNCP_ESPERA_429_SEG}s")
             time.sleep(config.PNCP_ESPERA_429_SEG)
             continue
         if r.status_code == 204 or not r.content:
             return None, r.status_code
         return r, r.status_code
-    raise RuntimeError("PNCP: limite de tentativas após 429")
+    raise RuntimeError("PNCP: limite de tentativas (429/5xx)")
 
 
 def contratos_do_dia(data_aaaammdd):
