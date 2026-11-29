@@ -181,10 +181,9 @@ def _linha_pix(f):
     from .shows import valor_manchete
     v = valor_manchete(p["total"]).replace("MILHÕES", "milhões").replace("MILHÃO", "milhão").replace("MIL", "mil")
     # total de 12 meses (não "em junho"): é a soma da janela
-    t = (f"Nos últimos 12 meses, a prefeitura recebeu {v} em \"emenda Pix\" enviada por {p['autor']}, "
-         f"direto no caixa.")
+    t = f"Em 12 meses, a prefeitura recebeu {v} em \"emenda Pix\" de {p['autor']}."
     if f.get("sem_esgoto", 0) >= 50:
-        t += f"\n\nE {f['sem_esgoto']:.0f}% dos moradores seguem sem rede de esgoto."
+        t += f"\n\nE {f['sem_esgoto']:.0f}% seguem sem rede de esgoto (Brasil: 37%)."
     return t
 
 

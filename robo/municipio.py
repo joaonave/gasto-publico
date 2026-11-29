@@ -4,7 +4,6 @@ Consulta por município, só para os posts do dia, com cache em dados/municipios
 Tabelas verificadas em 26/11/2026: SIDRA 6909 (água), 7555 (esgoto), IBGE Cidades pesquisa 10111 (IDHM).
 """
 import json
-import re
 from pathlib import Path
 
 import requests
@@ -84,14 +83,10 @@ def _pct(v):
     return f"{v:.1f}".replace(".", ",") + "%"
 
 
-# cidade com infra boa: ironia em vez de número neutro
-IRONIA = {
-    # contraste, sem afirmar causa (o dado não diz que a infra "sobrou" para o gasto)
-    "show": ["🇩🇰 Parece a Dinamarca: {esg} com rede de esgoto. E tem show.",
-             "Esgoto na rede para {esg} dos moradores. Palco também."],
-    "midia": ["🇩🇰 Parece a Dinamarca: {esg} com rede de esgoto. E com propaganda."],
-    "inusitada": ["🇩🇰 Parece a Dinamarca: {esg} com rede de esgoto. E com requinte."],
-}
+# Censo 2022, Brasil (SIDRA 7555 e 6909): % dos moradores
+BRASIL = {"sem_esgoto": 37.5, "precario": 23.5, "sem_agua": 17.1}
+# só entra no post o que é bem pior que o país
+CORTE = {"esgoto": 50, "precario": 35, "agua": 30}
 
 
 def comentario(f, d, populacao=None, hom=None, anos_hom=""):
@@ -106,26 +101,22 @@ def comentario(f, d, populacao=None, hom=None, anos_hom=""):
         vezes = f"{hom[1]:.1f}".replace(".", ",")
         choque.append((hom[1] * 40, f"🔪 {hom[2]} homicídios em {anos_hom}: {hom[0]:.0f} por 100 mil hab./ano, "
                        f"{vezes}x a média do país (DataSUS)"))
+    # só o que é pior que o Brasil, com a média nacional ao lado (nunca dado positivo como se fosse grave)
     if "esgoto" in d:
         sem = 100 - d["esgoto"]
-        if sem >= 20 and not (f.get("pix") and f.get("sem_esgoto", 0) >= 50):  # já está no post
-            choque.append((sem, f"🚽 {_pct(sem)} dos moradores sem rede de esgoto"))
-    if d.get("precario", 0) >= 5:
-        choque.append((d["precario"], f"💩 {_pct(d['precario'])} despejam em fossa rudimentar, vala, rio ou não têm banheiro"))
+        if sem >= CORTE["esgoto"] and not (f.get("pix") and f.get("sem_esgoto", 0) >= CORTE["esgoto"]):  # já está no post
+            choque.append((sem, f"🚽 {_pct(sem)} dos moradores sem rede de esgoto (Brasil: {_pct(BRASIL['sem_esgoto'])})"))
+    if d.get("precario", 0) >= CORTE["precario"]:
+        choque.append((d["precario"], f"💩 {_pct(d['precario'])} em fossa rudimentar, vala, rio ou sem banheiro "
+                                      f"(Brasil: {_pct(BRASIL['precario'])})"))
     if "agua" in d:
         sem = 100 - d["agua"]
-        if sem >= 10:
-            choque.append((sem, f"🚱 {_pct(sem)} sem água da rede geral"))
+        if sem >= CORTE["agua"]:
+            choque.append((sem, f"🚱 {_pct(sem)} sem água da rede geral (Brasil: {_pct(BRASIL['sem_agua'])})"))
     linhas = [f"📊 {f['municipio'].upper()} ({f.get('uf', '')})"]
     linhas += [l for _, l in sorted(choque, key=lambda x: -x[0])]
-    if any("IBGE" not in l and ("🚽" in l or "💩" in l or "🚱" in l) for _, l in choque):
+    if any(("🚽" in l or "💩" in l or "🚱" in l) for _, l in choque):
         linhas.append("(IBGE, Censo 2022)")
-    elif not choque and d.get("esgoto", 0) >= 90 and d.get("agua", 0) >= 95 and f.get("tipo") in IRONIA and \
-            re.match(r"^(MUNIC[IÍ]PIO|PREFEITURA)( MUNICIPAL)? D[EOA]S? ", (f.get("orgao") or "").upper()):
-        # ironia só quando a própria prefeitura gastou (show, publicidade, compra); emenda recebida não é gasto dela
-        banco = IRONIA[f["tipo"]]
-        frase = banco[sum(map(ord, f.get("id", f["municipio"]))) % len(banco)]
-        linhas += [frase.format(esg=_pct(d["esgoto"])), "(IBGE, Censo 2022)"]
     if "idhm" in d:
         linhas.append(f"IDHM {d['idhm']:.3f}".replace(".", ",") + f", {faixa_idhm(d['idhm'])} (PNUD, 2010)")
     if populacao:

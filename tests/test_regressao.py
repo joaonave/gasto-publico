@@ -216,7 +216,7 @@ def test_falsas_inusitadas(obj):
 def test_pix_fala_dos_12_meses_nao_de_um_mes():
     f = dict(_show(), pix={"autor": "Dep. Fulano (PX-BA)", "total": 500_000, "mes": "202605"}, sem_esgoto=71)
     t = redacao._linha_pix(f)
-    assert "últimos 12 meses" in t and "maio" not in t and "sem finalidade" not in t
+    assert "12 meses" in t and "maio" not in t and "sem finalidade" not in t
 
 
 def test_camara_municipal_nao_e_prefeitura():
@@ -259,10 +259,14 @@ def test_homicidio_cidade_pequena_nao_aparece():
     assert "🔪" not in t
 
 
-def test_ironia_sem_causalidade():
-    for frases in municipio.IRONIA.values():
-        for fr in frases:
-            assert not re.search(r"sobr|resolvid|prioridade", fr, re.IGNORECASE), fr
+def test_dado_positivo_de_saneamento_nunca_aparece():
+    # "Esgoto na rede para 96,9%... Palco também" (Bauru) e "25% sem esgoto", melhor que o Brasil, como se fosse grave
+    for d in ({"esgoto": 96.9, "agua": 99, "idhm": 0.8}, {"esgoto": 75, "agua": 85, "precario": 20}):
+        t = municipio.comentario({"municipio": "X", "uf": "SP", "tipo": "show", "id": "a",
+                                  "orgao": "MUNICIPIO DE X"}, d, 394028)
+        assert not any(s in t for s in ("🚽", "💩", "🚱", "Dinamarca", "Palco", "Esgoto na rede"))
+    t = municipio.comentario({"municipio": "Y", "uf": "MA", "tipo": "show", "id": "a"}, {"esgoto": 12, "agua": 60}, 9000)
+    assert "🚽 88,0% dos moradores sem rede de esgoto (Brasil: 37,5%)" in t and "(Brasil: 17,1%)" in t
 
 
 def test_post_novo_sem_hashtag_nao_e_apagado_da_fila():
@@ -302,7 +306,7 @@ def test_esgoto_nao_repete_no_comentario_quando_esta_no_post():
     f = {"municipio": "Coronel João Pessoa", "uf": "RN", "tipo": "show", "id": "a", "orgao": "MUNICIPIO DE X",
          "pix": {"total": 1}, "sem_esgoto": 96.6}
     t = municipio.comentario(f, {"idhm": 0.578, "agua": 32.6, "esgoto": 3.4, "precario": 82.9}, 4279)
-    assert "🚽" not in t and "💩" in t
+    assert "🚽" not in t and "💩" in t and "(Brasil:" in t
 
 
 # ---------- portão final e agendamento da véspera ----------
