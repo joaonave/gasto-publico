@@ -62,11 +62,14 @@ REPO_RAW = "https://raw.githubusercontent.com/joaonave/gasto-publico/main/"
 def _mutacao(post, canal_id, due, com_imagem=True, com_thread=True):
     partes = [f"text: {json.dumps(post["texto_final"], ensure_ascii=False)}", f"channelId: {json.dumps(canal_id)}",
               "schedulingType: automatic", "mode: customScheduled", f"dueAt: {json.dumps(due)}"]
-    if com_imagem and post.get("card"):
-        partes.append("assets: [{ image: { url: %s } }]" % json.dumps(REPO_RAW + post["card"]))
+    img = ("assets: [{ image: { url: %s } }]" % json.dumps(REPO_RAW + post["card"])) if com_imagem and post.get("card") else ""
+    if img:
+        partes.append(img)
     if com_thread and post.get("resposta"):
-        itens = ", ".join("{ text: %s }" % json.dumps(t, ensure_ascii=False) for t in (post["texto_final"], post["resposta"]))
-        partes.append("metadata: { twitter: { thread: [%s] } }" % itens)
+        # numa thread o Buffer ignora a imagem do nível de cima: ela vai no 1º item (confirmado: assets [] nos enviados)
+        primeiro = "{ text: %s%s }" % (json.dumps(post["texto_final"], ensure_ascii=False), (", " + img) if img else "")
+        segundo = "{ text: %s }" % json.dumps(post["resposta"], ensure_ascii=False)
+        partes.append("metadata: { twitter: { thread: [%s, %s] } }" % (primeiro, segundo))
     return ("mutation { createPost(input: { %s }) { ... on PostActionSuccess { post { id dueAt } } "
             "... on MutationError { message } } }" % ", ".join(partes))
 

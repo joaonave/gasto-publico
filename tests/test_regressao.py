@@ -397,3 +397,10 @@ def test_bauru_show_de_r_0_91_por_morador_nao_e_noticia():
     assert any("irrelevante" in m for m in qa.revisar(f, set()))
     assert not any("irrelevante" in m for m in qa.revisar(dict(f, por_habitante=8.0), set()))
     assert not any("irrelevante" in m for m in qa.revisar(dict(f, sem_esgoto=97), set()))
+
+
+def test_imagem_vai_no_primeiro_item_da_thread():
+    # os posts saíam sem card: com thread, o Buffer ignora "assets" do nível de cima
+    m = publicar._mutacao({"texto_final": "A", "resposta": "B", "card": "cards/x.png"}, "c", "2026-11-29T11:00:00Z")
+    thread = m[m.index("thread:"):]
+    assert "assets: [{ image: { url:" in thread.split("}, {")[0]
