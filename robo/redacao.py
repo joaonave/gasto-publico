@@ -180,8 +180,16 @@ def _linha_pix(f):
         return ""
     from .shows import valor_manchete
     v = valor_manchete(p["total"]).replace("MILHÕES", "milhões").replace("MILHÃO", "milhão").replace("MIL", "mil")
-    # total de 12 meses (não "em junho"): é a soma da janela
-    t = f"Em 12 meses, a prefeitura recebeu {v} em \"emenda Pix\" de {p['autor']}."
+    # Pix perto do contrato (mesmo mês ou até 2 antes): as datas dizem a proximidade, sem afirmar que pagou o show
+    from .pix import mes_extenso
+    ano = int(p.get("mes_contrato", p["mes"])[:4])
+    ini, fim = mes_extenso(p.get("mes_ini", p["mes"]), ano), mes_extenso(p["mes"], ano)
+    quando = f"Em {fim}" if ini == fim else f"Entre {ini} e {fim}"
+    contrato = mes_extenso(p["mes_contrato"], ano) if p.get("mes_contrato") else ""
+    t = f"{quando}, a prefeitura recebeu {v} em \"emenda Pix\" de {p['autor']}."
+    if contrato:
+        t += " No mesmo mês, contratou o show." if contrato == fim and f.get("tipo") == "show" else (
+            f" Em {contrato}, contratou o show." if f.get("tipo") == "show" else "")
     if f.get("sem_esgoto", 0) >= 50:
         t += f"\n\nE {f['sem_esgoto']:.0f}% seguem sem rede de esgoto (Brasil: 37%)."
     return t

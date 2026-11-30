@@ -9,7 +9,7 @@ import pytest
 
 from datetime import datetime
 
-from robo import fila, itens, main, municipio, outros_pncp, publicar, qa, ranking, redacao, shows
+from robo import pix, card, fila, itens, main, municipio, outros_pncp, publicar, qa, ranking, redacao, shows
 
 HOJE = date.today()
 
@@ -213,10 +213,27 @@ def test_falsas_inusitadas(obj):
     assert "inusitada" not in tipos(obj, valor=300_000)
 
 
-def test_pix_fala_dos_12_meses_nao_de_um_mes():
-    f = dict(_show(), pix={"autor": "Dep. Fulano (PX-BA)", "total": 500_000, "mes": "202605"}, sem_esgoto=71)
+def test_pix_so_perto_do_contrato_e_com_datas():
+    # Esperança Nova: "Em 12 meses... recebeu Pix" era longe demais para ligar ao show
+    idx = pix.indice([{"tipo": "Emenda Individual - Transferências Especiais", "natureza": "Município", "municipio": "Esperança Nova",
+                       "uf": "PR", "autor": "FULANO", "ano_mes": am, "pago": 150_000} for am in ("202601", "202609")],
+                     hoje=datetime(2026, 11, 30))
+    cad = {"FULANO": {"cargo": "Dep.", "nome": "Fulano", "partido": "PX", "uf": "PR"}}
+    f = dict(_show(), orgao="MUNICIPIO DE ESPERANCA NOVA", municipio="Esperança Nova", uf="PR", data_assinatura="10/11/2026")
+    pix.anexar(f, idx, cad)
+    assert f["pix"]["total"] == 150_000  # janeiro fica de fora
     t = redacao._linha_pix(f)
-    assert "12 meses" in t and "maio" not in t and "sem finalidade" not in t
+    assert t.startswith("Em setembro,") and "Em novembro, contratou o show." in t and "12 meses" not in t
+    g = dict(f, data_assinatura="10/07/2026"); g.pop("pix")
+    pix.anexar(g, idx, cad)
+    assert "pix" not in g  # Pix depois do contrato não conta
+
+
+def test_card_nao_corta_a_manchete():
+    from PIL import Image
+    f = {"valor_manchete": "R$ 250 MIL", "manchete_padrao": "PREFEITURA DE ESPERANCA NOVA (PR) CONTRATA SHOW DE US AGROBOY POR R$ 250 MIL"}
+    linhas = card._linhas(card._fonte(52), "PREFEITURA DE ESPERANCA NOVA (PR) CONTRATA SHOW DE US AGROBOY POR", 1200 - 140)
+    assert all(card._fonte(52).getlength(l) <= 1060 for l in linhas) and " ".join(linhas).endswith("POR")
 
 
 def test_camara_municipal_nao_e_prefeitura():
