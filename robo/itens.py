@@ -67,11 +67,11 @@ def verificar(f, itens=None):
         return True, "", None
     res = [_resumo(i) for i in itens]
     if tipo == "inusitada":
-        from .outros_pncp import INUSITADA_EXCLUIR
-        rx = re.compile(f.get("item_rx") or "$^", re.IGNORECASE)
+        from .outros_pncp import INUSITADA_EXCLUIR, ITEM_RX
+        rx = re.compile(ITEM_RX.get(f.get("item"), f.get("item_rx") or "$^"), re.IGNORECASE)
         # o item tem que SER a coisa: "Roteiro do Vinho" (unidade: pessoa) não é vinho
         ok = [i for i in res if rx.search(i["descricao"]) and not INUSITADA_EXCLUIR.search(i["descricao"])
-              and not _UN_SERVICO.search(i["unidade"])]
+              and (f.get("item") in ITEM_RX or not _UN_SERVICO.search(i["unidade"]))]
         if not ok:
             return False, f"nenhum item da compra é {f.get('item', '').lower()} (itens: {res[0]['descricao'][:60]})", None
         return True, "", max(ok, key=lambda i: i["total"] or i["quantidade"] * i["unitario"])

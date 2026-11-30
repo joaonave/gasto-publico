@@ -422,3 +422,44 @@ def test_acervo_respeita_janela_de_6_meses():
     assert config.IDADE_MAX_DIAS == 180 and acervo._iso("12/08/2026") == "2026-08-12"
     assert not shows._recente({"dataAssinatura": (HOJE - timedelta(days=200)).isoformat()})
     assert shows._recente({"dataAssinatura": (HOJE - timedelta(days=150)).isoformat()})
+
+
+# ---------- semana 23-29/11/2026 (revisão semanal) ----------
+@pytest.mark.parametrize("obj", [
+    "Contratação de empresa especializada para o fornecimento de armadilhas pesqueiras artesanais (covos), destinadas à "
+    "captura seletiva e sustentável de recursos pesqueiros, incluindo peixes, lagostas, siris, camarões",  # Conde-BA
+    "CONTRATACAO DA BANDA UAU PARA UMA APRESENTACAO MUSICAL NA PRACA DE PONTAL - PROGRAMACAO DA FESTA DA LAGOSTA 2026",
+    "CONTRATACAO DE EMPRESA PARA PRESTACAO DOS SERVICOS PARA A REALIZACAO DAS COMEMORACOES DO EVENTO UMA JOIA DE NATAL 2026",
+    "contratação de show com os artistas FELIPE & FALCÃO, por intermédio da empresa JOIA RARA PRODUÇÕES MUSICAIS LTDA",
+    "Contratação de empresa do ramo pertinente, para apresentação artística da banda BREGA & VINHO",
+    "ABERTURA DE CONCORRÊNCIA ELETRÔNICA PARA RECAPEAMENTO ASFÁLTICO DA ESTRADA DO VINHO (ERS 444).",
+    "execucao do PROJETO DE INDICACAO GEOGRAFICA IG DE VINHOS E ESPUMANTES DE ENCRUZILHADA DO SUL",
+    "AQUISIÇÃO DE FORMA PARCELADA DE ANTIESPUMANTE E HIPOCLORITO DE SÓDIO",
+    "BATERIA PARA HELICÓPTERO",
+    "AQUISIÇÃO DE MOURÕES PARA CERCAMENTO DA ÁREA DE PRESERVAÇÃO NA REGIÃO DO IATE, NO CORUMBAZU",
+])
+def test_falsas_inusitadas_da_semana(obj):
+    assert "inusitada" not in tipos(obj, valor=300_000)
+
+
+def test_item_covo_de_lagosta_nao_confirma_lagosta():
+    covo = [{"descricao": "Armadilha pesqueira artesanal do tipo covo, para captura de lagosta", "quantidade": 200,
+             "unidadeMedida": "Dúzia", "valorUnitarioEstimado": 188.81, "valorTotal": 37762}]
+    f = {"tipo": "inusitada", "item": "LAGOSTA", "item_rx": outros_pncp.INUSITADAS["LAGOSTA"]}
+    assert itens.verificar(f, covo)[0] is False
+
+
+def test_macaiba_carro_blindado_do_prefeito_continua_entrando_e_item_confirma():
+    assert "inusitada" in tipos("Locação de veículo blindado para uso do Chefe do Poder Executivo.", valor=234_000)
+    suv = [{"descricao": "Locação de veículo esportivo (SUV), ano/modelo novo, com blindagem nível III-A, blindado",
+            "quantidade": 12, "unidadeMedida": "Mês", "valorUnitarioEstimado": 19500, "valorTotal": 234000}]
+    f = {"tipo": "inusitada", "item": "CARRO BLINDADO", "item_rx": outros_pncp.INUSITADAS["CARRO BLINDADO"]}
+    assert itens.verificar(f, suv)[0] is True
+    motor = [{"descricao": "COMPRESSOR ODONTOLÓGICO; MOTOR BLINDADO", "quantidade": 1, "unidadeMedida": "Unidade",
+              "valorUnitarioEstimado": 9000, "valorTotal": 9000}]
+    assert itens.verificar(f, motor)[0] is False
+
+
+def test_vinho_e_lagosta_de_verdade_continuam_entrando():
+    assert "inusitada" in tipos("Aquisição de vinhos finos para recepção oficial do gabinete", valor=60_000)
+    assert "inusitada" in tipos("Aquisição de lagosta e camarão para coquetel da posse", valor=60_000)

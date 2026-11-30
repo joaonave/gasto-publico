@@ -22,7 +22,19 @@ INUSITADA_EXCLUIR = re.compile(r"seguran[çc]a p[úu]blica|pol[íi]cia|resgate|s
                                r"merenda|alimenta[çc][ãa]o escolar|PNAE|hospital|\bobras?\b|reforma|engenharia|clube|constru[çc]|"
                                r"passeio|roteiro|tur[íi]stic|excurs|viagem|vinagre|cor vinho|vinho \(cor\)|detergente|"
                                r"aerom[ée]dic|defesa civil|alisadora|brinquedo|g[êe]neros aliment|cesta b[áa]sica|"
-                               r"uniforme|tecido|cadeira|poltrona|tinta", re.IGNORECASE)  # "Roteiro do Vinho" é passeio, não compra de vinho
+                               r"uniforme|tecido|cadeira|poltrona|tinta|"
+                               # casos reais (semana 23-29/11): covo para pescar lagosta (Conde-BA), "Festa da Lagosta"
+                               # (Marataízes), evento "Uma Joia de Natal" e produtora "Joia Rara" (Guaporé, Catanduvas),
+                               # banda "Brega & Vinho" (Araci), "Estrada do Vinho" (Bento Gonçalves), IG de vinhos
+                               # (Encruzilhada do Sul), antiespumante (SAAE), bateria/treino de helicóptero, "região do Iate"
+                               r"armadilha|\bcovos?\b|pesqueir|\bpesca|captura|festa|festival|apresenta[çc][ãa]o art|"
+                               r"apresenta[çc][ãa]o music|\bbandas?\b|cantor|\bdupla\b|\bshows?\b|produ[çc][õo]es musica|"
+                               r"joia de natal|estrada|rodovia|recapeamento|pavimenta|indica[çc][ãa]o geogr|antiespumante|"
+                               r"bateria|treinamento|\bpilotos?\b|apoio t[ée]cnico|regi[ãa]o do iate|cercamento|"
+                               r"suco|n[ée]ctar", re.IGNORECASE)  # "Roteiro do Vinho" é passeio, não compra de vinho
+# No item basta citar a coisa: "Locação de veículo esportivo (SUV)... blindado" (Macaíba) é carro blindado
+# (locação mensal conta: unidade "mês" não descarta carro blindado)
+ITEM_RX = {"CARRO BLINDADO": r"^(?=.*\b(ve[íi]culo|carro|suv|caminhonete|autom[óo]vel|sedan|pick.?up)).*blindad"}
 
 
 def _orgao(f):
