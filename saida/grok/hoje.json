@@ -1,22 +1,27 @@
 {
- "gerado_em": "2026-12-03T23:28-03:00",
+ "gerado_em": "2026-12-03T23:43-03:00",
  "como_usar": {
   "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
   "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
-  "verificador": "git clone https://github.com/joaonave/gasto-publico && cd gasto-publico && pip install requests && python -m robo.verificar respostas.json --historico ../historico.jsonl --registrar (baixa a base sozinho; use git pull todo dia para pegar regras novas)",
-  "formato_respostas_json": [
+  "preparar": "git clone https://github.com/joaonave/gasto-publico && cd gasto-publico && pip install requests (depois, todo dia: git pull)",
+  "buscar_fatos": "python -m robo.buscar \"cidade ou parlamentar\" (não abra o fatos.json: gasta pool)",
+  "posts_do_canal": "python -m robo.verificar posts.json --modo post --historico ../historico.jsonl --registrar --publicar",
+  "respostas": "python -m robo.verificar respostas.json --historico ../historico.jsonl --registrar (não publica)",
+  "formato_json": [
    {
-    "alvo": "link do post no X",
-    "texto": "resposta",
+    "alvo": "link do post/pauta no X",
+    "texto": "texto",
     "fatos": [
      "id do fato"
     ]
    }
   ],
-  "divisao": "O código coleta, calcula e verifica. O Grok lê o X, escolhe os posts-alvo, escreve e entrega ao João. Ninguém publica automaticamente."
+  "divisao": "O código coleta, calcula, verifica e agenda no Buffer. O Grok lê o X, acha as pautas, escreve os posts do canal (publicados pelo verificador) e as respostas (entregues ao João)."
  },
  "regras": [
-  "Resposta em texto normal (sem CAIXA ALTA), até 280 caracteres, sem @ e sem link no texto.",
+  "Post do canal: MANCHETE EM CAIXA ALTA na 1ª linha, comentário em texto normal, #GastoPublico, sem link (o código põe a fonte oficial no 1º comentário). Até 3 por rodada; fato já publicado reprova.",
+  "Resposta a outra conta: texto normal, sem publicar (resposta automática é proibida pelo X).",
+  "Sempre: até 280 caracteres, sem @, sem link no texto.",
   "Só números que estão nos fatos citados (campo numeros). Cite os ids dos fatos usados.",
   "Situação manda no verbo: 'contratado' = contratou/fechou contrato; 'empenhado' = reservou; 'pago' = pagou. Contrato não é pagamento. Publicidade (valor_e_teto) = 'de até'.",
   "Sem palavra de acusação (corrupção, desvio, roubo, superfaturamento, fraude, crime, esquema...).",
@@ -133,1058 +138,83 @@
    "reposts": 0,
    "cliques": 0,
    "metricas_em": "2026-12-03T04:00:20.792Z"
-  },
-  {
-   "enviado": "2026-12-02T21:01:09.796Z",
-   "manchete": "PREFEITURA DE ENTRE RIOS (BA) CONTRATA SHOW DE BANDA MAGNIFICOS POR R$ 430 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2128233027629125652",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.792Z"
-  },
-  {
-   "enviado": "2026-12-02T19:45:21.955Z",
-   "manchete": "PREFEITURA DE SAO JOSE DO DIVINO (PI) CONTRATA SHOW DE FELIPE AMORIM POR R$ 450 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2128213953436115177",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.792Z"
-  },
-  {
-   "enviado": "2026-12-02T18:30:58.771Z",
-   "manchete": "PREFEITURA DE ABREU E LIMA (PE) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 26,79 MILHÕES",
-   "link_x": "https://x.com/2125902334320431104/status/2128195233703743647",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.792Z"
-  },
-  {
-   "enviado": "2026-12-02T17:15:34.316Z",
-   "manchete": "PREFEITURA DE ATALEIA (MG) CONTRATA SHOW DE AMADO BATISTA POR R$ 470 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2128176256311017473",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.792Z"
-  },
-  {
-   "enviado": "2026-12-02T16:02:30.358Z",
-   "manchete": "PREFEITURA DE URUANA DE MINAS (MG) FECHA 2 CONTRATOS DE PUBLICIDADE DE ATÉ R$ 454 MIL CADA",
-   "link_x": "https://x.com/2125902334320431104/status/2128157868721377415",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.792Z"
-  },
-  {
-   "enviado": "2026-12-02T14:45:30.779Z",
-   "manchete": "PREFEITURA DE JOAO LISBOA (MA) CONTRATA SHOW DE REY VAQUEIRO POR R$ 500 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2128138492513235290",
-   "impressoes": 1,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.792Z"
-  },
-  {
-   "enviado": "2026-12-02T13:30:50.405Z",
-   "manchete": "PREFEITURA DE PIRAI DO SUL (PR) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 1,2 MILHÃO",
-   "link_x": "https://x.com/2125902334320431104/status/2128119700831781262",
-   "impressoes": 1,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.792Z"
-  },
-  {
-   "enviado": "2026-12-02T12:15:12.932Z",
-   "manchete": "PREFEITURA DE IRAUCUBA (CE) CONTRATA SHOW DE REY VAQUEIRO POR R$ 600 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2128100669106073624",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.792Z"
-  },
-  {
-   "enviado": "2026-12-02T11:00:24.278Z",
-   "manchete": "R$ 17,3 BILHÕES EM EMENDAS DE BANCADA, COMISSÃO E RELATOR PAGAS EM 2026: SEM NOME DE PARLAMENTAR NO PORTAL",
-   "link_x": "https://x.com/2125902334320431104/status/2128081842729333160",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.792Z"
-  },
-  {
-   "enviado": "2026-12-01T21:01:41.997Z",
-   "manchete": "PREFEITURA DE AREIA BRANCA (RN) CONTRATA SHOW DE REY VAQUEIRO POR R$ 500 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2127870775738741064",
-   "impressoes": 4,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.792Z"
-  },
-  {
-   "enviado": "2026-12-01T19:45:18.311Z",
-   "manchete": "PREFEITURA DE SANTA BARBARA (BA) CONTRATA SHOW DE HENRY FREITAS POR R$ 600 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2127851549900657027",
-   "impressoes": 4,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.792Z"
-  },
-  {
-   "enviado": "2026-12-01T18:30:29.694Z",
-   "manchete": "PREFEITURA DE PORTO DA FOLHA (SE) CONTRATA SHOW DE ZÉ VAQUEIRO O ORIGINAL POR R$ 600 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2127832723779702980",
-   "impressoes": 6,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.792Z"
-  },
-  {
-   "enviado": "2026-12-01T17:15:26.155Z",
-   "manchete": "PREFEITURA DE MATOZINHOS (MG) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 1 MILHÃO",
-   "link_x": "https://x.com/2125902334320431104/status/2127813833825591637",
-   "impressoes": 4,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.792Z"
-  },
-  {
-   "enviado": "2026-12-01T16:02:32.397Z",
-   "manchete": "PREFEITURA DE SANTA MARIA DA VITORIA (BA) CONTRATA SHOW DE LÉO SANTANA POR R$ 650 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2127795489152139385",
-   "impressoes": 2,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.792Z"
-  },
-  {
-   "enviado": "2026-12-01T14:45:14.439Z",
-   "manchete": "PREFEITURA DE BOCA DO ACRE (AM) CONTRATA SHOW DE ICARO E GILMAR POR R$ 650 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2127776035420659841",
-   "impressoes": 1,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.792Z"
-  },
-  {
-   "enviado": "2026-12-01T13:30:23.860Z",
-   "manchete": "PREFEITURA DE IMPERATRIZ (MA) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 4 MILHÕES",
-   "link_x": "https://x.com/2125902334320431104/status/2127757201620045830",
-   "impressoes": 6,
-   "reacoes": 0,
-   "comentarios": 2,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.792Z"
-  },
-  {
-   "enviado": "2026-12-01T12:15:24.416Z",
-   "manchete": "PREFEITURA DE URUARA (PA) CONTRATA SHOW DE HENRY FREITAS POR R$ 700 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2127738329613361315",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.793Z"
-  },
-  {
-   "enviado": "2026-12-01T11:01:04.477Z",
-   "manchete": "EMENDAS PAGAS EM 2026 POR ESTADO: PI LIDERA COM R$ 46,8 MILHÕES POR PARLAMENTAR",
-   "link_x": "https://x.com/2125902334320431104/status/2127719623550218480",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.793Z"
-  },
-  {
-   "enviado": "2026-11-30T19:45:10.757Z",
-   "manchete": "PREFEITURA DE ESPERANCA NOVA (PR) CONTRATA SHOW DE US AGROBOY POR R$ 250 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2127489130649051308",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-11-30T19:45:20.951Z"
-  },
-  {
-   "enviado": "2026-11-30T18:30:45.481Z",
-   "manchete": "PREFEITURA DE SAO MIGUEL DO ARAGUAIA (GO) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 1,48 MILHÃO",
-   "link_x": "https://x.com/2125902334320431104/status/2127470401810805099",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-11-30T18:30:54.506Z"
-  },
-  {
-   "enviado": "2026-11-30T17:15:34.146Z",
-   "manchete": "PREFEITURA DE GUARANTA DO NORTE (MT) CONTRATA SHOW DE CLEBER E CAUAN POR R$ 425 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2127451480047145304",
-   "impressoes": 3,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.793Z"
-  },
-  {
-   "enviado": "2026-11-30T16:02:50.729Z",
-   "manchete": "PREFEITURA DE PORTO VELHO (RO) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 14,94 MILHÕES",
-   "link_x": "https://x.com/2125902334320431104/status/2127433178453254570",
-   "impressoes": 3,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.793Z"
-  },
-  {
-   "enviado": "2026-11-30T14:45:24.824Z",
-   "manchete": "PREFEITURA DE ALVORADA DO NORTE (GO) CONTRATA SHOW DE EDUARDO COSTA POR R$ 550 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2127413691658252368",
-   "impressoes": 3,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.793Z"
-  },
-  {
-   "enviado": "2026-11-30T13:30:43.410Z",
-   "manchete": "PREFEITURA DE CAPIM GROSSO (BA) FECHA 3 CONTRATOS DE PUBLICIDADE DE ATÉ R$ 720 MIL CADA",
-   "link_x": "https://x.com/2125902334320431104/status/2127394895451095516",
-   "impressoes": 2,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.793Z"
-  },
-  {
-   "enviado": "2026-11-30T12:15:06.857Z",
-   "manchete": "PREFEITURA DE ZE DOCA (MA) CONTRATA SHOW DE CALCINHA PRETA POR R$ 600 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2127375867886145797",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.793Z"
-  },
-  {
-   "enviado": "2026-11-30T11:00:36.474Z",
-   "manchete": "RANKING DA \"EMENDA PIX\" EM 2026: DAVI ALCOLUMBRE LIDERA COM R$ 36,1 MILHÕES",
-   "link_x": "https://x.com/2125902334320431104/status/2127357118135046272",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.793Z"
-  },
-  {
-   "enviado": "2026-11-29T18:55:46.502Z",
-   "manchete": "PREFEITURA DE LAJEADO (RS) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 1,9 MILHÃO",
-   "link_x": "https://x.com/2125902334320431104/status/2127114309582938469",
-   "impressoes": 1,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.793Z"
-  },
-  {
-   "enviado": "2026-11-29T18:12:31.263Z",
-   "manchete": "PREFEITURA DE SAO JOAO DAS DUAS PONTES (SP) CONTRATA SHOW DE MARIANA FAGUNDES POR R$ 201 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2127103424822956167",
-   "impressoes": 1,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.793Z"
-  },
-  {
-   "enviado": "2026-11-29T17:27:31.268Z",
-   "manchete": "PREFEITURA DE PORTO DA FOLHA (SE) CONTRATA SHOW DE BRASAS DO FORRÓ POR R$ 200 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2127092100227297586",
-   "impressoes": 1,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.793Z"
-  },
-  {
-   "enviado": "2026-11-29T16:42:31.340Z",
-   "manchete": "PREFEITURA DE ARUANA (GO) CONTRATA SHOW DE CEZAR E PAULINHO POR R$ 250 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2127080775732330801",
-   "impressoes": 1,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.793Z"
-  },
-  {
-   "enviado": "2026-11-29T15:57:31.308Z",
-   "manchete": "PREFEITURA DE ARUANA (GO) CONTRATA SHOW DE PANDA POR R$ 353 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2127069450859905103",
-   "impressoes": 1,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.793Z"
-  },
-  {
-   "enviado": "2026-11-29T15:12:31.283Z",
-   "manchete": "PREFEITURA DE MONTE MOR (SP) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 2,5 MILHÕES",
-   "link_x": "https://x.com/2125902334320431104/status/2127058126293573774",
-   "impressoes": 1,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.793Z"
-  },
-  {
-   "enviado": "2026-11-29T14:26:01.702Z",
-   "manchete": "PREFEITURA DE CAMPO BOM (RS) CONTRATA SHOW DE ARMANDINHO POR R$ 200 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2127046425930293338",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.793Z"
-  },
-  {
-   "enviado": "2026-11-29T13:11:03.940Z",
-   "manchete": "PREFEITURA DE NOVO LINO (AL) CONTRATA SHOW DE HEITOR SANTOS POR R$ 200 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2127027561024610794",
-   "impressoes": 1,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.793Z"
-  },
-  {
-   "enviado": "2026-11-29T11:56:02.768Z",
-   "manchete": "PREFEITURA DE APARECIDA DO RIO DOCE (GO) CONTRATA SHOW DE MARÍLIA TAVARES POR R$ 220 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2127008681371787342",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-11-29T11:56:11.455Z"
-  },
-  {
-   "enviado": "2026-11-29T11:00:14.176Z",
-   "manchete": "EMENDAS PAGAS EM 2026 POR PARTIDO: PSB LIDERA COM R$ 45,0 MILHÕES POR PARLAMENTAR",
-   "link_x": "https://x.com/2125902334320431104/status/2126994637013319704",
-   "impressoes": 3,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.793Z"
-  },
-  {
-   "enviado": "2026-11-28T21:01:09.801Z",
-   "manchete": "PREFEITURA DE JATI (CE) CONTRATA SHOW DE JOÃO GOMES POR R$ 750 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2126783477508943968",
-   "impressoes": 4,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.793Z"
-  },
-  {
-   "enviado": "2026-11-28T19:45:04.554Z",
-   "manchete": "PREFEITURA DE BAURU (SP) CONTRATA SHOW DE PARALAMAS DO SUCESSO POR R$ 360 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2126764329353543751",
-   "impressoes": 7,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.794Z"
-  },
-  {
-   "enviado": "2026-11-28T18:30:50.539Z",
-   "manchete": "PREFEITURA DE SAO JOAO DAS DUAS PONTES (SP) CONTRATA SHOW DE BRUNO & BARRETTO POR R$ 220 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2126745647915114962",
-   "impressoes": 4,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.794Z"
-  },
-  {
-   "enviado": "2026-11-28T17:15:24.248Z",
-   "manchete": "PREFEITURA DE FAXINAL DOS GUEDES (SC) CONTRATA SHOW DE RALF POR R$ 250 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2126726662561603755",
-   "impressoes": 2,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.794Z"
-  },
-  {
-   "enviado": "2026-11-28T16:01:18.818Z",
-   "manchete": "PREFEITURA DE FLOREAL (SP) CONTRATA SHOW E ESTRUTURA DE DIEGO & ARNALDO POR R$ 251 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2126708017181716510",
-   "impressoes": 2,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.794Z"
-  },
-  {
-   "enviado": "2026-11-28T14:45:13.392Z",
-   "manchete": "PREFEITURA DE PORTO DA FOLHA (SE) CONTRATA SHOW DE MULHERES PERDIDAS POR R$ 200 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2126688868602626461",
-   "impressoes": 1,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.794Z"
-  },
-  {
-   "enviado": "2026-11-28T13:57:47.000Z",
-   "manchete": "Região de São João del-Rei nas emendas de @ReginaldoLopes :",
-   "link_x": "https://x.com/2125902334320431104/status/2126676933702230291",
-   "impressoes": 5,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.794Z"
-  },
-  {
-   "enviado": "2026-11-28T13:49:15.829Z",
-   "manchete": "CONTRATO DE R$ 39 MIL DA PREFEITURA DE GUAPORE (RS) INCLUI JOIAS",
-   "link_x": "https://x.com/2125902334320431104/status/2126674786214453528",
-   "impressoes": 1,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.794Z"
-  },
-  {
-   "enviado": "2026-11-28T13:01:09.031Z",
-   "manchete": "FUNDO MUNICIPAL DE DESENVOLVIMENTO CULTURAL DE PIRENÓPOLIS (GO) CONTRATA SHOW DE JOÃO LUCAS E MARCELO POR R$ 237 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2126662678101823894",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.794Z"
-  },
-  {
-   "enviado": "2026-11-28T12:15:10.713Z",
-   "manchete": "PREFEITURA DE CORONEL JOAO PESSOA (RN) CONTRATA SHOW DE ENCANTUS POR R$ 200 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2126651109125067009",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.794Z"
-  },
-  {
-   "enviado": "2026-11-28T11:00:29.569Z",
-   "manchete": "SEN. WEVERTON LIDERA O RANKING DE EMENDAS PAGAS EM 2026: R$ 83,2 MILHÕES",
-   "link_x": "https://x.com/2125902334320431104/status/2126632313865871593",
-   "impressoes": 3,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-03T04:00:20.794Z"
-  },
-  {
-   "enviado": "2026-11-27T22:38:45.542Z",
-   "manchete": "DEP. ADILSON BARROSO (PL-SP) USA A COTA NUM FIM DE SEMANA: R$ 9.000 EM LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES",
-   "link_x": "https://x.com/2125902334320431104/status/2126445650493530481",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-11-28T08:59:30.604Z"
-  },
-  {
-   "enviado": "2026-11-27T21:26:45.575Z",
-   "manchete": "DEP. ZÉ NETO (PT-BA) TEM R$ 658 MIL PAGOS EM EMENDA PARA TRINDADE (GO). ELE É DE BA",
-   "link_x": "https://x.com/2125902334320431104/status/2126427531049832736",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-11-28T08:59:30.604Z"
-  },
-  {
-   "enviado": "2026-11-27T20:14:45.638Z",
-   "manchete": "DEP. TÚLIO GADÊLHA (PSD-PE) USA A COTA NUM FIM DE SEMANA: R$ 13 MIL EM MANUTENÇÃO DE ESCRITÓRIO DE APOIO À ATIVIDADE PARLAMENTAR",
-   "link_x": "https://x.com/2125902334320431104/status/2126409412109607205",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-11-27T20:14:54.509Z"
-  },
-  {
-   "enviado": "2026-11-27T19:05:45.136Z",
-   "manchete": "PREFEITURA DE SENHOR DO BONFIM (BA) PAGA R$ 300 MIL EM SHOW DE DEVINHO NOVAES",
-   "link_x": "https://x.com/2125902334320431104/status/2126392045367353501",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-11-27T19:05:53.937Z"
-  },
-  {
-   "enviado": "2026-11-27T18:32:45.626Z",
-   "manchete": "DEP. ARTHUR LIRA LIDERA O RANKING DE EMENDAS PAGAS EM 2026: R$ 51,3 MILHÕES",
-   "link_x": "https://x.com/2125902334320431104/status/2126383743011107149",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-11-27T18:32:54.537Z"
-  },
-  {
-   "enviado": "2026-11-27T17:50:45.658Z",
-   "manchete": "SEN. VANDERLAN CARDOSO (PSD-GO) TEM R$ 1,56 MILHÃO PAGOS EM EMENDA PARA SETE LAGOAS (MG). ELE É DE GO",
-   "link_x": "https://x.com/2125902334320431104/status/2126373173276946939",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-11-27T17:50:54.481Z"
-  },
-  {
-   "enviado": "2026-11-27T16:38:45.594Z",
-   "manchete": "RAIO-X: DEP. GUSTAVO GAYER (PL-GO) TEVE R$ 30,66 MILHÕES PAGOS EM EMENDAS DESDE 2024",
-   "link_x": "https://x.com/2125902334320431104/status/2126355053749432819",
-   "impressoes": 3,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-11-28T08:59:30.604Z"
-  },
-  {
-   "enviado": "2026-11-27T15:26:45.730Z",
-   "manchete": "DEP. CARLOS HENRIQUE GAGUIM (UNIÃO-TO) TEM O MAIOR GASTO DO DIA NA COTA: R$ 150 MIL EM DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR",
-   "link_x": "https://x.com/2125902334320431104/status/2126336934641369295",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-11-27T15:26:54.689Z"
-  },
-  {
-   "enviado": "2026-11-27T14:14:45.569Z",
-   "manchete": "PREFEITURA DE FRANCO DA ROCHA (SP) PAGA R$ 400 MIL EM SHOW DE BAROES DA PISADINHA",
-   "link_x": "https://x.com/2125902334320431104/status/2126318814732132469",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-11-27T14:14:54.454Z"
-  },
-  {
-   "enviado": "2026-11-27T13:08:55.507Z",
-   "manchete": "SEN. ANGELO CORONEL (REPUBLICANOS-BA) TEM R$ 465 MIL PAGOS EM EMENDA PARA PORTO REAL (RJ). ELE É DE BA",
-   "link_x": "https://x.com/2125902334320431104/status/2126302246849720373",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-11-27T13:09:05.285Z"
-  },
-  {
-   "enviado": "2026-11-27T12:38:01.101Z",
-   "manchete": "RAIO-X: DEP. HUGO MOTTA (REPUBLICANOS-PB) TEVE R$ 252,61 MILHÕES PAGOS EM EMENDAS DESDE 2016",
-   "link_x": "https://x.com/2125902334320431104/status/2126294468986892489",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-11-27T12:38:09.971Z"
   }
  ],
  "destaques": {
   "contratos_recentes_por_morador": [
    {
     "id": "pncp:08158198000148-2-000042/2026",
-    "texto": "MUNICIPIO DE VICOSA (RN) – contrato com TOP PRIMER PRODUCOES MUSICAIS LTDA: Contratação de show artístico do cantor Leo Magalhães para a realização de apresentação musical em comemoração ao 63º aniversário de emancipação política do Mun",
     "valor_txt": "R$ 500.000,00",
     "situacao": "contratado",
-    "data": "24/11/2026",
-    "link": "https://pncp.gov.br/app/contratos/08158198000148/2026/42",
-    "partido": "UNIÃO"
+    "partido": "UNIÃO",
+    "texto": "MUNICIPIO DE VICOSA (RN) – contrato com TOP PRIMER PRODUCOES MUSICAIS LTDA: Contratação de show artístico do c"
    },
    {
     "id": "pncp:01310499000104-2-000073/2026",
-    "texto": "MUNICIPIO DE CLAUDIA (MT) – contrato com REGRAS PRODUCOES ARTISTICAS LTDA: CONTRATAÇÃO DE SHOW ARTÍSTICO COM A DUPLA “DIEGO E ARNALDO”, ARTISTAS DE RENOME NACIONAL, COM APRESENTAÇÃO MUSICAL AO VIVO NAS FESTIVIDADES DE RÉVEILLON 2026/20",
     "valor_txt": "R$ 400.000,00",
     "situacao": "contratado",
-    "data": "24/11/2026",
-    "link": "https://pncp.gov.br/app/contratos/01310499000104/2026/73",
-    "partido": "UNIÃO"
+    "partido": "UNIÃO",
+    "texto": "MUNICIPIO DE CLAUDIA (MT) – contrato com REGRAS PRODUCOES ARTISTICAS LTDA: CONTRATAÇÃO DE SHOW ARTÍSTICO COM A"
    },
    {
     "id": "pncp:95583571000102-2-000089/2026",
-    "texto": "MUNICIPIO DE MARIPA (PR) – contrato com NOVA YORK MUSIC LTDA: Contratação da empresa Nova York Music Ltda para apresentação musical do Cantor Ralf durante a programação Maripá - Um Show de Natal do Município de Maripá-PR, ",
     "valor_txt": "R$ 280.000,00",
     "situacao": "contratado",
-    "data": "27/11/2026",
-    "link": "https://pncp.gov.br/app/contratos/95583571000102/2026/89",
-    "partido": "PL"
+    "partido": "PL",
+    "texto": "MUNICIPIO DE MARIPA (PR) – contrato com NOVA YORK MUSIC LTDA: Contratação da empresa Nova York Music Ltda para"
    },
    {
     "id": "pncp:00163055000112-2-000185/2026",
-    "texto": "MUNICIPIO DE MUNDO NOVO (GO) – contrato com LM PASSOS PRODUCOES ARTISTICAS LTDA: CONTRATAÇÃO DE SHOW ARTÍSTICO COM A CANTORA “LUIZA MARTINS”, PARA APRESENTAÇÃO MUSICAL AO VIVO DURANTE O EVENTO DE INAUGURAÇÃO DAS LUZES NATALINAS 2026, A SER R",
     "valor_txt": "R$ 250.000,00",
     "situacao": "contratado",
-    "data": "24/11/2026",
-    "link": "https://pncp.gov.br/app/contratos/00163055000112/2026/185",
-    "partido": "UNIÃO"
+    "partido": "UNIÃO",
+    "texto": "MUNICIPIO DE MUNDO NOVO (GO) – contrato com LM PASSOS PRODUCOES ARTISTICAS LTDA: CONTRATAÇÃO DE SHOW ARTÍSTICO"
    },
    {
     "id": "pncp:67662437000161-2-000010/2026",
-    "texto": "MUNICIPIO DE EUCLIDES DA CUNHA PAULISTA (SP) – contrato com SATER   SATER LTDA: CONTRATACAO DE SHOW ARTISTICO DO CANTOR E VIOLEIRO  ALMIR SATER   PARA APRESENTACAO NO DIA 29 DE NOVEMBRO DE 2026  EM COMEMORACAO AS FESTIVIDADES DA TRADICIONAL",
     "valor_txt": "R$ 275.000,00",
     "situacao": "contratado",
-    "data": "26/11/2026",
-    "link": "https://pncp.gov.br/app/contratos/67662437000161/2026/10",
-    "partido": "REPUBLICANOS"
-   },
-   {
-    "id": "pncp:01989813000119-2-000060/2026",
-    "texto": "MUNICIPIO DE LAGUNA CARAPA (MS) – contrato com ALBERTO HENRIQUE ARAUJO FONSECA SILVEIRA: Contratação do artista Alberto Fonseca para a prestação de serviços integrados de criação, concepção e direção artística, elaboração e execução cenográfica, dec",
-    "valor_txt": "R$ 236.759,00",
-    "situacao": "contratado",
-    "data": "30/11/2026",
-    "link": "https://pncp.gov.br/app/contratos/01989813000119/2026/60",
-    "partido": "MDB"
-   },
-   {
-    "id": "pncp:76950039000131-2-000102/2026",
-    "texto": "MUNICIPIO DE ENGENHEIRO BELTRAO (PR) – contrato com PRESSAO PRODUCOES ARTISTICAS LTDA: Contratação de empresa para realização de apresentação artística da dupla Pedro Paulo & Alex na cidade de Engenheiro Beltrão, com duração mínima de 1h30m, no di",
-    "valor_txt": "R$ 250.000,00",
-    "situacao": "contratado",
-    "data": "24/11/2026",
-    "link": "https://pncp.gov.br/app/contratos/76950039000131/2026/102",
-    "partido": "PSB"
-   },
-   {
-    "id": "pncp:12356879000198-2-000111/2026",
-    "texto": "MUNICIPIO DE PALMEIRA DOS INDIOS (AL) – contrato com LABOX COMUNICACAO ESTRATEGICA LTDA: Contratação de empresa especializada na prestação de SERVIÇOS DE PUBLICIDADE PARA A PREFEITURA DE PALMEIRA DOS ÍNDIOS/AL.",
-    "valor_txt": "R$ 1.500.000,00",
-    "situacao": "contratado",
-    "data": "25/11/2026",
-    "link": "https://pncp.gov.br/app/contratos/12356879000198/2026/111",
-    "partido": "MDB"
-   },
-   {
-    "id": "pncp:76950039000131-2-000101/2026",
-    "texto": "MUNICIPIO DE ENGENHEIRO BELTRAO (PR) – contrato com M2 PRODUCOES ARTISTICAS LTDA: Contratação de empresa para realização de apresentação artística da dupla Munhoz & Mariano na cidade de Engenheiro Beltrão, com duração mínima de 1h30m, no dia ",
-    "valor_txt": "R$ 245.000,00",
-    "situacao": "contratado",
-    "data": "24/11/2026",
-    "link": "https://pncp.gov.br/app/contratos/76950039000131/2026/101",
-    "partido": "PSB"
-   },
-   {
-    "id": "pncp:06021174000117-2-000022/2026",
-    "texto": "MUNICIPIO DE LAGO VERDE (MA) – contrato com VF SHOWS PRODUCOES LTDA: Contratação de apresentação artística do cantor VITOR FERNANDES, por intermédio de seu representante exclusivo, para integrar a programação das festividades alu",
-    "valor_txt": "R$ 300.000,00",
-    "situacao": "contratado",
-    "data": "27/11/2026",
-    "link": "https://pncp.gov.br/app/contratos/06021174000117/2026/22",
-    "partido": "PP"
-   },
-   {
-    "id": "pncp:12248878000120-2-000008/2026",
-    "texto": "MUNICIPIO DE NOVO LINO (AL) – contrato com HEITOR SANTOS PRODUÇÕES E EVENTOS LTDA: CONTRATAÇÃO DE PROFISSIONAL DO SETOR ARTÍSTICO – CANTOR HEITOR SANTOS – PARA REALIZAÇÃO DE UMA (01) APRESENTAÇÃO MUSICAL EM COMEMORAÇÃO ÀS FESTIVIDADES ALUSIVAS",
-    "valor_txt": "R$ 200.000,00",
-    "situacao": "contratado",
-    "data": "25/11/2026",
-    "link": "https://pncp.gov.br/app/contratos/12248878000120/2026/8",
-    "partido": "MDB"
-   },
-   {
-    "id": "pncp:28741098000157-2-000166/2026",
-    "texto": "MUNICIPIO DE SILVA JARDIM (RJ) – contrato com IMPERADOR BUSINESS SHOW LTDA: Contratação musical do cantor “VITINHO IMPERADOR”, NO DIA 31/12/2026, no evento em comemoração ao \"REVEILLON 2026/2027\".",
-    "valor_txt": "R$ 280.000,00",
-    "situacao": "contratado",
-    "data": "25/11/2026",
-    "link": "https://pncp.gov.br/app/contratos/28741098000157/2026/166",
-    "partido": "MDB"
-   },
-   {
-    "id": "pncp:07533946000162-2-000217/2026",
-    "texto": "MUNICIPIO DE TRAIRI (CE) – contrato com REY VAQUEIRO PRODUCOES ARTISTICAS LTDA: CONTRATAÇÃO DE SERVIÇOS DE APRESENTAÇÃO DE SHOW ARTÍSTICO DO GRUPO MUSICAL ´´BANDA REY VAQUEIRO´´, AO VIVO EM EVENTO A SER REALIZADO NO DIA 01 DO MÊS DE JANEIRO",
-    "valor_txt": "R$ 600.000,00",
-    "situacao": "contratado",
-    "data": "24/11/2026",
-    "link": "https://pncp.gov.br/app/contratos/07533946000162/2026/217",
-    "partido": "PP"
-   },
-   {
-    "id": "pncp:61752215000153-2-000014/2026",
-    "texto": "FUNDO MUNICIPAL DE DESENVOLVIMENTO CULTURAL (GO) – contrato com CONECXOES LTDA: SHOW ARTÍSTICO DA DUPLA JOÃO LUCAS E MARCELO",
-    "valor_txt": "R$ 237.000,00",
-    "situacao": "contratado",
-    "data": "25/11/2026",
-    "link": "https://pncp.gov.br/app/contratos/61752215000153/2026/14",
-    "partido": "PSDB"
-   },
-   {
-    "id": "pncp:45550167000164-2-000156/2026",
-    "texto": "MUNICIPIO DE IGUAPE (SP) – contrato com ALL-GUS PRODUCOES ARTISTICAS LTDA: CONTRATAÇÃO DA DUPLA SERTANEJA DANILO & DAVI, POR INEXIGIBILIDADE DE LICITAÇÃO, PARA A REALIZAÇÃO DE APRESENTAÇÃO ARTÍSTICA DURANTE A PROGRAMAÇÃO OFICIAL DAS CO",
-    "valor_txt": "R$ 220.000,00",
-    "situacao": "contratado",
-    "data": "24/11/2026",
-    "link": "https://pncp.gov.br/app/contratos/45550167000164/2026/156",
-    "partido": "UNIÃO"
+    "partido": "REPUBLICANOS",
+    "texto": "MUNICIPIO DE EUCLIDES DA CUNHA PAULISTA (SP) – contrato com SATER   SATER LTDA: CONTRATACAO DE SHOW ARTISTICO "
    }
   ],
   "emendas_maiores_autores": [
    {
     "id": "emenda:autor:WEVERTON:2026",
-    "texto": "Sen. Weverton (PDT-MA): emendas pagas em 2026",
     "valor_txt": "R$ 83.171.574,50",
     "situacao": "pago",
-    "data": "2026",
-    "link": "https://portaldatransparencia.gov.br/emendas",
-    "partido": "PDT"
+    "partido": "PDT",
+    "texto": "Sen. Weverton (PDT-MA): emendas pagas em 2026"
    },
    {
     "id": "emenda:autor:CONFUCIO MOURA:2026",
-    "texto": "Sen. Confúcio Moura (MDB-RO): emendas pagas em 2026",
     "valor_txt": "R$ 78.763.515,79",
     "situacao": "pago",
-    "data": "2026",
-    "link": "https://portaldatransparencia.gov.br/emendas",
-    "partido": "MDB"
+    "partido": "MDB",
+    "texto": "Sen. Confúcio Moura (MDB-RO): emendas pagas em 2026"
    },
    {
     "id": "emenda:autor:CARLOS FAVARO:2026",
-    "texto": "Sen. Carlos Fávaro (PSD-MT): emendas pagas em 2026",
     "valor_txt": "R$ 78.742.027,16",
     "situacao": "pago",
-    "data": "2026",
-    "link": "https://portaldatransparencia.gov.br/emendas",
-    "partido": "PSD"
-   },
-   {
-    "id": "emenda:autor:CHICO RODRIGUES:2026",
-    "texto": "Sen. Chico Rodrigues (PSB-RR): emendas pagas em 2026",
-    "valor_txt": "R$ 76.735.736,27",
-    "situacao": "pago",
-    "data": "2026",
-    "link": "https://portaldatransparencia.gov.br/emendas",
-    "partido": "PSB"
-   },
-   {
-    "id": "emenda:autor:BETO FARO:2026",
-    "texto": "Sen. Beto Faro (PT-PA): emendas pagas em 2026",
-    "valor_txt": "R$ 76.698.251,24",
-    "situacao": "pago",
-    "data": "2026",
-    "link": "https://portaldatransparencia.gov.br/emendas",
-    "partido": "PT"
-   },
-   {
-    "id": "emenda:autor:DAVI ALCOLUMBRE:2026",
-    "texto": "Sen. Davi Alcolumbre (UNIÃO-AP): emendas pagas em 2026",
-    "valor_txt": "R$ 76.310.928,90",
-    "situacao": "pago",
-    "data": "2026",
-    "link": "https://portaldatransparencia.gov.br/emendas",
-    "partido": "UNIÃO"
-   },
-   {
-    "id": "emenda:autor:IRAJA:2026",
-    "texto": "Sen. Irajá (PSD-TO): emendas pagas em 2026",
-    "valor_txt": "R$ 75.738.173,78",
-    "situacao": "pago",
-    "data": "2026",
-    "link": "https://portaldatransparencia.gov.br/emendas",
-    "partido": "PSD"
-   },
-   {
-    "id": "emenda:autor:ANGELO CORONEL:2026",
-    "texto": "Sen. Angelo Coronel (REPUBLICANOS-BA): emendas pagas em 2026",
-    "valor_txt": "R$ 75.579.031,06",
-    "situacao": "pago",
-    "data": "2026",
-    "link": "https://portaldatransparencia.gov.br/emendas",
-    "partido": "REPUBLICANOS"
-   },
-   {
-    "id": "emenda:autor:MARCELO CASTRO:2026",
-    "texto": "Sen. Marcelo Castro (MDB-PI): emendas pagas em 2026",
-    "valor_txt": "R$ 74.680.845,08",
-    "situacao": "pago",
-    "data": "2026",
-    "link": "https://portaldatransparencia.gov.br/emendas",
-    "partido": "MDB"
-   },
-   {
-    "id": "emenda:autor:FABIANO CONTARATO:2026",
-    "texto": "Sen. Fabiano Contarato (PT-ES): emendas pagas em 2026",
-    "valor_txt": "R$ 74.661.184,12",
-    "situacao": "pago",
-    "data": "2026",
-    "link": "https://portaldatransparencia.gov.br/emendas",
-    "partido": "PT"
-   }
-  ],
-  "cota_maiores_totais": [
-   {
-    "id": "cota:Dep.:GABRIEL MOTA:2026",
-    "texto": "Dep. Gabriel Mota (UNIÃO-RR): cota parlamentar reembolsada em 2026",
-    "valor_txt": "R$ 643.564,57",
-    "situacao": "pago",
-    "data": "2026",
-    "link": "https://www.camara.leg.br/deputados/3724",
-    "partido": "UNIÃO"
-   },
-   {
-    "id": "cota:Dep.:ANTONIO ANDRADE:2026",
-    "texto": "Dep. Antonio Andrade (PSDB-TO): cota parlamentar reembolsada em 2026",
-    "valor_txt": "R$ 607.253,99",
-    "situacao": "pago",
-    "data": "2026",
-    "link": "https://www.camara.leg.br/deputados/3709",
-    "partido": "PSDB"
-   },
-   {
-    "id": "cota:Dep.:EUNICIO OLIVEIRA:2026",
-    "texto": "Dep. Eunício Oliveira (MDB-CE): cota parlamentar reembolsada em 2026",
-    "valor_txt": "R$ 586.911,88",
-    "situacao": "pago",
-    "data": "2026",
-    "link": "https://www.camara.leg.br/deputados/1307",
-    "partido": "MDB"
-   },
-   {
-    "id": "cota:Dep.:FLAVIO NOGUEIRA:2026",
-    "texto": "Dep. Flávio Nogueira (PT-PI): cota parlamentar reembolsada em 2026",
-    "valor_txt": "R$ 579.424,24",
-    "situacao": "pago",
-    "data": "2026",
-    "link": "https://www.camara.leg.br/deputados/3134",
-    "partido": "PT"
-   },
-   {
-    "id": "cota:Dep.:GERALDO RESENDE:2026",
-    "texto": "Dep. Geraldo Resende (UNIÃO-MS): cota parlamentar reembolsada em 2026",
-    "valor_txt": "R$ 570.736,02",
-    "situacao": "pago",
-    "data": "2026",
-    "link": "https://www.camara.leg.br/deputados/1649",
-    "partido": "UNIÃO"
-   },
-   {
-    "id": "cota:Dep.:ZE ADRIANO:2026",
-    "texto": "Dep. Zé Adriano (PP-AC): cota parlamentar reembolsada em 2026",
-    "valor_txt": "R$ 558.100,95",
-    "situacao": "pago",
-    "data": "2026",
-    "link": "https://www.camara.leg.br/deputados/3785",
-    "partido": "PP"
-   },
-   {
-    "id": "cota:Sen.:LAERCIO OLIVEIRA:2026",
-    "texto": "Sen. Laércio Oliveira (PP-SE): cota parlamentar reembolsada em 2026",
-    "valor_txt": "R$ 556.332,90",
-    "situacao": "pago",
-    "data": "2026",
-    "link": "https://www6g.senado.leg.br/transparencia/sen/",
-    "partido": "PP"
-   },
-   {
-    "id": "cota:Dep.:DIEGO GARCIA:2026",
-    "texto": "Dep. Diego Garcia (UNIÃO-PR): cota parlamentar reembolsada em 2026",
-    "valor_txt": "R$ 553.606,63",
-    "situacao": "pago",
-    "data": "2026",
-    "link": "https://www.camara.leg.br/deputados/3043",
-    "partido": "UNIÃO"
-   },
-   {
-    "id": "cota:Sen.:OMAR AZIZ:2026",
-    "texto": "Sen. Omar Aziz (PSD-AM): cota parlamentar reembolsada em 2026",
-    "valor_txt": "R$ 543.757,65",
-    "situacao": "pago",
-    "data": "2026",
-    "link": "https://www6g.senado.leg.br/transparencia/sen/",
-    "partido": "PSD"
-   },
-   {
-    "id": "cota:Dep.:PADRE JOAO:2026",
-    "texto": "Dep. Padre João (PT-MG): cota parlamentar reembolsada em 2026",
-    "valor_txt": "R$ 541.642,54",
-    "situacao": "pago",
-    "data": "2026",
-    "link": "https://www.camara.leg.br/deputados/2305",
-    "partido": "PT"
+    "partido": "PSD",
+    "texto": "Sen. Carlos Fávaro (PSD-MT): emendas pagas em 2026"
    }
   ],
   "cota_maiores_notas": [
    {
     "id": "cota:maior:Dep.:ALEX MANENTE:2026",
-    "texto": "Dep. Alex Manente (CIDADANIA-SP): maior nota da cota em 2026 – Divulgação da atividade parlamentar., JOEL DOS SANTOS JUNIOR - SERVICOS GRAFICOS E EDITORA",
     "valor_txt": "R$ 250.000,00",
     "situacao": "pago",
-    "data": "2026-10-30",
-    "link": "https://www.camara.leg.br/cota-parlamentar/documentos/publ/3011/2026/8171494.pdf",
-    "partido": "CIDADANIA"
+    "partido": "CIDADANIA",
+    "texto": "Dep. Alex Manente (CIDADANIA-SP): maior nota da cota em 2026 – Divulgação da atividade parlamentar., JOEL DOS "
    },
    {
     "id": "cota:maior:Dep.:CARLOS HENRIQUE GAGUIM:2026",
-    "texto": "Dep. Carlos Henrique Gaguim (UNIÃO-TO): maior nota da cota em 2026 – Divulgação da atividade parlamentar., NOVA PRODUCOES LOCACOES E SERVICOS LTDA",
     "valor_txt": "R$ 150.000,00",
     "situacao": "pago",
-    "data": "2026-11-16",
-    "link": "https://www.camara.leg.br/cota-parlamentar/documentos/publ/3023/2026/8178008.pdf",
-    "partido": "UNIÃO"
-   },
-   {
-    "id": "cota:maior:Dep.:SILAS CAMARA:2026",
-    "texto": "Dep. Silas Câmara (REPUBLICANOS-AM): maior nota da cota em 2026 – Locação ou fretamento de aeronaves, AMAZONAVES TAXI AEREO LTDA",
-    "valor_txt": "R$ 149.500,00",
-    "situacao": "pago",
-    "data": "2026-02-19",
-    "link": "https://www.camara.leg.br/cota-parlamentar/documentos/publ/1286/2026/8065824.pdf",
-    "partido": "REPUBLICANOS"
-   },
-   {
-    "id": "cota:maior:Dep.:ANTONIO ANDRADE:2026",
-    "texto": "Dep. Antonio Andrade (PSDB-TO): maior nota da cota em 2026 – Divulgação da atividade parlamentar., PORTO REAL LTDA",
-    "valor_txt": "R$ 126.000,00",
-    "situacao": "pago",
-    "data": "2026-10-20",
-    "link": "https://www.camara.leg.br/cota-parlamentar/documentos/publ/3709/2026/8167039.pdf",
-    "partido": "PSDB"
-   },
-   {
-    "id": "cota:maior:Dep.:LEDA BORGES:2026",
-    "texto": "Dep. Lêda Borges (REPUBLICANOS-GO): maior nota da cota em 2026 – Divulgação da atividade parlamentar., CONTINENTAL EDITORA E GRAFICA LTDA",
-    "valor_txt": "R$ 120.450,00",
-    "situacao": "pago",
-    "data": "2026-10-26",
-    "link": "https://www.camara.leg.br/cota-parlamentar/documentos/publ/3579/2026/8169029.pdf",
-    "partido": "REPUBLICANOS"
-   },
-   {
-    "id": "cota:maior:Dep.:MURILLO GOUVEA:2026",
-    "texto": "Dep. Murillo Gouvea (PSDB-RJ): maior nota da cota em 2026 – Divulgação da atividade parlamentar., MN SOLUTION LTDA",
-    "valor_txt": "R$ 120.000,00",
-    "situacao": "pago",
-    "data": "2026-10-06",
-    "link": "https://www.camara.leg.br/cota-parlamentar/documentos/publ/3606/2026/8163862.pdf",
-    "partido": "PSDB"
-   },
-   {
-    "id": "cota:maior:Dep.:MAURICIO DO VOLEI:2026",
-    "texto": "Dep. Mauricio Do Vôlei (PL-MG): maior nota da cota em 2026 – Divulgação da atividade parlamentar., HG & M SERVICOS GRAFICOS LTDA",
-    "valor_txt": "R$ 110.000,00",
-    "situacao": "pago",
-    "data": "2026-11-09",
-    "link": "https://www.camara.leg.br/cota-parlamentar/documentos/publ/3566/2026/8176846.pdf",
-    "partido": "PL"
-   },
-   {
-    "id": "cota:maior:Dep.:ALFREDINHO:2026",
-    "texto": "Dep. Alfredinho (PT-SP): maior nota da cota em 2026 – Divulgação da atividade parlamentar., LEANDRO DE AQUINO 32891187890",
-    "valor_txt": "R$ 110.000,00",
-    "situacao": "pago",
-    "data": "2026-10-29",
-    "link": "https://www.camara.leg.br/cota-parlamentar/documentos/publ/3505/2026/8175855.pdf",
-    "partido": "PT"
-   },
-   {
-    "id": "cota:maior:Dep.:ANTONIA LUCIA:2026",
-    "texto": "Dep. Antônia Lúcia (MDB-AC): maior nota da cota em 2026 – Divulgação da atividade parlamentar., E.O.PEREIRA",
-    "valor_txt": "R$ 103.000,00",
-    "situacao": "pago",
-    "data": "2026-10-06",
-    "link": "https://www.camara.leg.br/cota-parlamentar/documentos/publ/2258/2026/8162426.pdf",
-    "partido": "MDB"
-   },
-   {
-    "id": "cota:maior:Dep.:MARCIO MARINHO:2026",
-    "texto": "Dep. Márcio Marinho (REPUBLICANOS-BA): maior nota da cota em 2026 – Divulgação da atividade parlamentar., PRESSGRAF IMPORTACAO TECNOLOGIA E SERVICOS GRAFICOS LTDA",
-    "valor_txt": "R$ 100.000,00",
-    "situacao": "pago",
-    "data": "2026-10-20",
-    "link": "https://www.camara.leg.br/cota-parlamentar/documentos/publ/1987/2026/8168278.pdf",
-    "partido": "REPUBLICANOS"
+    "partido": "UNIÃO",
+    "texto": "Dep. Carlos Henrique Gaguim (UNIÃO-TO): maior nota da cota em 2026 – Divulgação da atividade parlamentar., NOV"
    }
   ]
  },
