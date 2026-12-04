@@ -33,6 +33,11 @@ jobs:
         env:
           BUFFER_KEY: ${{ secrets.BUFFER_KEY }}
         run: python -u -m robo.grok
+      - name: Base de fatos na release "grok" (fora do histórico do git)
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          gh release view grok >/dev/null 2>&1 || gh release create grok --title "Base de fatos do Grok" --notes "Atualizada todo dia pelo workflow do Grok."
+          gh release upload grok saida/grok/fatos.json --clobber
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

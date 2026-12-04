@@ -59,6 +59,13 @@ def camara(ano):
     return {k: dict(meta[k], **v) for k, v in g.items()}
 
 
+def _parecido(k, sens):
+    """Nome do CEAPS x nome parlamentar ("WEVERTON ROCHA" x "WEVERTON"): um contido no outro, sem ambiguidade."""
+    t = set(k.split())
+    achados = [c for kk, c in sens.items() if set(kk.split()) <= t or t <= set(kk.split())]
+    return achados[0] if len(achados) == 1 else {}
+
+
 def senado(ano, cadastro):
     r = requests.get(SENADO.format(ano=ano), timeout=300)
     r.raise_for_status()
@@ -73,9 +80,10 @@ def senado(ano, cadastro):
         _somar(g, k, _num(ln.get("VALOR_REEMBOLSADO")),
                {"tipo": (ln.get("TIPO_DESPESA") or "")[:80], "fornecedor": ln.get("FORNECEDOR", ""),
                 "data": ln.get("DATA", ""), "link": ""})
+    sens = {kk: c for kk, c in cadastro.items() if c.get("cargo") == "Sen."}
     out = {}
     for k, v in g.items():
-        c = cadastro.get(k, {})
+        c = cadastro.get(k) or _parecido(k, sens)
         out[k] = dict(v, nome=c.get("nome") or k.title(), partido=c.get("partido", ""), uf=c.get("uf", ""),
                       cargo="Sen.", link=LINK_SENADO)
     return out

@@ -21,6 +21,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 PASTA = RAIZ / "saida" / "grok"
 BRT = timezone(timedelta(hours=-3))
 RAW = "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/"
+BASE_URL = "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json"  # fora do git (14 MB/dia)
 LINK_EMENDAS = ranking.LINK
 MIN_DESTINO = 100_000      # emenda autor → município: só a partir deste valor no ano
 MAX_DESTINO = 15_000       # teto de linhas autor → município na base
@@ -184,7 +185,11 @@ def desempenho(log):
                     "link_x": p.get("externalLink"), "impressoes": m.get("Impressions"), "reacoes": m.get("Reactions"),
                     "comentarios": m.get("Comments"), "reposts": m.get("Reposts"), "cliques": m.get("Clicks"),
                     "metricas_em": p.get("metricsUpdatedAt")})
-    return sorted(out, key=lambda x: x["enviado"] or "", reverse=True)
+    out.sort(key=lambda x: x["enviado"] or "", reverse=True)
+    if out and not any(x["impressoes"] for x in out):
+        log.append("AVISO: impressões zeradas em todos os posts. O Buffer só lê as métricas logo após o envio; "
+                   "não tire conclusão daqui. Use o que for público no X.")
+    return out
 
 
 def destaques(fatos):
@@ -236,9 +241,11 @@ def gerar():
     hoje = {
         "gerado_em": agora.isoformat(timespec="minutes"),
         "como_usar": {
-            "base_de_fatos": RAW + "fatos.json",
+            "base_de_fatos": BASE_URL,
+            "resumo_do_dia": RAW + "hoje.json",
             "verificador": "git clone https://github.com/joaonave/gasto-publico && cd gasto-publico && "
-                           "pip install requests && python -m robo.verificar respostas.json --historico ../historico.jsonl --registrar",
+                           "pip install requests && python -m robo.verificar respostas.json --historico ../historico.jsonl --registrar "
+                           "(baixa a base sozinho; use git pull todo dia para pegar regras novas)",
             "formato_respostas_json": [{"alvo": "link do post no X", "texto": "resposta", "fatos": ["id do fato"]}],
             "divisao": "O código coleta, calcula e verifica. O Grok lê o X, escolhe os posts-alvo, escreve e entrega "
                        "ao João. Ninguém publica automaticamente.",

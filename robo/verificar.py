@@ -1,7 +1,7 @@
 """Verificador das respostas escritas pelo Grok. Sem IA: regras fixas contra a base de fatos.
 
 Entrada (JSON): [{"alvo": "link do post", "texto": "...", "fatos": ["pncp:...", "mun:3106200"]}, ...]
-Uso: python -m robo.verificar respostas.json [--base fatos.json|URL] [--historico historico.jsonl] [--registrar]
+Uso: python -m robo.verificar respostas.json [--base fatos.json|URL, padrão: a do dia no GitHub] [--historico historico.jsonl] [--registrar]
 Saída: cada resposta com APROVADA ou REPROVADA e os motivos. Código de saída 1 se alguma for reprovada.
 --registrar grava as aprovadas no histórico (usado no equilíbrio entre partidos da semana).
 """
@@ -73,8 +73,11 @@ def numeros_do_texto(texto):
     return achados
 
 
+BASE_URL = "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json"
+
+
 def carregar_base(origem=None):
-    origem = str(origem or BASE_PADRAO)
+    origem = str(origem or (BASE_PADRAO if BASE_PADRAO.exists() else BASE_URL))
     if origem.startswith("http"):
         import requests
         d = requests.get(origem, timeout=120).json()
