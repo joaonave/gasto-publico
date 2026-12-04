@@ -67,3 +67,26 @@ def test_equilibrio_entre_partidos():
 
 def test_ano_e_data_nao_sao_numeros_de_valor():
     assert motivos("Em 2026, contrato de R$ 500 mil assinado em 24/11/2026.", ["pncp:x-1"]) == []
+
+
+def post(texto, fatos, publicados=frozenset()):
+    return verificar.verificar({"texto": texto, "fatos": fatos}, BASE, Counter(), "post", publicados)
+
+
+def test_post_do_canal_correto_passa():
+    assert post("PREFEITURA DE VIÇOSA (RN) CONTRATA SHOW DE R$ 500 MIL\n\nDá R$ 59,17 por morador.\n\n#GastoPublico",
+                ["pncp:x-1"]) == []
+
+
+def test_post_do_canal_regras():
+    assert any("manchete" in m for m in post("Prefeitura contrata show de R$ 500 mil\n\nOk.\n\n#GastoPublico", ["pncp:x-1"]))
+    assert any("comentário em CAIXA ALTA" in m for m in post("SHOW DE R$ 500 MIL\n\nDÁ PRA ACREDITAR?\n#GastoPublico", ["pncp:x-1"]))
+    assert any("#GastoPublico" in m for m in post("SHOW DE R$ 500 MIL\n\nPrioridades.", ["pncp:x-1"]))
+    assert any("já publicado" in m for m in post("SHOW DE R$ 500 MIL\n\nPrioridades.\n#GastoPublico", ["pncp:x-1"], {"pncp:x-1"}))
+    assert any("pagou" in m for m in post("PREFEITURA PAGA R$ 500 MIL EM SHOW\n\nPrioridades.\n#GastoPublico", ["pncp:x-1"]))
+
+
+def test_busca_sem_abrir_a_base():
+    from robo import buscar
+    assert [f["id"] for f in buscar.buscar(BASE, "vicosa")] == ["pncp:x-1"]
+    assert buscar.buscar(BASE, "fulano", "emenda")[0]["id"] == "emenda:autor:FULANO:2026"

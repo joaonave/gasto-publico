@@ -27,7 +27,10 @@ MIN_DESTINO = 100_000      # emenda autor → município: só a partir deste val
 MAX_DESTINO = 15_000       # teto de linhas autor → município na base
 
 REGRAS = [
-    "Resposta em texto normal (sem CAIXA ALTA), até 280 caracteres, sem @ e sem link no texto.",
+    "Post do canal: MANCHETE EM CAIXA ALTA na 1ª linha, comentário em texto normal, #GastoPublico, sem link "
+    "(o código põe a fonte oficial no 1º comentário). Até 3 por rodada; fato já publicado reprova.",
+    "Resposta a outra conta: texto normal, sem publicar (resposta automática é proibida pelo X).",
+    "Sempre: até 280 caracteres, sem @, sem link no texto.",
     "Só números que estão nos fatos citados (campo numeros). Cite os ids dos fatos usados.",
     "Situação manda no verbo: 'contratado' = contratou/fechou contrato; 'empenhado' = reservou; "
     "'pago' = pagou. Contrato não é pagamento. Publicidade (valor_e_teto) = 'de até'.",
@@ -145,6 +148,8 @@ def fatos_municipios(cods, pop, hom, muni_cache, pref):
     for cod in sorted(c for c in cods if c):
         d = muni_cache.get(cod, {})
         h = hom.de(cod) if hom.ok else None
+        if h and h[2] < 15:
+            h = None  # cidade pequena oscila: mesma regra do 1º comentário do robô (15+ óbitos no período)
         nums = {"populacao": pop.por_cod.get(cod), "idhm": d.get("idhm"),
                 "pct_sem_esgoto": round(100 - d["esgoto"], 1) if "esgoto" in d else None,
                 "pct_sem_agua": round(100 - d["agua"], 1) if "agua" in d else None,
@@ -186,6 +191,7 @@ def desempenho(log):
                     "comentarios": m.get("Comments"), "reposts": m.get("Reposts"), "cliques": m.get("Clicks"),
                     "metricas_em": p.get("metricsUpdatedAt")})
     out.sort(key=lambda x: x["enviado"] or "", reverse=True)
+    out = out[:10]  # resumo enxuto: cada KB lido gasta pool do Grok
     if out and not any(x["impressoes"] for x in out):
         log.append("AVISO: impressões zeradas em todos os posts. O Buffer só lê as métricas logo após o envio; "
                    "não tire conclusão daqui. Use o que for público no X.")
@@ -200,11 +206,10 @@ def destaques(fatos):
     def top(tipo, n, situacao=None):
         xs = [f for f in fatos if f["tipo"] == tipo and (situacao is None or f["situacao"] == situacao)]
         return sorted(xs, key=lambda f: -(f["valor"] or 0))[:n]
-    resumo = lambda f: {k: f[k] for k in ("id", "texto", "valor_txt", "situacao", "data", "link", "partido")}  # noqa: E731
-    return {"contratos_recentes_por_morador": [resumo(f) for f in novos[:15]],
-            "emendas_maiores_autores": [resumo(f) for f in top("emenda_autor", 10, "pago")],
-            "cota_maiores_totais": [resumo(f) for f in top("cota_total", 10)],
-            "cota_maiores_notas": [resumo(f) for f in top("cota_nota", 10)]}
+    resumo = lambda f: {k: f[k] for k in ("id", "valor_txt", "situacao", "partido")} | {"texto": f["texto"][:110]}  # noqa: E731
+    return {"contratos_recentes_por_morador": [resumo(f) for f in novos[:5]],
+            "emendas_maiores_autores": [resumo(f) for f in top("emenda_autor", 3, "pago")],
+            "cota_maiores_notas": [resumo(f) for f in top("cota_nota", 2)]}
 
 
 def gerar():
@@ -243,12 +248,14 @@ def gerar():
         "como_usar": {
             "base_de_fatos": BASE_URL,
             "resumo_do_dia": RAW + "hoje.json",
-            "verificador": "git clone https://github.com/joaonave/gasto-publico && cd gasto-publico && "
-                           "pip install requests && python -m robo.verificar respostas.json --historico ../historico.jsonl --registrar "
-                           "(baixa a base sozinho; use git pull todo dia para pegar regras novas)",
-            "formato_respostas_json": [{"alvo": "link do post no X", "texto": "resposta", "fatos": ["id do fato"]}],
-            "divisao": "O código coleta, calcula e verifica. O Grok lê o X, escolhe os posts-alvo, escreve e entrega "
-                       "ao João. Ninguém publica automaticamente.",
+            "preparar": "git clone https://github.com/joaonave/gasto-publico && cd gasto-publico && pip install requests "
+                        "(depois, todo dia: git pull)",
+            "buscar_fatos": "python -m robo.buscar \"cidade ou parlamentar\" (não abra o fatos.json: gasta pool)",
+            "posts_do_canal": "python -m robo.verificar posts.json --modo post --historico ../historico.jsonl --registrar --publicar",
+            "respostas": "python -m robo.verificar respostas.json --historico ../historico.jsonl --registrar (não publica)",
+            "formato_json": [{"alvo": "link do post/pauta no X", "texto": "texto", "fatos": ["id do fato"]}],
+            "divisao": "O código coleta, calcula, verifica e agenda no Buffer. O Grok lê o X, acha as pautas, "
+                       "escreve os posts do canal (publicados pelo verificador) e as respostas (entregues ao João).",
         },
         "regras": REGRAS,
         "desempenho_7_dias": desempenho(log),

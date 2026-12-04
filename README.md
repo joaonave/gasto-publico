@@ -19,6 +19,11 @@ em texto normal. Ninguém publica automaticamente.
 - `python -m robo.grok` (workflow "Arquivo diário do Grok", 06:13): gera `saida/grok/hoje.json` (desempenho no Buffer,
   destaques, regras) e `saida/grok/fatos.json` (base de fatos: contratos PNCP = contratado; emendas do Portal = pago
   ou empenhado; cota da Câmara/Senado = pago; indicadores IBGE/PNUD/DataSUS; partido do prefeito pelo TSE 2024).
-- `python -m robo.verificar respostas.json --historico historico.jsonl --registrar`: reprova resposta com mais de 280
+- `python -m robo.buscar "cidade ou parlamentar"`: acha os fatos (id, números, link) sem abrir a base inteira.
+- `python -m robo.verificar posts.json --modo post --historico historico.jsonl --registrar --publicar`: post do
+  próprio canal (manchete em CAIXA ALTA + comentário + #GastoPublico); fato já publicado reprova; até 3 por rodada;
+  agenda no Buffer com a fonte oficial no 1º comentário (precisa de BUFFER_KEY no ambiente do Grok).
+- `python -m robo.verificar respostas.json --historico historico.jsonl --registrar`: resposta a outra conta (não
+  publica: resposta automática é proibida pelo X). Reprova resposta com mais de 280
   caracteres, @, link, CAIXA ALTA, palavra de acusação, "pagou" quando o fato não está pago, publicidade sem "até",
   número que não está nos fatos citados, ou partido acima de 40% das respostas da semana.
