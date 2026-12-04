@@ -1,12 +1,11 @@
 {
- "gerado_em": "2026-12-03T23:43-03:00",
+ "gerado_em": "2026-12-03T23:52-03:00",
  "como_usar": {
   "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
   "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
   "preparar": "git clone https://github.com/joaonave/gasto-publico && cd gasto-publico && pip install requests (depois, todo dia: git pull)",
   "buscar_fatos": "python -m robo.buscar \"cidade ou parlamentar\" (não abra o fatos.json: gasta pool)",
   "posts_do_canal": "python -m robo.verificar posts.json --modo post --historico ../historico.jsonl --registrar --publicar",
-  "respostas": "python -m robo.verificar respostas.json --historico ../historico.jsonl --registrar (não publica)",
   "formato_json": [
    {
     "alvo": "link do post/pauta no X",
@@ -16,11 +15,10 @@
     ]
    }
   ],
-  "divisao": "O código coleta, calcula, verifica e agenda no Buffer. O Grok lê o X, acha as pautas, escreve os posts do canal (publicados pelo verificador) e as respostas (entregues ao João)."
+  "divisao": "O código coleta, calcula, verifica e agenda no Buffer. O Grok lê o X, acha as pautas, escreve até 3 posts do canal, publicados pelo verificador. Sem respostas a outras contas."
  },
  "regras": [
   "Post do canal: MANCHETE EM CAIXA ALTA na 1ª linha, comentário em texto normal, #GastoPublico, sem link (o código põe a fonte oficial no 1º comentário). Até 3 por rodada; fato já publicado reprova.",
-  "Resposta a outra conta: texto normal, sem publicar (resposta automática é proibida pelo X).",
   "Sempre: até 280 caracteres, sem @, sem link no texto.",
   "Só números que estão nos fatos citados (campo numeros). Cite os ids dos fatos usados.",
   "Situação manda no verbo: 'contratado' = contratou/fechou contrato; 'empenhado' = reservou; 'pago' = pagou. Contrato não é pagamento. Publicidade (valor_e_teto) = 'de até'.",
