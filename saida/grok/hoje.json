@@ -1,8 +1,9 @@
 {
- "gerado_em": "2026-12-03T23:27-03:00",
+ "gerado_em": "2026-12-03T23:28-03:00",
  "como_usar": {
-  "base_de_fatos": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/fatos.json",
-  "verificador": "git clone https://github.com/joaonave/gasto-publico && cd gasto-publico && pip install requests && python -m robo.verificar respostas.json --historico ../historico.jsonl --registrar",
+  "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
+  "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
+  "verificador": "git clone https://github.com/joaonave/gasto-publico && cd gasto-publico && pip install requests && python -m robo.verificar respostas.json --historico ../historico.jsonl --registrar (baixa a base sozinho; use git pull todo dia para pegar regras novas)",
   "formato_respostas_json": [
    {
     "alvo": "link do post no X",
