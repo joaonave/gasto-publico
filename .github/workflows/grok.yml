@@ -43,4 +43,6 @@ jobs:
       - name: Avisar falha
         if: failure()
         env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
-        run: gh issue create --title "Arquivo do Grok falhou – $(TZ=America/Sao_Paulo date +%F)" --body "@joaonave execução: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+        run: |
+          gh issue create --title "Arquivo do Grok falhou – $(TZ=America/Sao_Paulo date +%F)" \
+            --body "@joaonave execução: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
