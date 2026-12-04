@@ -43,7 +43,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add saida/grok dados/prefeitos.json 2>/dev/null || git add saida/grok
           git diff --cached --quiet || git commit -m "Arquivo diário do Grok"
-          git pull --rebase -X theirs origin main
+          git pull --rebase --autostash -X theirs origin main
           git push
       - name: Avisar falha
         if: failure()
