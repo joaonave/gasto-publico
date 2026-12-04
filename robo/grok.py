@@ -29,7 +29,6 @@ MAX_DESTINO = 15_000       # teto de linhas autor → município na base
 REGRAS = [
     "Post do canal: MANCHETE EM CAIXA ALTA na 1ª linha, comentário em texto normal, #GastoPublico, sem link "
     "(o código põe a fonte oficial no 1º comentário). Até 3 por rodada; fato já publicado reprova.",
-    "Resposta a outra conta: texto normal, sem publicar (resposta automática é proibida pelo X).",
     "Sempre: até 280 caracteres, sem @, sem link no texto.",
     "Só números que estão nos fatos citados (campo numeros). Cite os ids dos fatos usados.",
     "Situação manda no verbo: 'contratado' = contratou/fechou contrato; 'empenhado' = reservou; "
@@ -252,10 +251,9 @@ def gerar():
                         "(depois, todo dia: git pull)",
             "buscar_fatos": "python -m robo.buscar \"cidade ou parlamentar\" (não abra o fatos.json: gasta pool)",
             "posts_do_canal": "python -m robo.verificar posts.json --modo post --historico ../historico.jsonl --registrar --publicar",
-            "respostas": "python -m robo.verificar respostas.json --historico ../historico.jsonl --registrar (não publica)",
             "formato_json": [{"alvo": "link do post/pauta no X", "texto": "texto", "fatos": ["id do fato"]}],
             "divisao": "O código coleta, calcula, verifica e agenda no Buffer. O Grok lê o X, acha as pautas, "
-                       "escreve os posts do canal (publicados pelo verificador) e as respostas (entregues ao João).",
+                       "escreve até 3 posts do canal, publicados pelo verificador. Sem respostas a outras contas.",
         },
         "regras": REGRAS,
         "desempenho_7_dias": desempenho(log),
