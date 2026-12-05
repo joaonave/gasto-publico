@@ -1,0 +1,46 @@
+"""Posts de substância: quem recebe (com porquê) e área (anos fechados, sem relator)."""
+from robo import auditoria as A
+from robo import redacao, temas
+
+CAD = {}
+
+
+def _linha(fav, cod, v, codigo, nat="Sociedade Empresária Limitada", ano="2026", autor="BANCADA DE MINAS GERAIS"):
+    return dict(ano=ano, pago=v, natureza=nat, favorecido=fav, cod_favorecido=cod, codigo=codigo, autor=autor,
+                municipio="BRASILIA", uf="DF", tipo="Emenda de Bancada")
+
+
+def test_quem_recebe_tem_porque_e_nome_unico():
+    linhas = [_linha("GENERAL MOTORS DO BRASIL LTDA", "1", 71e6, "E1"),
+              _linha("GENERAL MOTORS DO NORDESTE LTDA", "2", 1e6, "E2")]
+    funcoes = [dict(codigo="E1", acao="AQUISICAO DE VIATURAS", empenhado=71e6, ano="2025", funcao="Segurança pública")]
+    f = temas.favorecidos(linhas, funcoes, CAD, "2026")[0]
+    assert f["manchete_padrao"].startswith("GENERAL MOTORS DO BRASIL RECEBEU R$ 71 MILHÕES")
+    post = redacao.montar(f, True)
+    assert "Para quê: Aquisicao de viaturas" in post["corpo_sem_link"] and not post["erros"]
+
+
+def test_quem_recebe_sem_porque_nao_vira_post():
+    linhas = [_linha("XYZ MAQUINAS LTDA", "9", 50e6, "SEM")]
+    assert temas.favorecidos(linhas, [], CAD, "2026") == []
+
+
+def test_area_exclui_relator_e_ano_aberto():
+    f = [dict(ano="2024", tipo="Emenda de Bancada", funcao="Segurança pública", empenhado=500e6),
+         dict(ano="2025", tipo="Emenda de Bancada", funcao="Segurança pública", empenhado=200e6),
+         dict(ano="2025", tipo="Emenda de Relator", funcao="Segurança pública", empenhado=900e6)]
+    r = temas.areas(f, 2025)[0]
+    assert r["manchete_padrao"] == "EMENDAS PARA SEGURANÇA PÚBLICA CAÍRAM 60% EM 2025: R$ 200 MILHÕES"
+    assert "sem emenda de relator" in r["linha_fato"] and "Pix" in r["linha_fato"]
+
+
+def test_auditoria_area_recalcula_no_portal(monkeypatch):
+    monkeypatch.setattr(A, "_PRINC", [[
+        {"Tipo de Emenda": "Emenda de Bancada", "Nome Função": "Segurança pública", "Ano da Emenda": "2024",
+         "Valor Empenhado": "500.000.000,00"},
+        {"Tipo de Emenda": "Emenda de Bancada", "Nome Função": "Segurança pública", "Ano da Emenda": "2025",
+         "Valor Empenhado": "200.000.000,00"}]])
+    ok = {"corpo_sem_link": "EMENDAS PARA SEGURANÇA PÚBLICA CAÍRAM 60% EM 2025: R$ 200 MILHÕES"}
+    assert A.conferir_area(ok) == []
+    errado = {"corpo_sem_link": "EMENDAS PARA SEGURANÇA PÚBLICA CAÍRAM 70% EM 2025: R$ 200 MILHÕES"}
+    assert any(g == "segurar" for g, _ in A.conferir_area(errado))

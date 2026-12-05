@@ -14,9 +14,11 @@ from pathlib import Path
 
 import requests
 
-LIMITE_DIA = {"show": 4, "midia": 3, "inusitada": 3, "ranking": 1}
+# mix (05/12/2026): show não dá audiência → no máximo 1 por dia; substância: quem recebe e para que área
+LIMITE_DIA = {"show": 1, "midia": 3, "inusitada": 3, "ranking": 1, "favorecido": 2, "area": 1}
 TETO_DIA = 10
-INTERESSE = {"show": 1, "midia": 1, "inusitada": 1, "ranking": 99}
+INTERESSE = {"show": 1, "midia": 1, "inusitada": 1, "ranking": 99, "favorecido": 50, "area": 50}
+SEM_COMPLEMENTO = {"show"}  # categoria que não completa vaga além do limite
 
 IBGE_MUN = "https://servicodados.ibge.gov.br/api/v1/localidades/municipios"
 IBGE_POP = ("https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/-1/variaveis/9324"
@@ -127,6 +129,8 @@ def escolher(candidatos, estado, hoje, pop):
             break
         cat = categoria(f)
         ja = usados.get(cat, 0) + sum(1 for e in escolhidos if categoria(e) == cat)
+        if cat in SEM_COMPLEMENTO:
+            continue
         if f not in escolhidos and f["nota"] > 0 and ja < 2 * LIMITE_DIA.get(cat, 2):  # completa, até o dobro do limite
             escolhidos.append(f)
     # intercala categorias na ordem de publicação

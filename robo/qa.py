@@ -117,7 +117,17 @@ def conferencia_final(f, post):
             erros.append("dado do Pix incompleto")
         if valor_manchete(p["total"]).lower().replace("milhões", "milhões") not in corpo.lower():
             erros.append("valor do Pix no texto não confere")
-    if tipo == "ranking" and not post["link"].startswith("https://portaldatransparencia.gov.br/"):
-        erros.append("ranking sem link do Portal")
+    if tipo in ("ranking", "favorecido", "area") and not post["link"].startswith("https://portaldatransparencia.gov.br/"):
+        erros.append(f"{tipo} sem link do Portal")
+    if tipo == "favorecido":
+        if not f.get("acoes") or "Para quê:" not in corpo:
+            erros.append("quem recebe sem o porquê (ação da emenda)")
+        if re.search(r"\b(DONO|SOCIO|AMIGO|PARENTE|LIGAD|FAVORECEU|FAVORECIMENTO|SUSPEIT|ESTRANH)", _sa(corpo)):
+            erros.append("quem recebe: insinuação")
+    if tipo == "area":
+        if "sem emenda de relator" not in corpo or "Pix" not in corpo:
+            erros.append("área sem o aviso de método (relator / Pix)")
+        if f.get("ano") and int(f["ano"]) >= date.today().year:
+            erros.append("área com ano ainda aberto")
     return erros
 

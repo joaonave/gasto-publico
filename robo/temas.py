@@ -1,0 +1,137 @@
+"""Posts de substância sobre emendas (além de contrato): quem recebe sem ser prefeitura, e para que área vai.
+
+Regras para não errar (aprendidas em 05/12/2026):
+- "Quem recebe": empresa, entidade ou estatal que recebeu pagamento de emenda. Sempre com o PORQUÊ (ação
+  orçamentária da emenda) e quem indicou. Pagamento a empresa não é irregular: nada de insinuação.
+- "Área": série por função usando valor EMPENHADO por ano da emenda, só anos FECHADOS (o pago de um ano ainda
+  cresce nos anos seguintes com restos a pagar) e SEM emenda de relator (extinta pelo STF em 2022; inflava 2020-22).
+  Emenda Pix aparece como "Encargos especiais", sem área: fica fora e o post avisa.
+"""
+from collections import defaultdict
+from datetime import datetime
+
+from . import emendas, emendas_portal
+from .shows import valor_manchete
+
+LINK = "https://portaldatransparencia.gov.br/emendas"
+MIN_FAVORECIDO = 20_000_000   # quem recebe: só valores grandes
+MIN_AREA = 100_000_000        # área: só funções com volume relevante no ano
+FUNCOES_FORA = {"ENCARGOS ESPECIAIS", "MULTIPLO", ""}  # Pix e "múltiplo" não dizem a área
+RELATOR = "EMENDA DE RELATOR"
+
+
+def _vm(v):
+    return valor_manchete(v)
+
+
+def _v(v):
+    return _vm(v).replace("MILHÕES", "mi").replace("MILHÃO", "mi").replace("MIL", "mil")
+
+
+def _acao_curta(a):
+    a = " ".join((a or "").split()).capitalize()
+    return a if len(a) <= 60 else a[:57].rsplit(" ", 1)[0] + "…"
+
+
+def _autor(a, cadastro):
+    c = cadastro.get(emendas.norm(a))
+    if c:
+        return f"{c['cargo']} {c['nome']} ({c['partido']}-{c['uf']})"
+    return " ".join(a.split()).title().replace("Com. ", "Comissão ").replace("De ", "de ").replace("Do ", "do ") \
+        .replace("Da ", "da ")
+
+
+def favorecidos(linhas, funcoes, cadastro, ano=None):
+    """Fatos 'quem recebe' do ano corrente (ano do pagamento), com ação e autores."""
+    ano = ano or str(datetime.now().year)
+    acao = defaultdict(lambda: defaultdict(float))  # código da emenda -> ação -> peso
+    for r in funcoes:
+        if r.get("codigo") and r["codigo"] != "Sem informação":
+            acao[r["codigo"]][r.get("acao") or "?"] += r.get("empenhado") or r.get("pago") or 1
+    tot, por_acao, por_autor, info = defaultdict(float), defaultdict(lambda: defaultdict(float)), \
+        defaultdict(lambda: defaultdict(float)), {}
+    for r in linhas:
+        if r.get("ano") != ano or not r.get("pago"):
+            continue
+        esf = emendas_portal.esfera(r.get("natureza"))
+        if esf not in ("privado", "estatal"):
+            continue
+        k = r.get("cod_favorecido") or r.get("favorecido")
+        info[k] = (r.get("favorecido") or "", r.get("natureza") or "", esf, r.get("municipio") or "", r.get("uf") or "")
+        tot[k] += r["pago"]
+        por_autor[k][r.get("autor") or "?"] += r["pago"]
+        ac = acao.get(r.get("codigo") or "")
+        if ac:
+            s = sum(ac.values())
+            for nome, peso in ac.items():
+                por_acao[k][nome] += r["pago"] * peso / s
+    nomes = defaultdict(set)  # nome normalizado -> códigos (o nome curto da manchete tem que ser único)
+    for r in linhas:
+        nomes[emendas_portal._n(r.get("favorecido"))].add(r.get("cod_favorecido") or r.get("favorecido"))
+
+    def curto(nome, k):
+        ps = nome.split()
+        for n in range(3, len(ps) + 1):
+            c = " ".join(ps[:n]).rstrip(",.-")
+            cn = emendas_portal._n(c)
+            if {x for nm, cods in nomes.items() if nm.startswith(cn) for x in cods} == {k}:
+                return c
+        return None
+
+    out = []
+    for k, v in sorted(tot.items(), key=lambda kv: -kv[1]):
+        if v < MIN_FAVORECIDO:
+            break
+        acoes = sorted(por_acao[k].items(), key=lambda kv: -kv[1])
+        if not acoes or sum(x for _, x in acoes) < 0.6 * v:
+            continue  # sem o porquê para a maior parte do valor: não posta
+        nome, natureza, esf, mun, uf = info[k]
+        autores = sorted(por_autor[k].items(), key=lambda kv: -kv[1])
+        c = curto(nome, k)
+        if not c:
+            continue  # nome não identifica um único favorecido: não posta
+        manchete = f"{c.upper()} RECEBEU {_vm(v)} EM EMENDAS PARLAMENTARES EM {ano}"
+        para = "; ".join(f"{_acao_curta(a)} ({_v(x)})" for a, x in acoes[:2])
+        quem = "; ".join(f"{_autor(a, cadastro)} ({_v(x)})" for a, x in autores[:2])
+        linha = f"Para quê: {para}.\nQuem indicou: {quem}."
+        comentario = ("Estatal também recebe emenda." if esf == "estatal" else
+                      "Emenda paga direto ao fornecedor ou à entidade, não à prefeitura.")
+        out.append({"id": f"favorecido-{emendas.norm(k)}-{ano}", "tipo": "favorecido", "link": LINK,
+                    "valor": v, "valor_manchete": _vm(v), "manchete_padrao": manchete, "linha_fato": linha,
+                    "comentario_fixo": comentario, "favorecido": nome, "natureza": natureza, "uf": "", "municipio": "",
+                    "ano": ano, "acoes": [[a, round(x, 2)] for a, x in acoes[:3]],
+                    "autores": [[a, round(x, 2)] for a, x in autores[:3]],
+                    "contexto": f"Pagamentos de emendas em {ano} a {nome} ({natureza}, {mun}-{uf}), Portal da Transparência."})
+    return out
+
+
+def areas(funcoes, ano_fechado=None):
+    """Fatos 'para onde vai': empenhado por função, último ano fechado contra o anterior, sem relator."""
+    ano = int(ano_fechado or datetime.now().year - 1)
+    serie = defaultdict(lambda: defaultdict(float))
+    for r in funcoes:
+        if emendas_portal._n(r.get("tipo")) == RELATOR:
+            continue
+        fn = r.get("funcao") or ""
+        if emendas_portal._n(fn) in FUNCOES_FORA:
+            continue
+        serie[fn][int(r["ano"])] += r.get("empenhado") or 0
+    out = []
+    for fn, d in serie.items():
+        v, ant = d.get(ano, 0), d.get(ano - 1, 0)
+        if v < MIN_AREA and ant < MIN_AREA or not ant:
+            continue
+        pct = round(100 * (v - ant) / ant)
+        if abs(pct) < 15:
+            continue  # variação pequena não é notícia
+        verbo = "SUBIRAM" if pct > 0 else "CAÍRAM"
+        manchete = f"EMENDAS PARA {fn.upper()} {verbo} {abs(pct)}% EM {ano}: {_vm(v)}"
+        anos = [a for a in range(ano - 3, ano + 1)]
+        linha = (" · ".join(f"{a}: {_v(d.get(a, 0))}" for a in anos) +
+                 "\nValor empenhado, sem emenda de relator. Emenda Pix não tem área e fica fora.")
+        out.append({"id": f"area-{emendas.norm(fn)}-{ano}", "tipo": "area", "link": LINK, "valor": v,
+                    "valor_manchete": _vm(v), "manchete_padrao": manchete, "linha_fato": linha,
+                    "comentario_fixo": "Seu deputado mandou emenda para quê?", "funcao": fn, "ano": str(ano),
+                    "serie": {str(a): round(d.get(a, 0), 2) for a in anos}, "pct": pct, "uf": "", "municipio": "",
+                    "contexto": f"Emendas empenhadas por função, {anos[0]}-{ano}, Portal da Transparência."})
+    return sorted(out, key=lambda f: -abs(f["pct"]))

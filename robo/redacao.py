@@ -202,7 +202,8 @@ def montar(f, pedir_comentario=True):
     comentario = f.get("comentario_fixo") or ingresso or _comentario_banco(f)
     # números da linha do Pix/esgoto/por morador vêm de fontes oficiais próprias: fora da checagem da manchete
     erros = checar(f, manchete, re.sub(r"\d", "", comentario) if comentario == ingresso else comentario)
-    embaixo = f"{f['linha_fato']}\n\n{comentario}" if f.get("tipo") == "ranking" and f.get("linha_fato") else comentario
+    embaixo = (f"{f['linha_fato']}\n\n{comentario}" if f.get("tipo") in ("ranking", "favorecido", "area")
+               and f.get("linha_fato") else comentario)
     # hashtags: completas → fixas → só #GastoPublico (marca do formato atual; nunca some)
     corpo_sem_link = ""
     for tags in (_hashtags(f), TAGS_FIXAS, "#GastoPublico"):

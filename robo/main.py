@@ -8,7 +8,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import (acervo, card, emendas, emendas_portal, homicidios, itens, municipio, outros_pncp, pix, pncp, pontos,
+from . import (acervo, temas, card, emendas, emendas_portal, homicidios, itens, municipio, outros_pncp, pix, pncp, pontos,
                publicar, qa, ranking, redacao, shows)
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -67,7 +67,17 @@ def _emendas(estado, dia, log):
     linhas = emendas_portal.baixar()
     f = ranking.do_dia(estado, linhas, cadastro) if estado.get("ranking_dia") != dia else None
     log.append(f"Emendas: {len(linhas)} linhas | ranking do dia: {f['variante'] if f else 'não'}")
-    return linhas, cadastro, ([f] if f else [])
+    extra = []
+    try:  # substância: quem recebe sem ser prefeitura (com o porquê) e para que área vai
+        funcoes = emendas_portal.baixar_funcoes(desde=2015)
+        vistos = set(estado.get("vistos", []))
+        fav = [x for x in temas.favorecidos(linhas, funcoes, cadastro) if x["id"] not in vistos]
+        ar = [x for x in temas.areas(funcoes) if x["id"] not in vistos]
+        extra = fav[:2] + ar[:1]
+        log.append(f"Temas: {len(fav)} 'quem recebe' e {len(ar)} 'área' ainda não publicados")
+    except Exception as e:  # noqa: BLE001
+        log.append(f"Temas indisponíveis: {str(e)[:150]}")
+    return linhas, cadastro, ([f] if f else []) + extra
 
 
 # ---------- rodada ----------
@@ -278,6 +288,8 @@ def _relatorio_simulacao(data, dia, aprovados, segurados, log):
     out += ["", "## Log da rodada", ""] + log
     arq = RAIZ / "dados" / "diag" / "teste_integrado.md"
     arq.parent.mkdir(parents=True, exist_ok=True)
+    (arq.parent / "pendentes_simulacao.json").write_text(json.dumps(
+        {"dia": dia, "posts": [p for _, p in aprovados]}, ensure_ascii=False), encoding="utf-8")
     arq.write_text("\n".join(out), encoding="utf-8")
     print(f"Teste integrado: {len(aprovados)} posts, {problemas} com problema -> {arq.relative_to(RAIZ)}")
 

@@ -92,6 +92,7 @@ def baixar_funcoes(desde=2020):
             "cod_ibge": cod if len(cod) == 7 and cod.isdigit() else "",
             "localidade": (ln.get("Localidade de aplicação do recurso") or "").strip(),
             "funcao": (ln.get("Nome Função") or "").strip(), "subfuncao": (ln.get("Nome Subfunção") or "").strip(),
+            "codigo": (ln.get("Código da Emenda") or "").strip(), "acao": (ln.get("Nome Ação") or "").strip(),
             "empenhado": _num(ln.get("Valor Empenhado")),
             "pago": _num(ln.get("Valor Pago")) + _num(ln.get("Valor Restos A Pagar Pagos")),
         })

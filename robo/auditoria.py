@@ -214,8 +214,98 @@ def conferir_pix(post):
     return [("segurar", f"valor do Pix ({valor_txt}) não bate com o Portal: meses {', '.join(f'{a}={meses[a]:,.0f}' for a in ams[-6:])}")]
 
 
+# ---------- fonte: Portal, arquivo principal (função/ação) e por favorecido — leitura própria, sem o robô ----------
+
+_PRINC = []
+
+
+def _principal():
+    """Linhas do EmendasParlamentares.csv lidas aqui mesmo (não usa o que o robô agregou)."""
+    if not _PRINC:
+        import csv
+        import io
+        from . import emendas_portal as ep
+        _PRINC.append(list(csv.DictReader(io.StringIO(ep._texto(ep._zip(), "EmendasParlamentares.csv")), delimiter=";")))
+    return _PRINC[0]
+
+
+def _num(t):
+    try:
+        return float((t or "0").replace(".", "").replace(",", "."))
+    except ValueError:
+        return 0.0
+
+
+def conferir_area(post):
+    corpo = post.get("corpo_sem_link") or ""
+    m = re.match(r"EMENDAS PARA (.+) (SUBIRAM|CAIRAM) (\d+)% EM (\d{4}): (R\$ .+)$", _n(corpo.split("\n")[0]))
+    if not m:
+        return []
+    fn, verbo, pct, ano, vtxt = m.groups()
+    try:
+        linhas = _principal()
+    except Exception as e:  # noqa: BLE001
+        return [("nao_conferido", f"Portal indisponível ({str(e)[:60]})")]
+    soma = defaultdict(float)
+    for ln in linhas:
+        if _n(ln.get("Tipo de Emenda")) == "EMENDA DE RELATOR" or _n(ln.get("Nome Função")) != fn:
+            continue
+        soma[(ln.get("Ano da Emenda") or "").strip()[:4]] += _num(ln.get("Valor Empenhado"))
+    v, ant = soma.get(ano, 0), soma.get(str(int(ano) - 1), 0)
+    out = []
+    if not v or _n(valor_manchete(v)) != vtxt:
+        out.append(("segurar", f"área: empenhado de {ano} no Portal é {valor_manchete(v)}"))
+    if ant:
+        real = round(100 * (v - ant) / ant)
+        if abs(abs(real) - int(pct)) > 1 or (real > 0) != (verbo == "SUBIRAM"):
+            out.append(("segurar", f"área: variação no Portal é {real}%"))
+    if int(ano) >= date.today().year:
+        out.append(("segurar", "área: ano ainda aberto"))
+    return out
+
+
+def conferir_favorecido(post):
+    corpo = post.get("corpo_sem_link") or ""
+    m = re.match(r"(.+) RECEBEU (R\$ .+) EM EMENDAS PARLAMENTARES EM (\d{4})$", _n(corpo.split("\n")[0]))
+    if not m:
+        return []
+    nome, vtxt, ano = m.groups()
+    try:
+        from . import emendas_portal as ep
+        linhas = ep.baixar()
+    except Exception as e:  # noqa: BLE001
+        return [("nao_conferido", f"Portal indisponível ({str(e)[:60]})")]
+    favs = {r.get("cod_favorecido") for r in linhas if _n(r.get("favorecido")).startswith(nome)}
+    if len(favs) != 1:
+        return [("segurar", f"quem recebe: '{nome}' corresponde a {len(favs)} favorecidos no Portal")]
+    rows = [r for r in linhas if r.get("cod_favorecido") in favs and (r.get("ano") or "") == ano]
+    total = sum(r.get("pago") or 0 for r in rows)
+    out = []
+    if _n(valor_manchete(total)) != vtxt:
+        out.append(("segurar", f"quem recebe: Portal mostra {valor_manchete(total)} em {ano}"))
+    # porquê: a 1ª ação citada tem que ser a principal ação das emendas desse favorecido
+    cods = defaultdict(float)
+    for r in rows:
+        cods[r.get("codigo")] += r.get("pago") or 0
+    acao = defaultdict(float)
+    for ln in _principal():
+        c = (ln.get("Código da Emenda") or "").strip()
+        if c in cods:
+            acao[_n(ln.get("Nome Ação"))] += _num(ln.get("Valor Empenhado")) or 1
+    citada = re.search(r"PARA QUE: (.+?) \(", _n(corpo))
+    if not acao or not citada:
+        out.append(("segurar", "quem recebe: porquê não encontrado no Portal"))
+    else:
+        top = max(acao.items(), key=lambda kv: kv[1])[0]
+        if not top.startswith(citada.group(1).rstrip("…. ")[:40]):
+            out.append(("aviso", f"quem recebe: ação principal pelo empenho é '{top[:60]}'"))
+    return out
+
+
 def conferir(post, acervo_shows=None):
     out = []
+    out += conferir_area(post)
+    out += conferir_favorecido(post)
     if _APOSENTADO.search(_n(post.get("corpo_sem_link") or post.get("texto") or "")):
         out.append(("segurar", "formato aposentado: 'fora do estado'/'maior destino' contava empresa como destino"))
     if _LINK.search(post.get("link") or ""):
@@ -241,8 +331,11 @@ def _relatorio(titulo, linhas):
                          encoding="utf-8")
 
 
-def fila():
+def fila(arquivo=None, gravar=True):
     """Antes de publicar: post com divergência sai de pendentes.json (não vai ao Buffer)."""
+    global PEND
+    if arquivo:
+        PEND = Path(arquivo)
     if not PEND.exists():
         print("auditoria: nada pendente")
         return 0
@@ -259,9 +352,10 @@ def fila():
             ficam.append(p)
             linhas.append(f"- ok {manch}" + "".join(f"\n  - {g}: {m}" for g, m in res))
     d["posts"] = ficam
-    PEND.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    if gravar:
+        PEND.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
     _relatorio(f"Auditoria antes de publicar – {d.get('dia', '')}: {segurados} segurado(s)", linhas)
-    if d.get("saida") and (RAIZ / d["saida"]).exists():
+    if gravar and d.get("saida") and (RAIZ / d["saida"]).exists():
         with (RAIZ / d["saida"]).open("a", encoding="utf-8") as fh:
             fh.write("\n# Auditoria independente (fonte original)\n\n" + "\n".join(linhas) + "\n")
     print(f"auditoria: {segurados} segurado(s) de {segurados + len(ficam)}")
@@ -329,6 +423,8 @@ def historico(dias=30):
 if __name__ == "__main__":
     if "--fila" in sys.argv:
         fila()
+    elif "--simulacao" in sys.argv:  # teste integrado: audita o que iria ao X, sem mexer em nada
+        fila(RAIZ / "dados" / "diag" / "pendentes_simulacao.json", gravar=False)
     else:
         i = sys.argv.index("--historico") if "--historico" in sys.argv else -1
         historico(int(sys.argv[i + 1]) if i >= 0 and len(sys.argv) > i + 1 else 30)

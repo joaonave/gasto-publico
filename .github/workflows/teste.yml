@@ -4,7 +4,7 @@ on:
   push:
     paths: ["dados/teste_integrado.txt"]
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: teste
 jobs:
@@ -23,8 +23,16 @@ jobs:
           BUFFER_KEY: ${{ secrets.BUFFER_KEY }}
           SIMULAR: "1"
         run: python -u -m robo.main
+      - name: Auditoria independente do que iria ao X
+        run: python -u -m robo.auditoria --simulacao && mv dados/diag/auditoria.md dados/diag/auditoria_simulacao.md
       - name: Relatório
         run: cat dados/diag/teste_integrado.md
+      - name: Gravar relatórios no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados/diag/teste_integrado.md dados/diag/auditoria_simulacao.md dados/diag/pendentes_simulacao.json
+          git commit -m "Teste integrado (simulação)" && git pull --rebase --autostash -X theirs origin main && git push
       - uses: actions/upload-artifact@v4
         with:
           name: teste-integrado
