@@ -1,6 +1,6 @@
-# Teste integrado – dados de 20261204 – publicação em 2026-12-05 – 05/12 19:12
+# Teste integrado – dados de 20261204 – publicação em 2026-12-05 – 05/12 19:26
 
-**8 posts prontos | 0 com problema | 6 segurados**
+**10 posts prontos | 0 com problema | 5 segurados**
 Buffer: conectado, canal X = ImpostoFoiPra
 ## OK | ranking | nota 99
 POST:
@@ -25,14 +25,33 @@ Objeto:
 ## OK | area | nota 50
 POST:
 ```
-EMENDAS PARA URBANISMO SUBIRAM 177% EM 2025: R$ 4735,35 MILHÕES
+EMENDAS PARA URBANISMO SUBIRAM 177% EM 2025: R$ 4,74 BILHÕES
 
-2022: R$ 1462,57 mi · 2023: R$ 3428,7 mi · 2024: R$ 1708,76 mi · 2025: R$ 4735,35 mi
+2022: R$ 1,46 bi · 2023: R$ 3,43 bi · 2024: R$ 1,71 bi · 2025: R$ 4,74 bi
 Valor empenhado, sem emenda de relator. Emenda Pix não tem área e fica fora.
 
 Seu deputado mandou emenda para quê?
 
 #GastoPublico
+```
+1º COMENTÁRIO:
+```
+Fonte oficial:
+https://portaldatransparencia.gov.br/emendas
+```
+Objeto: 
+
+## OK | favorecido | nota 50
+POST:
+```
+XCMG BRASIL INDUSTRIA RECEBEU R$ 288,67 MILHÕES EM EMENDAS EM 2026
+
+Para quê: Fomento ao setor agropecuario (R$ 183,38 mi).
+Quem mais indicou: Bancada do Rio Grande do Sul (R$ 81,15 mi).
+
+Pago direto a quem forneceu, não à prefeitura.
+
+#GastoPublico #emendas #congresso #imposto
 ```
 1º COMENTÁRIO:
 ```
@@ -87,26 +106,24 @@ https://pncp.gov.br/app/contratos/01612444000140/2026/81
 ```
 Objeto: Contratação da empresa LIVE TALENTOS AGENCIAMENTO, PRODUCAO E PUBLICIDADE LTDA, para realização de show artístico da dupla Zezé Di Camargo & Luciano, no dia 15 de novembro de 2026, como parte integrante da 2º Feira Agro Cultural – EXPO PEROBAL.
 
-## OK | inusitada | nota 5
+## OK | favorecido | nota 50
 POST:
 ```
-CONTRATO DE R$ 60 MIL DA PREFEITURA DE SANTO ANTONIO DA PLATINA (PR) INCLUI JOIAS
+FIOTEC - FUNDACAO RECEBEU R$ 232,64 MILHÕES EM EMENDAS EM 2026
 
-Em junho, a prefeitura recebeu R$ 469 mil em "emenda Pix" de Dep. Luisa Canziani (UNIÃO-PR).
+Para quê: Educacao e trabalho na saude (R$ 143,9 mi).
+Quem mais indicou: Dep. Pastor Henrique Vieira (PSOL-RJ) (R$ 18,4 mi).
 
-#GastoPublico #emendas #congresso #imposto #SantoAntonioDaPlatina #Parana
+Pago direto a quem forneceu, não à prefeitura.
+
+#GastoPublico #emendas #congresso #imposto
 ```
 1º COMENTÁRIO:
 ```
-📅 Contrato assinado em 18/08/2026
-🧾 Item: PRESTAÇÃO DE SERVIÇO <p>Contratação de empresa especializada em… (estimado: R$ 60.000,00)
-📊 SANTO ANTÔNIO DA PLATINA (PR)
-IDHM 0,718, alto (PNUD, 2010)
-
 Fonte oficial:
-https://pncp.gov.br/app/contratos/76968627000100/2026/146
+https://portaldatransparencia.gov.br/emendas
 ```
-Objeto: Contratação de empresa especializada em prestação de serviços de apoio a micro e pequenas empresas para atender ao Programa de Desenvolvimento de Ambiente Econômico do Município de Santo Antônio da Platina - Pr em regime de contrapartida, bem omo dar
+Objeto: 
 
 ## OK | midia | nota 9
 POST:
@@ -173,10 +190,33 @@ https://pncp.gov.br/app/contratos/51642635000123/2026/41
 ```
 Objeto: serviços de planejamento técnico, implantação, operação técnica, produção, pós-produção, veiculação e transmissão dos conteúdos audiovisuais da TV dedicação exclusiva de mão de obra.
 
+## OK | midia | nota 4
+POST:
+```
+PREFEITURA DE CABO FRIO (RJ) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 8,04 MILHÕES
+
+Até R$ 34 de cada morador pra prefeitura falar bem dela mesma.
+
+#GastoPublico #emendas #congresso #imposto #CaboFrio #RioDeJaneiro
+```
+1º COMENTÁRIO:
+```
+📅 Contrato assinado em 14/08/2026
+🧾 Item: Propaganda e Publicidade (estimado: R$ 8.037.850,00)
+📊 CABO FRIO (RJ)
+🔪 215 homicídios em 2022–2024: 30 por 100 mil hab./ano, 1,5x a média do país (DataSUS)
+
+Fonte oficial:
+https://pncp.gov.br/app/contratos/28549483000105/2025/129
+```
+Objeto: prorrogação do prazo de vigência do Contrato nº 110/2025,
+relativo à contratação de serviços de publicidade prestados por intermédio de agência de propaganda,
+compreendendo o conjunto de atividades realizadas integradamente que tenham por objetivo o 
+
 
 ## Log da rodada
 
-# Robô – dados de 04/12/2026 – publicação em 2026-12-05 – execução 05/12 19:04
+# Robô – dados de 04/12/2026 – publicação em 2026-12-05 – execução 05/12 19:18
 
 PNCP 20261204: 8828 contratos | shows 20 (3 sem artista, descartados) | candidatos: 15
 Emendas: 840295 linhas | ranking do dia: pix
@@ -184,9 +224,10 @@ Temas: 15 'quem recebe' e 8 'área' ainda não publicados
 Acervo (6 meses): 803 candidatos ainda não publicados
 Emenda Pix: 3850 cidades com Pix em 12 meses | 134 contratos de prefeitura que recebeu Pix
 
-Candidatos: 822 | escolhidos e conferidos: 10 | segurados: 4 (já agendados para 2026-12-05: 0)
+Candidatos: 822 | escolhidos e conferidos: 10 | segurados: 5 (já agendados para 2026-12-05: 0)
 
 ## Segurados (não publicados)
+- CONTRATO DE R$ 60 MIL DA PREFEITURA DE SANTO ANTONIO DA PLATINA (PR) INCLUI JOIAS → nenhum item da compra é joias (itens: PRESTAÇÃO DE SERVIÇO Contratação de empresa especializada em)
 - CONTRATO DE R$ 10,17 MILHÕES DA SECRETARIA DE ESTADO DA SEGURANCA PUBLICA INCLUI HELICÓPTERO → órgão não municipal: o post é sobre gasto da cidade
 - CONTRATO DE R$ 450 MIL DA AGENCIA DE DESENVOLVIMENTO DAS MICRO E PEQUENAS EMPRESAS E DO EMPREENDEDORISMO - ADERES INCLUI VINHO → órgão não municipal: o post é sobre gasto da cidade
 - CONTRATO DE R$ 21 MIL DA CONSELHO REGIONAL DE FARMACIA DO ESTADO DE MINAS GERAIS INCLUI VINHO → órgão não municipal: o post é sobre gasto da cidade; irrelevante para a cidade: R$ 0.01 por morador
@@ -209,9 +250,9 @@ Objeto:
 
 ## OK | area | nota 50
 ```
-EMENDAS PARA URBANISMO SUBIRAM 177% EM 2025: R$ 4735,35 MILHÕES
+EMENDAS PARA URBANISMO SUBIRAM 177% EM 2025: R$ 4,74 BILHÕES
 
-2022: R$ 1462,57 mi · 2023: R$ 3428,7 mi · 2024: R$ 1708,76 mi · 2025: R$ 4735,35 mi
+2022: R$ 1,46 bi · 2023: R$ 3,43 bi · 2024: R$ 1,71 bi · 2025: R$ 4,74 bi
 Valor empenhado, sem emenda de relator. Emenda Pix não tem área e fica fora.
 
 Seu deputado mandou emenda para quê?
@@ -221,16 +262,16 @@ Seu deputado mandou emenda para quê?
 Link: https://portaldatransparencia.gov.br/emendas
 Objeto: 
 
-## BLOQUEADO: post com 401 caracteres; post passa de 280 caracteres | favorecido | nota 50
+## OK | favorecido | nota 50
 ```
-XCMG BRASIL INDUSTRIA RECEBEU R$ 288,67 MILHÕES EM EMENDAS PARLAMENTARES EM 2026
+XCMG BRASIL INDUSTRIA RECEBEU R$ 288,67 MILHÕES EM EMENDAS EM 2026
 
-Para quê: Fomento ao setor agropecuario (R$ 183,38 mi); Apoio a projetos de desenvolvimento sustentavel local… (R$ 95,59 mi).
-Quem indicou: Bancada do Rio Grande do Sul (R$ 81,15 mi); Comissão Agricultura E Reforma Agraria (R$ 56,06 mi).
+Para quê: Fomento ao setor agropecuario (R$ 183,38 mi).
+Quem mais indicou: Bancada do Rio Grande do Sul (R$ 81,15 mi).
 
-Emenda paga direto ao fornecedor ou à entidade, não à prefeitura.
+Pago direto a quem forneceu, não à prefeitura.
 
-#GastoPublico
+#GastoPublico #emendas #congresso #imposto
 ```
 Link: https://portaldatransparencia.gov.br/emendas
 Objeto: 
@@ -276,33 +317,16 @@ População: 7.691 (IBGE)
 Link: https://pncp.gov.br/app/contratos/01612444000140/2026/81
 Objeto: Contratação da empresa LIVE TALENTOS AGENCIAMENTO, PRODUCAO E PUBLICIDADE LTDA, para realização de show artístico da dupla Zezé Di Camargo & Luciano, no dia 15 de novembro de 2026, como parte integrante da 2º Feira Agro Cultural – EXPO PEROBAL.
 
-## OK | inusitada | nota 5 | R$/hab 1.31
+## OK | favorecido | nota 50
 ```
-CONTRATO DE R$ 60 MIL DA PREFEITURA DE SANTO ANTONIO DA PLATINA (PR) INCLUI JOIAS
+FIOTEC - FUNDACAO RECEBEU R$ 232,64 MILHÕES EM EMENDAS EM 2026
 
-Em junho, a prefeitura recebeu R$ 469 mil em "emenda Pix" de Dep. Luisa Canziani (UNIÃO-PR).
+Para quê: Educacao e trabalho na saude (R$ 143,9 mi).
+Quem mais indicou: Dep. Pastor Henrique Vieira (PSOL-RJ) (R$ 18,4 mi).
 
-#GastoPublico #emendas #congresso #imposto #SantoAntonioDaPlatina #Parana
---- 1º comentário ---
-📅 Contrato assinado em 18/08/2026
-🧾 Item: PRESTAÇÃO DE SERVIÇO <p>Contratação de empresa especializada em… (estimado: R$ 60.000,00)
-📊 SANTO ANTÔNIO DA PLATINA (PR)
-IDHM 0,718, alto (PNUD, 2010)
-População: 45.730 (IBGE)
-```
-Link: https://pncp.gov.br/app/contratos/76968627000100/2026/146
-Objeto: Contratação de empresa especializada em prestação de serviços de apoio a micro e pequenas empresas para atender ao Programa de Desenvolvimento de Ambiente Econômico do Município de Santo Antônio da Platina - Pr em regime de contrapartida, bem omo dar continuidade aos programas Cidade Empreendedora, 
+Pago direto a quem forneceu, não à prefeitura.
 
-## BLOQUEADO: post com 392 caracteres; post passa de 280 caracteres | favorecido | nota 50
-```
-FIOTEC - FUNDACAO RECEBEU R$ 232,64 MILHÕES EM EMENDAS PARLAMENTARES EM 2026
-
-Para quê: Educacao e trabalho na saude (R$ 143,9 mi); Pesquisa, desenvolvimento tecnologico e inovacao em saude (R$ 42,72 mi).
-Quem indicou: Dep. Pastor Henrique Vieira (PSOL-RJ) (R$ 18,4 mi); Dep. Erika Kokay (PT-DF) (R$ 17,97 mi).
-
-Emenda paga direto ao fornecedor ou à entidade, não à prefeitura.
-
-#GastoPublico
+#GastoPublico #emendas #congresso #imposto
 ```
 Link: https://portaldatransparencia.gov.br/emendas
 Objeto: 
@@ -367,6 +391,27 @@ População: 114.681 (IBGE)
 ```
 Link: https://pncp.gov.br/app/contratos/51642635000123/2026/41
 Objeto: serviços de planejamento técnico, implantação, operação técnica, produção, pós-produção, veiculação e transmissão dos conteúdos audiovisuais da TV dedicação exclusiva de mão de obra.
+
+## OK | midia | nota 4 | R$/hab 33.95
+```
+PREFEITURA DE CABO FRIO (RJ) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 8,04 MILHÕES
+
+Até R$ 34 de cada morador pra prefeitura falar bem dela mesma.
+
+#GastoPublico #emendas #congresso #imposto #CaboFrio #RioDeJaneiro
+--- 1º comentário ---
+📅 Contrato assinado em 14/08/2026
+🧾 Item: Propaganda e Publicidade (estimado: R$ 8.037.850,00)
+📊 CABO FRIO (RJ)
+🔪 215 homicídios em 2022–2024: 30 por 100 mil hab./ano, 1,5x a média do país (DataSUS)
+IDHM 0,735, alto (PNUD, 2010)
+População: 236.772 (IBGE)
+```
+Link: https://pncp.gov.br/app/contratos/28549483000105/2025/129
+Objeto: prorrogação do prazo de vigência do Contrato nº 110/2025,
+relativo à contratação de serviços de publicidade prestados por intermédio de agência de propaganda,
+compreendendo o conjunto de atividades realizadas integradamente que tenham por objetivo o estudo, o
+planejamento, a conceituação, a concepçã
 
 
 ### Não escolhidos (continuam valendo nos próximos dias)
