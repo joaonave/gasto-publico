@@ -82,6 +82,24 @@ def analisar():
     out += tabela("Segurança pública: subfunção", seg_sub, 15)
     out += tabela("Segurança pública: ação", seg_acao, 20)
 
+    # 2b. empenhado (sem relator) 2024 × 2025 por função → ações que explicam a variação, por tipo de emenda
+    emp = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))  # função -> (ação, tipo) -> ano -> empenhado
+    for ln in _linhas_principal():
+        if ep._n(ln.get("Tipo de Emenda")) == "EMENDA DE RELATOR" or ln["_ano"] not in ("2024", "2025"):
+            continue
+        emp[ln.get("Nome Função") or "?"][(ln.get("Nome Ação") or "?", ln.get("Tipo de Emenda") or "?")][ln["_ano"]] += \
+            ep._num(ln.get("Valor Empenhado"))
+    out += ["## Empenhado sem relator, 2024 × 2025: o que explica cada variação", ""]
+    for fn, acs in sorted(emp.items(), key=lambda kv: -sum(sum(d.values()) for d in kv[1].values())):
+        t24 = sum(d.get("2024", 0) for d in acs.values())
+        t25 = sum(d.get("2025", 0) for d in acs.values())
+        if max(t24, t25) < 100e6:
+            continue
+        out.append(f"### {fn}: 2024 R$ {_mi(t24)} mi → 2025 R$ {_mi(t25)} mi")
+        for (ac, tp), d in sorted(acs.items(), key=lambda kv: -abs(kv[1].get("2025", 0) - kv[1].get("2024", 0)))[:5]:
+            out.append(f"- {ac[:80]} [{tp}]: {_mi(d.get('2024', 0))} → {_mi(d.get('2025', 0))}")
+        out.append("")
+
     # 3. favorecidos que não são prefeitura: para quê (ação da emenda)
     fav = defaultdict(float)
     fav_acao = defaultdict(lambda: defaultdict(float))
