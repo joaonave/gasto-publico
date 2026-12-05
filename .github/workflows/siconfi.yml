@@ -18,8 +18,11 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -r requirements.txt
-      - run: python -u -m robo.siconfi 2019 2025
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dados/siconfi && git commit -m "Receitas das prefeituras (Siconfi)" && git pull --rebase --autostash -X theirs origin main && git push
+          mkdir -p dados/diag
+          python -u -m robo.siconfi 2019 2025 --commit 2>&1 | tee dados/diag/siconfi.log || true
+      - if: always()
+        run: |
+          git add dados/diag/siconfi.log dados/siconfi 2>/dev/null; git commit -m "Siconfi: log" && git pull --rebase --autostash -X theirs origin main && git push || true

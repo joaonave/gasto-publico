@@ -77,14 +77,13 @@ def conferir(r):
     return a
 
 
-def coletar(ano):
-    entes = [e for e in _get("entes") if e.get("esfera") == "M"]
+def coletar(ano, entes):
     def um(e):
         try:
             return str(e["cod_ibge"]), resumo(_get("dca", an_exercicio=ano, no_anexo="DCA-Anexo I-C", id_ente=e["cod_ibge"]))
         except Exception as ex:  # noqa: BLE001
             return str(e["cod_ibge"]), {"erro": str(ex)[:80]}
-    with ThreadPoolExecutor(8) as ex:
+    with ThreadPoolExecutor(12) as ex:
         dados = dict(ex.map(um, entes))
     PASTA.mkdir(parents=True, exist_ok=True)
     ok = sum(1 for v in dados.values() if v and "erro" not in v)
@@ -110,9 +109,22 @@ def ipca_fatores(ate):
 
 
 if __name__ == "__main__":
+    import subprocess
     a, b = (int(x) for x in (sys.argv[1:3] if len(sys.argv) > 2 else (2019, 2025)))
-    for ano in range(a, b + 1):
+    entes = [e for e in _get("entes", tentativas=8) if e.get("esfera") == "M"]
+    print(f"entes municipais: {len(entes)}", flush=True)
+    for ano in range(b, a - 1, -1):  # do mais recente para trás: o que mais importa chega primeiro
         if (PASTA / f"{ano}.json").exists() and ano != b:
             print(f"Siconfi {ano}: já baixado")
             continue
-        coletar(ano)
+        t = time.time()
+        try:
+            coletar(ano, entes)
+        except Exception as e:  # noqa: BLE001
+            print(f"Siconfi {ano}: FALHOU ({e})", flush=True)
+            continue
+        print(f"  ({time.time() - t:.0f}s)", flush=True)
+        # grava cada ano no repositório na hora (se o job cair depois, o ano já baixado fica)
+        if "--commit" in sys.argv:
+            subprocess.run(f"git add dados/siconfi && git commit -qm 'Siconfi {ano}' && "
+                           "git pull -q --rebase --autostash -X theirs origin main && git push -q", shell=True)

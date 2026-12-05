@@ -45,18 +45,19 @@ def homicidios(anos):
     ftp = ftplib.FTP("ftp.datasus.gov.br", timeout=120)
     ftp.login()
     ftp.cwd("/dissemin/publicos/SIM/CID10/DORES")
-    existentes = set(ftp.nlst())
     with tempfile.TemporaryDirectory() as tmp:
         for ano in anos:
             nomes = [f"DO{uf}{ano}.dbc" for uf in UFS]
-            if not all(n in existentes for n in nomes):
-                faltou.append(ano)  # ano sem arquivo final completo: fica de fora inteiro
-                continue
-            por_mun = {}
+            por_mun, incompleto = {}, False
             for nome in nomes:
                 dbc, dbf = Path(tmp) / nome, Path(tmp) / (nome[:-4] + ".dbf")
                 buf = io.BytesIO()
-                ftp.retrbinary(f"RETR {nome}", buf.write)
+                try:
+                    ftp.retrbinary(f"RETR {nome}", buf.write)
+                except ftplib.error_perm:
+                    incompleto = True  # ano sem arquivo final de alguma UF: fica de fora inteiro
+                    print(f"  {nome}: não existe (ano não fechado)")
+                    break
                 dbc.write_bytes(buf.getvalue())
                 dbc2dbf(str(dbc), str(dbf))
                 for r in DBF(str(dbf), encoding="latin-1", load=False):
@@ -65,8 +66,11 @@ def homicidios(anos):
                         por_mun[m] = por_mun.get(m, 0) + 1
                 dbc.unlink()
                 dbf.unlink()
+            if incompleto:
+                faltou.append(ano)
+                continue
             serie[str(ano)] = por_mun
-            print(f"  homicídios {ano}: {sum(por_mun.values())}")
+            print(f"  homicídios {ano}: {sum(por_mun.values())}", flush=True)
     ftp.quit()
     return serie, faltou
 
