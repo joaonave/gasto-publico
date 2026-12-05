@@ -1,0 +1,25 @@
+name: Análises de emendas (sob demanda)
+# Dispara ao alterar dados/analise.txt. Saída: dados/diag/analise.md (não publica nada).
+on:
+  push:
+    paths: ["dados/analise.txt"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  analise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: |
+          mkdir -p dados/diag
+          python -m robo.analise_emendas > dados/diag/analise.md 2> dados/diag/analise_erro.txt || true
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados/diag && git commit -m "Análises de emendas" && git pull --rebase --autostash -X theirs origin main && git push

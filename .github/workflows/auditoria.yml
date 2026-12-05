@@ -1,8 +1,8 @@
 name: Auditoria retroativa (posts já enviados)
-# Reconfere na fonte original (PNCP e Portal) os posts dos últimos 30 dias. Relatório: dados/diag/auditoria_historico.md
+# Todo dia: reconfere na fonte original (PNCP e Portal) os posts publicados no X nos últimos 30 dias. Relatório: dados/diag/auditoria_historico.md
 on:
   schedule:
-    - cron: "41 12 * * 1"   # segunda, 09:41
+    - cron: "41 12 * * *"   # todo dia, 09:41
   push:
     paths: ["dados/auditoria.txt"]
   workflow_dispatch:
@@ -19,7 +19,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -r requirements.txt
-      - run: python -u -m robo.auditoria --historico 30 && mv dados/diag/auditoria.md dados/diag/auditoria_historico.md
+      - env:
+          BUFFER_KEY: ${{ secrets.BUFFER_KEY }}
+        run: python -u -m robo.auditoria --historico 30 && mv dados/diag/auditoria.md dados/diag/auditoria_historico.md
       - name: Avisar se achou divergência
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

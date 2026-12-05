@@ -268,6 +268,25 @@ def fila():
     return segurados
 
 
+def _manchete(p):
+    return _n((p.get("corpo_sem_link") or p.get("texto") or "").split("\n")[0])[:80]
+
+
+def _enviados():
+    """Manchetes dos posts enviados ao X (Buffer, status 'sent'). None = não deu para consultar."""
+    import os
+    try:
+        if os.environ.get("BUFFER_KEY"):
+            from . import fila
+            posts = fila.metricas()
+        else:
+            posts = json.loads((RAIZ / "dados" / "diag" / "metricas.json").read_text(encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        print(f"auditoria: lista de enviados indisponível ({str(e)[:80]})")
+        return None
+    return {_n((x.get("text") or "").split("\n")[0])[:80] for x in posts if x.get("status", "sent") == "sent"}
+
+
 def historico(dias=30):
     """Retroativo: todas as versões de pendentes.json no git dos últimos N dias (posts enviados ao Buffer)."""
     desde = (date.today() - timedelta(days=dias)).isoformat()
@@ -286,6 +305,13 @@ def historico(dias=30):
             if k not in vistos:
                 vistos.add(k)
                 posts.append((d.get("dia", ""), p))
+    enviados = _enviados()
+    if enviados is not None:  # só o que saiu de fato no X (post removido da fila antes de sair não conta)
+        posts = [(d, p) for d, p in posts if _manchete(p) in enviados]
+    resolvidos = RAIZ / "dados" / "auditoria_resolvidos.txt"  # manchetes já apagadas no X (uma por linha)
+    if resolvidos.exists():
+        fora = {_n(x)[:80] for x in resolvidos.read_text(encoding="utf-8").splitlines() if x.strip()}
+        posts = [(d, p) for d, p in posts if _manchete(p) not in fora]
     shows = _acervo_shows()
     ruins, linhas = 0, []
     for dia, p in sorted(posts, key=lambda x: x[0]):
@@ -295,7 +321,7 @@ def historico(dias=30):
             ruins += 1
         marca = "**DIVERGE**" if any(g == "segurar" for g, _ in res) else "ok"
         linhas.append(f"- {dia} {marca} {manch}" + "".join(f"\n  - {g}: {m}" for g, m in res))
-    _relatorio(f"Auditoria retroativa ({dias} dias): {ruins} divergência(s) em {len(posts)} posts", linhas)
+    _relatorio(f"Auditoria retroativa ({dias} dias): {ruins} divergência(s) em {len(posts)} posts publicados no X", linhas)
     print(f"auditoria retroativa: {ruins} de {len(posts)}")
     return ruins
 
