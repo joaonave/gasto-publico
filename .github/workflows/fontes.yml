@@ -18,7 +18,8 @@ jobs:
       - run: |
           mkdir -p dados/diag
           ALVO=$(head -1 dados/fontes.txt | cut -d' ' -f1)
-          python -m robo.${ALVO:-fontes_diag} > dados/diag/fontes.md 2> dados/diag/fontes_erro.txt || true
+          ARGS=$(head -1 dados/fontes.txt | cut -d' ' -f2-)
+          python -m robo.${ALVO:-fontes_diag} $ARGS > dados/diag/fontes.md 2> dados/diag/fontes_erro.txt || true
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

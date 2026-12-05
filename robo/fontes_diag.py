@@ -63,10 +63,10 @@ def tse(out):
     out.append(f"Zip: {len(r.content) / 1e6:.0f} MB")
     for i in z.infolist()[:40]:
         out.append(f"- {i.filename}: {i.file_size / 1e6:.0f} MB")
-    nome = next((i.filename for i in z.infolist() if i.filename.endswith("_MG.csv")), None)
+    nome = next((i.filename for i in z.infolist() if i.filename.endswith("_AP.csv")), None)
     if not nome:
         return
-    leitor = csv.DictReader(io.StringIO(z.read(nome).decode("latin-1")), delimiter=";")
+    leitor = csv.DictReader(io.TextIOWrapper(z.open(nome), encoding="latin-1"), delimiter=";")
     out += ["", f"Colunas ({nome}): {leitor.fieldnames}"]
     cargos, n, amostra, turnos = Counter(), 0, [], Counter()
     for ln in leitor:
@@ -80,7 +80,9 @@ def tse(out):
 
 
 if __name__ == "__main__":
+    import sys
     out = ["# Sonda de fontes novas", ""]
-    siconfi(out)
+    if "tse" not in sys.argv:
+        siconfi(out)
     tse(out)
     print("\n".join(out))
