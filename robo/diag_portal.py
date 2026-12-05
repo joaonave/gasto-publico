@@ -49,8 +49,8 @@ def mi(v):
 
 
 def diag(alvo=""):
-    mun_alvo, uf_alvo = (alvo.split(";") + [""])[:2] if alvo else ("", "")
-    mun_alvo, uf_alvo = _n(mun_alvo), _n(uf_alvo)
+    # vários alvos separados por "|": MUNICIPIO;UF[;AUTOR]
+    alvos = [[_n(x) for x in (a.split(";") + ["", ""])[:3]] for a in alvo.split("|") if a.strip()]
     z = zipfile.ZipFile(io.BytesIO(requests.get(URL, timeout=900).content))
     out = ["# Diagnóstico do arquivo de emendas (Portal da Transparência)", ""]
     for info in z.infolist():
@@ -72,7 +72,8 @@ def diag(alvo=""):
         c_tipo = _col(cab, "TIPO", "EMENDA")
         n = 0
         por_ano, nat, tfav, fun, tipo = Counter(), Counter(), Counter(), defaultdict(Counter), Counter()
-        estatal, alvo_fav = Counter(), Counter()
+        estatal, alvo_fav = Counter(), defaultdict(Counter)
+        c_autor = _col(cab, "NOME", "AUTOR")
         exemplos = []
         for ln in leitor:
             n += 1
@@ -94,8 +95,11 @@ def diag(alvo=""):
             if c_nat and any(t in _n(ln.get(c_nat)) for t in ("EMPRESA PUBLICA", "ECONOMIA MISTA")):
                 estatal[f"{ln.get(c_fav, '')} [{ln.get(c_nat)}] – {ln.get(c_mun, '')} ({ln.get(c_uf, '')})"] += v
             onde = _n(ln.get(c_mun) or ln.get(c_loc) or "")
-            if mun_alvo and mun_alvo in onde and (not uf_alvo or uf_alvo in _n(ln.get(c_uf) or ln.get(c_loc) or "")):
-                alvo_fav[" | ".join(f"{k}: {ln.get(k, '')}" for k in (c_fav, c_nat, c_tfav, c_tipo, c_fun, c_loc) if k)] += v
+            for m_a, uf_a, aut_a in alvos:
+                if m_a and m_a in onde and (not uf_a or uf_a in _n(ln.get(c_uf) or ln.get(c_loc) or "")) and \
+                        (not aut_a or aut_a in _n(ln.get(c_autor) or "")):
+                    alvo_fav[";".join((m_a, uf_a, aut_a))][" | ".join(
+                        f"{k}: {ln.get(k, '')}" for k in (c_autor, c_fav, c_nat, c_tipo, c_fun, c_loc) if k)] += v
         out.append(f"Linhas: {n}")
         out.append("Exemplos: " + str(exemplos)[:1500])
         out.append("Pago por ano (pago + restos pagos, quando houver): " +
@@ -110,8 +114,8 @@ def diag(alvo=""):
         if estatal:
             out += ["", "### Empresas públicas e de economia mista (2026)"] + \
                    [f"- {k}: {mi(v)}" for k, v in estatal.most_common(30)]
-        if alvo_fav:
-            out += ["", f"### Detalhe {alvo} (2026)"] + [f"- {k}: {mi(v)}" for k, v in alvo_fav.most_common(30)]
+        for chave, cnt in alvo_fav.items():
+            out += ["", f"### Detalhe {chave} (2026)"] + [f"- {k}: {mi(v)}" for k, v in cnt.most_common(30)]
     return "\n".join(out)
 
 
