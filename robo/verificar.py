@@ -211,7 +211,24 @@ def publicar_posts(aprovadas, base):
     if not os.environ.get("BUFFER_KEY"):
         print("\nsem BUFFER_KEY no ambiente: nada publicado")
         return []
-    posts = []
+    from . import auditoria
+    posts, conferidas = [], []
+    for r in aprovadas:
+        # QA independente: contrato citado é reconferido no PNCP (valor da base = valor da fonte)
+        divergente = False
+        for i in r["fatos"]:
+            if not i.startswith("pncp:"):
+                continue
+            c = auditoria.contrato(base[i].get("link"))
+            if c is None:
+                print(f"  aviso: PNCP indisponível, {i} não reconferido")
+            elif not c or abs(auditoria._valor(c) - (base[i].get("valor") or 0)) > 0.005 * max(1, base[i].get("valor") or 0):
+                print(f"  SEGURADO pela auditoria: {i} não confere com o PNCP")
+                divergente = True
+        if divergente:
+            continue
+        conferidas.append(r)
+    aprovadas = conferidas
     for r in aprovadas:
         link = next((base[i]["link"] for i in r["fatos"] if base[i].get("link") and not i.startswith("mun:")), "")
         posts.append({"texto": r["texto"], "corpo_sem_link": r["texto"], "link": link,

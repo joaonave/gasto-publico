@@ -71,6 +71,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python -m robo.fila || true   # remove da fila posts de versões antigas
+          python -m robo.auditoria --fila   # QA independente na fonte original: divergência não vai ao Buffer
           python -m robo.publicar_pendentes
           git add saida dados
           git diff --cached --quiet || git commit -m "Resultado da publicação"

@@ -1,0 +1,35 @@
+name: Auditoria retroativa (posts já enviados)
+# Reconfere na fonte original (PNCP e Portal) os posts dos últimos 30 dias. Relatório: dados/diag/auditoria_historico.md
+on:
+  schedule:
+    - cron: "41 12 * * 1"   # segunda, 09:41
+  push:
+    paths: ["dados/auditoria.txt"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+jobs:
+  auditar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: python -u -m robo.auditoria --historico 30 && mv dados/diag/auditoria.md dados/diag/auditoria_historico.md
+      - name: Avisar se achou divergência
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          N=$(head -1 dados/diag/auditoria_historico.md | grep -o '[0-9]* divergência' | cut -d' ' -f1)
+          if [ "${N:-0}" -gt 0 ]; then
+            gh issue create --title "Auditoria: $N post(s) já enviados não batem com a fonte" \
+              --body "@joaonave veja dados/diag/auditoria_historico.md e apague no X o que estiver marcado DIVERGE."
+          fi
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados/diag && git commit -m "Auditoria retroativa" && git pull --rebase --autostash -X theirs origin main && git push

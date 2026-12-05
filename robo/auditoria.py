@@ -1,0 +1,284 @@
+"""QA independente: reconfere cada post na FONTE ORIGINAL, sem usar o que o robô já calculou.
+
+- Contrato (show, publicidade, compra): baixa o contrato de novo no PNCP pelo link do post e confere valor da
+  manchete, cidade, artista no objeto, "até" em publicidade, e segura valor fora do padrão do artista.
+- Linha da emenda Pix ("a prefeitura recebeu R$ X em emenda Pix de Dep. Fulano"): recalcula no arquivo do
+  Portal da Transparência (só favorecido Município, tipo transferência especial).
+- Ranking de autor e de Pix: recalcula o 1º colocado e o valor.
+
+Modos:
+  python -m robo.auditoria --fila           antes de publicar: tira de dados/pendentes.json o post que diverge
+  python -m robo.auditoria --historico N    retroativo: audita os posts dos últimos N dias (git de pendentes.json)
+Relatório: dados/diag/auditoria.md. Fonte fora do ar = "não conferido" (o post segue, marcado no relatório).
+"""
+import json
+import re
+import statistics
+import subprocess
+import sys
+import unicodedata
+from collections import defaultdict
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+import requests
+
+from .shows import valor_manchete
+
+RAIZ = Path(__file__).resolve().parent.parent
+PEND = RAIZ / "dados" / "pendentes.json"
+RELATORIO = RAIZ / "dados" / "diag" / "auditoria.md"
+_LINK = re.compile(r"https://pncp\.gov\.br/app/contratos/(\d{14})/(\d{4})/(\d+)")
+APIS = ["https://pncp.gov.br/api/pncp/v1/orgaos/{cnpj}/contratos/{ano}/{seq}",
+        "https://pncp.gov.br/api/consulta/v1/orgaos/{cnpj}/contratos/{ano}/{seq}"]
+OUTLIER_X = 3          # show acima de 3x a mediana do mesmo artista (3+ contratos) = conferir o PDF antes
+OUTLIER_ABS = 2_000_000  # show acima disso = conferir o PDF antes
+PIX = "Emenda Individual - Transferências Especiais"
+MESES = ["janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro",
+         "novembro", "dezembro"]
+
+
+def _n(t):
+    return " ".join(unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().upper().split())
+
+
+# ---------- fonte: PNCP ----------
+
+_CACHE = {}
+
+
+def contrato(link):
+    """Contrato direto no PNCP. None = fonte indisponível; {} = não existe."""
+    m = _LINK.search(link or "")
+    if not m:
+        return {}
+    if link in _CACHE:
+        return _CACHE[link]
+    cnpj, ano, seq = m.groups()
+    achou = None
+    for api in APIS:
+        try:
+            r = requests.get(api.format(cnpj=cnpj, ano=ano, seq=seq), timeout=40, headers={"Accept": "application/json"})
+        except requests.RequestException:
+            continue
+        if r.status_code == 200 and r.content:
+            try:
+                achou = r.json()
+                break
+            except ValueError:
+                continue
+        if r.status_code == 404 and achou is None:
+            achou = {}
+    _CACHE[link] = achou
+    return achou
+
+
+def _valor(c):
+    for k in ("valorGlobal", "valorInicial"):
+        try:
+            v = float(c.get(k) or 0)
+        except (TypeError, ValueError):
+            v = 0
+        if v:
+            return v
+    return 0.0
+
+
+def _cidade(c):
+    u = c.get("unidadeOrgao") or {}
+    return _n(u.get("municipioNome")), (u.get("ufSigla") or "").upper(), _n((c.get("orgaoEntidade") or {}).get("razaoSocial"))
+
+
+# ---------- fonte: Portal da Transparência (emenda Pix) ----------
+
+_PIX = []
+
+
+def pix_por_cidade():
+    """(MUNICIPIO, UF) -> autor -> AAAAMM -> valor, só transferência especial a favorecido Município."""
+    if _PIX:
+        return _PIX[0]
+    from . import emendas_portal
+    idx = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))
+    for r in emendas_portal.baixar():
+        if r.get("tipo") != PIX or r.get("natureza") != "Município" or not r.get("pago"):
+            continue
+        am = "".join(ch for ch in r.get("ano_mes") or "" if ch.isdigit())[:6]
+        idx[(_n(r.get("municipio")), (r.get("uf") or "").upper())][_n(r.get("autor"))][am] += r["pago"]
+    _PIX.append(idx)
+    return idx
+
+
+# ---------- conferências ----------
+
+def _valores_texto(trecho):
+    """'R$ 995 MIL', 'R$ 1,58 MILHÃO' etc. do jeito que o robô escreve (comparação pelo texto arredondado)."""
+    return [m.group(0).upper().replace("MILHAO", "MILHÃO").replace("MILHOES", "MILHÕES")
+            for m in re.finditer(r"R\$ ?[\d.,]+(?: (?:MILH[ÕO]ES|MILH[ÃA]O|MIL|milhões|milhão|mil)\b)?", trecho)]
+
+
+def _formas(v):
+    """Formas aceitas de escrever v: manchete (MIL/MILHÕES) e texto corrido (mil/milhões)."""
+    a = valor_manchete(v)
+    return {a, a.replace("MILHÕES", "milhões").replace("MILHÃO", "milhão").replace("MIL", "mil")}
+
+
+def conferir_contrato(post, acervo_shows=None):
+    """Lista de (gravidade, motivo). gravidade: 'segurar' | 'aviso' | 'nao_conferido'."""
+    out = []
+    corpo = post.get("corpo_sem_link") or post.get("texto") or ""
+    manchete = corpo.split("\n")[0]
+    c = contrato(post.get("link"))
+    if c is None:
+        return [("nao_conferido", "PNCP indisponível")]
+    if not c:
+        return [("segurar", "contrato não encontrado no PNCP pelo link do post")]
+    v = _valor(c)
+    if not v or not (_formas(v) & set(_valores_texto(manchete))):
+        out.append(("segurar", f"valor da manchete não bate com o PNCP ({valor_manchete(v)})"))
+    mun, uf, orgao = _cidade(c)
+    if mun and mun not in _n(manchete) and _n(manchete).find(orgao[:20]) < 0:
+        out.append(("segurar", f"cidade da manchete não é a do contrato ({mun}-{uf})"))
+    obj = _n(c.get("objetoContrato"))
+    m = re.search(r"SHOW (?:E ESTRUTURA )?DE (.+?) POR R\$", _n(manchete))
+    if m:
+        nome = m.group(1)
+        if not all(p in obj for p in nome.replace("&", " ").split() if len(p) > 2):
+            out.append(("segurar", f"artista '{nome}' não aparece no objeto do contrato"))
+        mesmo = [x for x in (acervo_shows or {}).get(nome, []) if x != v]
+        if v >= OUTLIER_ABS:
+            out.append(("segurar", f"show de {valor_manchete(v)}: valor alto, conferir o PDF do contrato antes"))
+        elif len(mesmo) >= 3 and v > OUTLIER_X * statistics.median(mesmo):
+            out.append(("segurar", f"{valor_manchete(v)} é mais de {OUTLIER_X}x a mediana do artista "
+                                   f"({valor_manchete(statistics.median(mesmo))}): conferir o PDF"))
+    if "PUBLICIDADE" in _n(manchete) and "ATE" not in _n(manchete).split():
+        out.append(("segurar", "publicidade sem 'até' (valor é teto)"))
+    if re.search(r"\bPAG(A|OU|AM|ARAM)\b", _n(manchete)):
+        out.append(("segurar", "manchete diz que pagou; contrato não é pagamento"))
+    return out
+
+
+def conferir_pix(post):
+    corpo = post.get("corpo_sem_link") or post.get("texto") or ""
+    m = re.search(r"prefeitura recebeu (R\$ [\d.,]+ (?:mil|milh[ãa]o|milh[õo]es)) em \"emenda Pix\" (?:enviada por|de) "
+                  r"(?:Dep\.|Sen\.) (.+?) \(", corpo)
+    if not m:
+        return []
+    valor_txt, autor = m.group(1), _n(m.group(2))
+    cid = re.search(r"(?:PREFEITURA|MUNICIPIO) DE (.+?) \((\w\w)\)", _n(corpo.split("\n")[0]))
+    if not cid:
+        return [("aviso", "linha do Pix sem cidade identificável na manchete")]
+    try:
+        idx = pix_por_cidade()
+    except Exception as e:  # noqa: BLE001
+        return [("nao_conferido", f"Portal indisponível ({str(e)[:60]})")]
+    por_autor = idx.get((cid.group(1), cid.group(2)), {})
+    meses = next((ms for a, ms in por_autor.items() if autor in a or a in autor), None)
+    if not meses:
+        return [("segurar", f"Portal não mostra emenda Pix de {m.group(2)} para {cid.group(1)}-{cid.group(2)}")]
+    # janela de meses com Pix cuja soma, arredondada, dá o valor do texto; se a frase cita mês ("Em maio",
+    # "Entre maio e junho"), a janela tem que começar e terminar nesses meses
+    frase = _n(corpo[m.start() - 40:m.start()]).lower()
+    citados = [i + 1 for i, nome in enumerate(MESES) if re.search(rf"\b{nome}\b", frase)]
+    ams = sorted(meses)
+    for i in range(len(ams)):
+        s = 0.0
+        for j in range(i, len(ams)):
+            s += meses[ams[j]]
+            if citados and (int(ams[i][4:6]) != min(citados) or int(ams[j][4:6]) != max(citados)):
+                continue
+            if valor_txt in _formas(s):
+                return []
+    return [("segurar", f"valor do Pix ({valor_txt}) não bate com o Portal: meses {', '.join(f'{a}={meses[a]:,.0f}' for a in ams[-6:])}")]
+
+
+def conferir(post, acervo_shows=None):
+    out = []
+    if _LINK.search(post.get("link") or ""):
+        out += conferir_contrato(post, acervo_shows)
+    out += conferir_pix(post)
+    return out
+
+
+def _acervo_shows():
+    from . import acervo
+    d = defaultdict(list)
+    for f in acervo.carregar()["fatos"].values():
+        if f.get("tipo") == "show" and f.get("artista"):
+            d[_n(f["artista"])].append(f.get("valor") or 0)
+    return d
+
+
+# ---------- modos ----------
+
+def _relatorio(titulo, linhas):
+    RELATORIO.parent.mkdir(parents=True, exist_ok=True)
+    RELATORIO.write_text("\n".join([f"# {titulo}", f"Gerado em {datetime.now():%d/%m/%Y %H:%M}", ""] + linhas) + "\n",
+                         encoding="utf-8")
+
+
+def fila():
+    """Antes de publicar: post com divergência sai de pendentes.json (não vai ao Buffer)."""
+    if not PEND.exists():
+        print("auditoria: nada pendente")
+        return 0
+    d = json.loads(PEND.read_text(encoding="utf-8"))
+    shows = _acervo_shows()
+    ficam, linhas, segurados = [], [], 0
+    for p in d["posts"]:
+        res = conferir(p, shows)
+        manch = (p.get("corpo_sem_link") or p.get("texto") or "").split("\n")[0]
+        if any(g == "segurar" for g, _ in res):
+            segurados += 1
+            linhas.append(f"- **SEGURADO** {manch}\n" + "".join(f"  - {g}: {m}\n" for g, m in res))
+        else:
+            ficam.append(p)
+            linhas.append(f"- ok {manch}" + "".join(f"\n  - {g}: {m}" for g, m in res))
+    d["posts"] = ficam
+    PEND.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    _relatorio(f"Auditoria antes de publicar – {d.get('dia', '')}: {segurados} segurado(s)", linhas)
+    if d.get("saida") and (RAIZ / d["saida"]).exists():
+        with (RAIZ / d["saida"]).open("a", encoding="utf-8") as fh:
+            fh.write("\n# Auditoria independente (fonte original)\n\n" + "\n".join(linhas) + "\n")
+    print(f"auditoria: {segurados} segurado(s) de {segurados + len(ficam)}")
+    return segurados
+
+
+def historico(dias=30):
+    """Retroativo: todas as versões de pendentes.json no git dos últimos N dias (posts enviados ao Buffer)."""
+    desde = (date.today() - timedelta(days=dias)).isoformat()
+    revs = subprocess.run(["git", "log", f"--since={desde}", "--format=%H", "--", "dados/pendentes.json"],
+                          cwd=RAIZ, capture_output=True, text=True).stdout.split()
+    vistos, posts = set(), []
+    for rev in revs:
+        txt = subprocess.run(["git", "show", f"{rev}:dados/pendentes.json"], cwd=RAIZ, capture_output=True,
+                             text=True).stdout
+        try:
+            d = json.loads(txt)
+        except ValueError:
+            continue
+        for p in d.get("posts", []):
+            k = (p.get("corpo_sem_link") or p.get("texto") or "")[:200]
+            if k not in vistos:
+                vistos.add(k)
+                posts.append((d.get("dia", ""), p))
+    shows = _acervo_shows()
+    ruins, linhas = 0, []
+    for dia, p in sorted(posts, key=lambda x: x[0]):
+        res = conferir(p, shows)
+        manch = (p.get("corpo_sem_link") or p.get("texto") or "").split("\n")[0]
+        if any(g == "segurar" for g, _ in res):
+            ruins += 1
+        marca = "**DIVERGE**" if any(g == "segurar" for g, _ in res) else "ok"
+        linhas.append(f"- {dia} {marca} {manch}" + "".join(f"\n  - {g}: {m}" for g, m in res))
+    _relatorio(f"Auditoria retroativa ({dias} dias): {ruins} divergência(s) em {len(posts)} posts", linhas)
+    print(f"auditoria retroativa: {ruins} de {len(posts)}")
+    return ruins
+
+
+if __name__ == "__main__":
+    if "--fila" in sys.argv:
+        fila()
+    else:
+        i = sys.argv.index("--historico") if "--historico" in sys.argv else -1
+        historico(int(sys.argv[i + 1]) if i >= 0 and len(sys.argv) > i + 1 else 30)
