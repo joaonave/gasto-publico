@@ -68,13 +68,17 @@ _FORNECEDOR_COMUM = re.compile(r"^(S[AÃ]O JO[AÃ]O|CIDADE|CARNAVAL|NATAL|FESTA|
 
 # prefixo em qualquer caixa; o nome tem que começar com maiúscula
 _NOMEADO = re.compile(
-    r"(?i:\b(?:d[oa]s?|pel[oa]s?|com\s+[oa]s?|com)\s+(?:artistas?|cantor(?:a|es|as)?|bandas?|grupos?(?: musical)?|"
-    r"duplas?(?: sertanejas?)?|mc|dj)\s+(?:de\s+renome\s+(?:nacional|regional|internacional)\s*[-–:,]?\s*)?)"
+    r"(?i:\b(?:d[oa]s?|pel[oa]s?|com\s+[oa]s?|com)\s+(?:artistas?|cantor(?:a|es|as)?|(?:bandas?|grupos?)(?:\s+musica(?:l|is))?|"
+    r"duplas?(?: sertanejas?| art[íi]sticas?)?|mc|dj)\s+(?:de\s+renome\s+(?:nacional|regional|internacional)\s*[-–:,]?\s*)?)"
     r"((?:DJ |MC |Dj |Mc )?[A-ZÀ-Ý0-9][\wÀ-ÿ'&]*(?:\s+(?:[A-ZÀ-Ý0-9&][\wÀ-ÿ'&]*|e|&|de|da|do|dos|das))*)")
 # antes das aspas tem que vir cantor/banda/artista/show ("evento “Carnaval 2027”" não é artista)
-_ASPAS_ARTISTA = re.compile(r"(?i:(?:artistas?|cantor(?:a|es|as)?|bandas?|grupos?|duplas?(?: sertanejas?)?|mc|dj|"
+_ASPAS_ARTISTA = re.compile(r"(?i:(?:artistas?|cantor(?:a|es|as)?|(?:bandas?|grupos?)(?:\s+musica(?:l|is))?|"
+                            r"duplas?(?: sertanejas?| art[íi]sticas?)?|mc|dj|"
                             r"show(?: musical)?(?: d[oa]s?)?|apresenta[çc][ãa]o(?: musical| art[íi]stica)?(?: d[oa]s?)?)"
-                            r"\s*[:\-]?\s*)[“\"«]([^”\"»]{3,60})[”\"»]")
+                            r"\s*[:\-]?\s*)(?:[“\"«(]|´´|'')([^”\"»()´']{3,60})(?:[”\"»)]|´´|'')")
+# palavra que nunca é nome de artista (sobra de "banda musical", "grupo artístico"...)
+_NOME_GENERICO = {"MUSICAL", "MUSICAIS", "ARTISTICO", "ARTISTICA", "ARTISTICOS", "SHOW", "BANDA", "GRUPO", "CANTOR",
+                  "CANTORA", "DUPLA", "ATRACAO", "ATRACOES", "LOCAL", "REGIONAL", "NACIONAL"}
 # vários artistas num contrato só: não dá para pôr um nome na manchete
 _VARIOS = re.compile(r"(?i:\b(?:d[oa]s|pel[oa]s)\s+(?:artistas|bandas|cantor(?:es|as)|duplas|atra[çc][õo]es)\b)|"
                      r"(?i:\b(?:cantor(?:a)?|banda|artista|dupla)\b[^.;]{3,60}\be\s+(?:d[oa]|[oa])\s+(?:cantor(?:a)?|banda|artista|dupla)\b)")
@@ -94,7 +98,10 @@ def _limpar_nome(nome):
         out.append(t)
     while out and _sem_acento(out[-1]) in _CONECT_FIM:
         out.pop()
-    return " ".join(out).strip(" -–'\"")
+    nome = " ".join(out).strip(" -–'\"")
+    if _sem_acento(nome.split()[0] if nome.split() else "") in ("BANDA", "GRUPO") and len(nome.split()) > 1:
+        nome = nome.split(None, 1)[1]  # "BANDA REY VAQUEIRO" → "REY VAQUEIRO"
+    return "" if _sem_acento(nome) in _NOME_GENERICO else nome
 
 
 def artista(objeto, fornecedor=""):

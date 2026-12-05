@@ -1,6 +1,7 @@
 """Publicação no X via API do Buffer (GraphQL). Distribui os posts ao longo do dia."""
 import json
 import os
+import time
 from datetime import datetime, timedelta, timezone
 
 import requests
@@ -13,10 +14,24 @@ INICIO_H, FIM_H = 8, 21
 INTERVALO_MIN = 75
 
 
-def _gql(query, variables=None):
-    r = requests.post(API, timeout=60, json={"query": query, "variables": variables or {}},
-                      headers={"Authorization": f"Bearer {os.environ['BUFFER_KEY']}",
-                               "Content-Type": "application/json"})
+def _gql(query, variables=None, tentativas=3, espera=5):
+    """Chamada ao Buffer. Repete só quando é seguro: 429 (o Buffer recusou antes de processar) e, em leitura,
+    erro de conexão. Mutação (criar post) nunca é repetida após timeout/5xx: poderia duplicar o post."""
+    leitura = not query.lstrip().startswith("mutation")
+    for i in range(1, tentativas + 1):
+        try:
+            r = requests.post(API, timeout=60, json={"query": query, "variables": variables or {}},
+                              headers={"Authorization": f"Bearer {os.environ['BUFFER_KEY']}",
+                                       "Content-Type": "application/json"})
+        except requests.ConnectionError:
+            if not leitura or i == tentativas:
+                raise
+            time.sleep(espera * i)
+            continue
+        if r.status_code == 429 and i < tentativas:
+            time.sleep(espera * 2 ** i)
+            continue
+        break
     r.raise_for_status()
     corpo = r.json()
     if corpo.get("errors"):

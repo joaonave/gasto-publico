@@ -6,7 +6,7 @@ on:
     - cron: "43 9 * * *"   # 06:43, se a primeira atrasar ou falhar
   push:
     branches: [main]
-    paths: ["robo/grok.py", "robo/cota.py", "robo/prefeitos.py", "robo/verificar.py", ".github/workflows/grok.yml"]
+    paths: ["dados/grok_rodar.txt", "robo/grok.py", "robo/cota.py", "robo/prefeitos.py", "robo/verificar.py", ".github/workflows/grok.yml"]
   workflow_dispatch:
 permissions:
   contents: write

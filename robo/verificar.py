@@ -88,7 +88,15 @@ def carregar_base(origem=None):
     origem = str(origem or (BASE_PADRAO if BASE_PADRAO.exists() else BASE_URL))
     if origem.startswith("http"):
         import requests
-        d = requests.get(origem, timeout=120).json()
+        for i in range(3):  # download da base: leitura, pode repetir
+            try:
+                d = requests.get(origem, timeout=120).json()
+                break
+            except (requests.RequestException, ValueError):
+                if i == 2:
+                    raise
+                import time
+                time.sleep(10 * (i + 1))
     else:
         d = json.loads(Path(origem).read_text(encoding="utf-8"))
     return {f["id"]: f for f in d["fatos"]}

@@ -19,9 +19,14 @@ ARQ = RAIZ / "dados" / "acervo.json"
 
 
 def carregar():
-    if ARQ.exists():
-        return json.loads(ARQ.read_text(encoding="utf-8"))
-    return {"dias": [], "fatos": {}}
+    if not ARQ.exists():
+        return {"dias": [], "fatos": {}}
+    a = json.loads(ARQ.read_text(encoding="utf-8"))
+    # o nome do artista é recalculado com a regra atual (corrige o que entrou com regra antiga, ex.: "MUSICAL")
+    for f in a["fatos"].values():
+        if f.get("tipo") == "show" and f.get("objeto"):
+            f["artista"] = shows.artista(f["objeto"], f.get("fornecedor", ""))
+    return a
 
 
 def salvar(a):

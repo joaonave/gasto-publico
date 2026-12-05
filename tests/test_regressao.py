@@ -480,3 +480,63 @@ def test_macaiba_carro_blindado_do_prefeito_continua_entrando_e_item_confirma():
 def test_vinho_e_lagosta_de_verdade_continuam_entrando():
     assert "inusitada" in tipos("Aquisição de vinhos finos para recepção oficial do gabinete", valor=60_000)
     assert "inusitada" in tipos("Aquisição de lagosta e camarão para coquetel da posse", valor=60_000)
+
+
+# 05/12: "banda musical", "grupo musical ´´X´´" e "dupla artística “X”" viravam artista "MUSICAL"/"ARTÍSTICA"
+@pytest.mark.parametrize("obj,forn,esperado", [
+    ("CONTRATAÇÃO DE SHOW ARTÍSTICO DA BANDA MUSICAL  “BONDE DO BRASIL” COM DURAÇÃO MÍNIMA DE 1H30MIN",
+     "BONDE DO BRASIL PROMOCOES E EDICOES MUSICAIS LTDA", "BONDE DO BRASIL"),
+    ("APRESENTAÇÃO DE SHOW ARTÍSTICO DO GRUPO MUSICAL ´´BANDA REY VAQUEIRO´´, AO VIVO EM EVENTO",
+     "REY VAQUEIRO PRODUCOES ARTISTICAS LTDA", "REY VAQUEIRO"),
+    ("CONTRATAÇÃO DE SHOW DA BANDA MUSICAL (LAGOSTA BRONZEADA), QUE SE REALIZARÁ NO DIA 15",
+     "CERTUS PROJETOS EVENTOS E PUBLICIDADES LTDA", "LAGOSTA BRONZEADA"),
+    ("CONTRATAÇÃO DA DUPLA ARTÍSTICA “IGUINHO E LULINHA” PARA REALIZAÇÃO DE APRESENTAÇÃO ARTÍSTICA",
+     "IL SHOWS LTDA", "IGUINHO E LULINHA"),
+])
+def test_artista_nao_e_palavra_generica(obj, forn, esperado):
+    assert shows.artista(obj, forn) == esperado
+
+
+# 05/12: retry do Buffer não pode repetir criação de post (duplicaria); só 429 ou leitura
+def test_buffer_nao_repete_mutacao_apos_erro_de_conexao(monkeypatch):
+    import requests
+    from robo import publicar
+    chamadas = []
+
+    def falha(*a, **k):
+        chamadas.append(1)
+        raise requests.ConnectionError("caiu")
+    monkeypatch.setenv("BUFFER_KEY", "x")
+    monkeypatch.setattr(publicar.requests, "post", falha)
+    monkeypatch.setattr(publicar.time, "sleep", lambda s: None)
+    with pytest.raises(requests.ConnectionError):
+        publicar._gql("mutation { createPost }")
+    assert len(chamadas) == 1
+    chamadas.clear()
+    with pytest.raises(requests.ConnectionError):
+        publicar._gql("query { posts }")
+    assert len(chamadas) == 3
+
+
+# 05/12: Vila Maria-RS aparecia com R$ 36 mi "recebidos" — R$ 34 mi eram de uma revenda de máquinas com sede lá.
+# Cidade/prefeitura só conta favorecido municipal; o resto vira fato próprio (emenda_favorecido).
+@pytest.mark.parametrize("natureza,esperado", [
+    ("Município", "municipal"), ("Fundo Público da Administração Direta Municipal", "municipal"),
+    ("Sociedade Empresária Limitada", "privado"), ("Associação Privada", "privado"),
+    ("Empresa Pública", "estatal"), ("Sociedade de Economia Mista", "estatal"),
+    ("Estado ou Distrito Federal", "estadual"), ("Sem informação", "sem_informacao"),
+])
+def test_esfera_do_favorecido(natureza, esperado):
+    from robo import emendas_portal
+    assert emendas_portal.esfera(natureza) == esperado
+
+
+def test_empresa_com_sede_na_cidade_nao_conta_como_prefeitura():
+    from robo import grok
+    cad = {"FULANO": {"cargo": "Dep.", "nome": "Fulano", "partido": "XX", "uf": "RS"}}
+    base = dict(ano="2026", autor="FULANO", empenhado=0, tipo="Emenda de Comissão", municipio="VILA MARIA", uf="RS")
+    linhas = [dict(base, pago=34e6, natureza="Sociedade Empresária Limitada", favorecido="MPM LTDA", cod_favorecido="1"),
+              dict(base, pago=1e6, natureza="Município", favorecido="MUNICIPIO DE VILA MARIA", cod_favorecido="2")]
+    fatos = {f["tipo"]: f for f in grok.fatos_emendas(linhas, cad, "2026")}
+    assert fatos["emenda_municipio"]["valor"] == 1e6
+    assert fatos["emenda_favorecido"]["valor"] == 34e6 and "MPM LTDA" in fatos["emenda_favorecido"]["texto"]

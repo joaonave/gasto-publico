@@ -25,6 +25,8 @@ BASE_URL = "https://github.com/joaonave/gasto-publico/releases/download/grok/fat
 LINK_EMENDAS = ranking.LINK
 MIN_DESTINO = 100_000      # emenda autor → município: só a partir deste valor no ano
 MAX_DESTINO = 15_000       # teto de linhas autor → município na base
+MIN_FAVORECIDO = 500_000   # favorecido que não é prefeitura (estatal, empresa, entidade): a partir deste valor
+MIN_LOCAL_FUNCAO = 1_000_000  # localidade × função (2020 em diante): a partir deste total
 
 REGRAS = [
     "Post do canal: MANCHETE EM CAIXA ALTA na 1ª linha, comentário em texto normal, #GastoPublico, sem link "
@@ -76,6 +78,7 @@ def fatos_contratos(pop, pref):
 def fatos_emendas(linhas, cadastro, ano):
     pago, pix, emp = defaultdict(float), defaultdict(float), defaultdict(float)
     destino, recebido = defaultdict(float), defaultdict(float)
+    fav, fav_autor = defaultdict(float), defaultdict(lambda: defaultdict(float))
     for r in linhas:
         if r.get("ano") != ano:
             continue
@@ -87,9 +90,17 @@ def fatos_emendas(linhas, cadastro, ano):
         pago[k] += v
         if r.get("tipo") == ranking.PIX:
             pix[k] += v
-        if r.get("municipio") and r.get("uf"):
+        # só prefeitura, fundos e órgãos municipais contam como "a cidade recebeu": empresa, associação ou
+        # estatal com sede na cidade não é a prefeitura (ex.: Vila Maria-RS, R$ 34 mi a uma revenda de máquinas)
+        if r.get("municipio") and r.get("uf") and emendas_portal.esfera(r.get("natureza")) == "municipal":
             destino[(k, r["municipio"], r["uf"])] += v
             recebido[(r["municipio"], r["uf"])] += v
+        esf = emendas_portal.esfera(r.get("natureza"))
+        if esf != "municipal":
+            kf = (r.get("cod_favorecido") or r.get("favorecido"), r.get("favorecido"), r.get("natureza"),
+                  r.get("municipio"), r.get("uf"), esf)
+            fav[kf] += v
+            fav_autor[kf][k] += v
     out = []
     for k, v in pago.items():
         c = cadastro.get(k)
@@ -107,14 +118,73 @@ def fatos_emendas(linhas, cadastro, ano):
     for (k, mun, uf), v in top[:MAX_DESTINO]:
         c = cadastro[k]
         out.append(_fato(f"emenda:destino:{k}:{emendas.norm(mun)}-{uf}:{ano}", "emenda_destino",
-                         f"{c['cargo']} {c['nome']} ({c['partido']}-{c['uf']}) → {mun} ({uf}): emendas pagas em {ano}",
+                         f"{c['cargo']} {c['nome']} ({c['partido']}-{c['uf']}) → prefeitura e fundos municipais de "
+                         f"{mun} ({uf}): emendas pagas em {ano}",
                          v, "pago", LINK_EMENDAS, "Portal da Transparência", data=ano, partido=c["partido"],
                          parlamentar=c["nome"], municipio=mun, uf=uf))
     for (mun, uf), v in recebido.items():
         if v >= MIN_DESTINO:
             out.append(_fato(f"emenda:municipio:{emendas.norm(mun)}-{uf}:{ano}", "emenda_municipio",
-                             f"{mun} ({uf}): emendas recebidas em {ano} (todos os autores)", v, "pago", LINK_EMENDAS,
+                             f"{mun} ({uf}): emendas recebidas pela prefeitura e fundos municipais em {ano} "
+                             f"(todos os autores)", v, "pago", LINK_EMENDAS,
                              "Portal da Transparência", data=ano, municipio=mun, uf=uf))
+    # quem recebe emenda sem ser prefeitura: estatais, empresas, associações, governos estaduais
+    nomes = {k: f"{c['cargo']} {c['nome']}" for k, c in cadastro.items()}
+    for kf, v in sorted(fav.items(), key=lambda x: -x[1]):
+        cod, nome, natureza, mun, uf, esf = kf
+        if v < MIN_FAVORECIDO:
+            break
+        autores = sorted(fav_autor[kf].items(), key=lambda x: -x[1])
+        quem = "; ".join(f"{nomes.get(a, a.title())} {_brl(x)}" for a, x in autores[:3])
+        out.append(_fato(f"emenda:favorecido:{emendas.norm(cod)}:{emendas.norm(mun)}-{uf}:{ano}", "emenda_favorecido",
+                         f"{nome} ({natureza}, {mun}-{uf}): recebeu pagamentos de emendas em {ano}. "
+                         f"Maiores autores: {quem}", v, "pago", LINK_EMENDAS, "Portal da Transparência",
+                         data=ano, municipio=mun, uf=uf, favorecido=nome, natureza=natureza, esfera=esf,
+                         numeros={"autores": len(autores),
+                                  **{f"autor_{i + 1}": round(x, 2) for i, (_, x) in enumerate(autores[:3])}}))
+    return out
+
+
+def fatos_funcoes(linhas, cadastro, ano, pop):
+    """Para onde vai a emenda (função do gasto), por ano: Brasil, autor e localidade de aplicação.
+    Localidade = onde o recurso foi aplicado, segundo o Portal (não necessariamente a prefeitura)."""
+    pais = defaultdict(lambda: defaultdict(float))       # função -> ano -> pago
+    autor = defaultdict(float)                           # (autor, função) no ano corrente
+    local = defaultdict(lambda: defaultdict(float))      # (cod, função) -> ano -> pago
+    for r in linhas:
+        if not r["pago"] or not r["funcao"]:
+            continue
+        pais[r["funcao"]][r["ano"]] += r["pago"]
+        if r["ano"] == ano:
+            autor[(emendas.norm(r["autor"]), r["funcao"])] += r["pago"]
+        if r["cod_ibge"]:
+            local[(r["cod_ibge"], r["funcao"])][r["ano"]] += r["pago"]
+    out = []
+    anos = sorted({a for d in pais.values() for a in d})
+    for fn, d in pais.items():
+        out.append(_fato(f"emenda:funcao:{emendas.norm(fn)}", "emenda_funcao",
+                         f"Emendas pagas na função {fn}, Brasil, por ano da emenda ({anos[0]}–{anos[-1]}; pago + restos "
+                         f"a pagar pagos)", d.get(ano, 0), "pago", LINK_EMENDAS, "Portal da Transparência", data=ano,
+                         funcao=fn, numeros={f"ano_{a}": round(d.get(a, 0), 2) for a in anos}))
+    for (k, fn), v in autor.items():
+        c = cadastro.get(k)
+        if not c or v < MIN_DESTINO:
+            continue
+        out.append(_fato(f"emenda:autor-funcao:{k}:{emendas.norm(fn)}:{ano}", "emenda_autor_funcao",
+                         f"{c['cargo']} {c['nome']} ({c['partido']}-{c['uf']}): emendas pagas em {ano} na função {fn}",
+                         v, "pago", LINK_EMENDAS, "Portal da Transparência", data=ano, partido=c["partido"],
+                         parlamentar=c["nome"], uf=c["uf"], funcao=fn))
+    nome = {c: n for n, c in pop.por_nome.items()}
+    for (cod, fn), d in local.items():
+        total = sum(d.values())
+        if total < MIN_LOCAL_FUNCAO or cod not in nome:
+            continue
+        mun, uf = nome[cod].split("|")
+        out.append(_fato(f"emenda:local-funcao:{cod}:{emendas.norm(fn)}", "emenda_local_funcao",
+                         f"Emendas aplicadas em {mun} ({uf}) na função {fn}, {anos[0]}–{anos[-1]} (pago + restos a pagar "
+                         f"pagos, por ano da emenda; inclui gasto federal na cidade)", total, "pago", LINK_EMENDAS,
+                         "Portal da Transparência", data=f"{anos[0]}-{anos[-1]}", municipio=mun, uf=uf, cod_ibge=cod,
+                         funcao=fn, numeros={f"ano_{a}": round(d.get(a, 0), 2) for a in anos}))
     return out
 
 
@@ -228,6 +298,12 @@ def gerar():
         log.append(f"emendas {ano}: {len(fe)} fatos")
     except Exception as e:  # noqa: BLE001
         log.append(f"emendas: indisponível ({str(e)[:120]})")
+    try:
+        ff = fatos_funcoes(emendas_portal.baixar_funcoes(), cadastro, ano, pop)
+        fatos += ff
+        log.append(f"emendas por função: {len(ff)} fatos")
+    except Exception as e:  # noqa: BLE001
+        log.append(f"emendas por função: indisponível ({str(e)[:120]})")
     fatos += fatos_cota(ano, cadastro, log)
     cods = {f.get("cod_ibge") for f in fatos} | set(json.loads((RAIZ / "dados" / "municipios.json").read_text()).keys())
     for f in fatos:  # municípios das emendas também ganham indicadores
