@@ -1,4 +1,4 @@
-# Teste integrado – dados de 20261204 – publicação em 2026-12-05 – 05/12 19:26
+# Teste integrado – dados de 20261204 – publicação em 2026-12-05 – 05/12 19:37
 
 **10 posts prontos | 0 com problema | 5 segurados**
 Buffer: conectado, canal X = ImpostoFoiPra
@@ -109,12 +109,12 @@ Objeto: Contratação da empresa LIVE TALENTOS AGENCIAMENTO, PRODUCAO E PUBLICID
 ## OK | favorecido | nota 50
 POST:
 ```
-FIOTEC - FUNDACAO RECEBEU R$ 232,64 MILHÕES EM EMENDAS EM 2026
+FIOTEC RECEBEU R$ 232,64 MILHÕES EM EMENDAS EM 2026
 
 Para quê: Educacao e trabalho na saude (R$ 143,9 mi).
 Quem mais indicou: Dep. Pastor Henrique Vieira (PSOL-RJ) (R$ 18,4 mi).
 
-Pago direto a quem forneceu, não à prefeitura.
+Pago direto à entidade, não à prefeitura.
 
 #GastoPublico #emendas #congresso #imposto
 ```
@@ -216,11 +216,11 @@ compreendendo o conjunto de atividades realizadas integradamente que tenham por 
 
 ## Log da rodada
 
-# Robô – dados de 04/12/2026 – publicação em 2026-12-05 – execução 05/12 19:18
+# Robô – dados de 04/12/2026 – publicação em 2026-12-05 – execução 05/12 19:28
 
 PNCP 20261204: 8828 contratos | shows 20 (3 sem artista, descartados) | candidatos: 15
 Emendas: 840295 linhas | ranking do dia: pix
-Temas: 15 'quem recebe' e 8 'área' ainda não publicados
+Temas: 15 'quem recebe' e 7 'área' ainda não publicados
 Acervo (6 meses): 803 candidatos ainda não publicados
 Emenda Pix: 3850 cidades com Pix em 12 meses | 134 contratos de prefeitura que recebeu Pix
 
@@ -319,12 +319,12 @@ Objeto: Contratação da empresa LIVE TALENTOS AGENCIAMENTO, PRODUCAO E PUBLICID
 
 ## OK | favorecido | nota 50
 ```
-FIOTEC - FUNDACAO RECEBEU R$ 232,64 MILHÕES EM EMENDAS EM 2026
+FIOTEC RECEBEU R$ 232,64 MILHÕES EM EMENDAS EM 2026
 
 Para quê: Educacao e trabalho na saude (R$ 143,9 mi).
 Quem mais indicou: Dep. Pastor Henrique Vieira (PSOL-RJ) (R$ 18,4 mi).
 
-Pago direto a quem forneceu, não à prefeitura.
+Pago direto à entidade, não à prefeitura.
 
 #GastoPublico #emendas #congresso #imposto
 ```
