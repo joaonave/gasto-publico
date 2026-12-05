@@ -161,10 +161,17 @@ Pago por ano (pago + restos pagos, quando houver): 2014: R$ 132,85 mi, 2015: R$ 
 - TERMINAIS AEREOS DE MARINGA - SBMG S/A [Empresa Pública] – MARINGÁ (PR): R$ 0,00 mi
 - CELESC DISTRIBUICAO S.A [Sociedade de Economia Mista] – FLORIANÓPOLIS (SC): R$ -0,21 mi
 
-### Detalhe VILA MARIA;RS (2026)
-- Favorecido: MPM COMERCIO DE MAQUINAS, PECAS E SERVICOS LTDA | Natureza Jurídica: Sociedade Empresária Limitada | Tipo Favorecido: Pessoa Jurídica | Tipo de Emenda: Emenda de Comissão: R$ 14,78 mi
-- Favorecido: MPM COMERCIO DE MAQUINAS, PECAS E SERVICOS LTDA | Natureza Jurídica: Sociedade Empresária Limitada | Tipo Favorecido: Pessoa Jurídica | Tipo de Emenda: Emenda Individual - Transferências com Finalidade Definida: R$ 12,03 mi
-- Favorecido: MPM COMERCIO DE MAQUINAS, PECAS E SERVICOS LTDA | Natureza Jurídica: Sociedade Empresária Limitada | Tipo Favorecido: Pessoa Jurídica | Tipo de Emenda: Emenda de Bancada: R$ 7,37 mi
-- Favorecido: MUNICIPIO DE VILA MARIA | Natureza Jurídica: Município | Tipo Favorecido: Pessoa Jurídica | Tipo de Emenda: Emenda Individual - Transferências Especiais: R$ 0,99 mi
-- Favorecido: FUNDO MUNICIPAL DE SAUDE | Natureza Jurídica: Fundo Público da Administração Direta Municipal | Tipo Favorecido: Pessoa Jurídica | Tipo de Emenda: Emenda de Comissão: R$ 0,82 mi
-- Favorecido: MUNICIPIO DE VILA MARIA | Natureza Jurídica: Município | Tipo Favorecido: Pessoa Jurídica | Tipo de Emenda: Emenda Individual - Transferências com Finalidade Definida: R$ 0,42 mi
+### Detalhe TRINDADE;GO;ZE NETO (2026)
+- Nome do Autor da Emenda: ZE NETO | Favorecido: 5G ENERGIA, COMERCIAL IMPORTADORA E EXPORTADORA LTDA. | Natureza Jurídica: Sociedade Empresária Limitada | Tipo de Emenda: Emenda Individual - Transferências com Finalidade Definida: R$ 0,85 mi
+
+### Detalhe SETE LAGOAS;MG;VANDERLAN (2026)
+- Nome do Autor da Emenda: VANDERLAN CARDOSO | Favorecido: IVG BRASIL LTDA | Natureza Jurídica: Sociedade Empresária Limitada | Tipo de Emenda: Emenda Individual - Transferências com Finalidade Definida: R$ 2,55 mi
+
+### Detalhe BRASILIA;DF;OTTO ALENCAR (2026)
+- Nome do Autor da Emenda: OTTO ALENCAR | Favorecido: SERVICO FEDERAL DE PROCESSAMENTO DE DADOS (SERPRO) | Natureza Jurídica: Empresa Pública | Tipo de Emenda: Emenda Individual - Transferências Especiais: R$ 0,17 mi
+- Nome do Autor da Emenda: OTTO ALENCAR FILHO | Favorecido: BASIS TECNOLOGIA DA INFORMACAO S.A. | Natureza Jurídica: Sociedade Anônima Fechada | Tipo de Emenda: Emenda Individual - Transferências Especiais: R$ 0,03 mi
+- Nome do Autor da Emenda: OTTO ALENCAR | Favorecido: BANCO DO BRASIL SA | Natureza Jurídica: Sociedade de Economia Mista | Tipo de Emenda: Emenda Individual - Transferências Especiais: R$ 0,01 mi
+- Nome do Autor da Emenda: OTTO ALENCAR | Favorecido: CAIXA ECONOMICA FEDERAL | Natureza Jurídica: Empresa Pública | Tipo de Emenda: Emenda Individual - Transferências com Finalidade Definida: R$ 0,00 mi
+
+### Detalhe PORTO REAL;RJ;ANGELO CORONEL (2026)
+- Nome do Autor da Emenda: ANGELO CORONEL | Favorecido: STELLANTIS AUTOMOVEIS BRASIL LTDA. | Natureza Jurídica: Sociedade Empresária Limitada | Tipo de Emenda: Emenda Individual - Transferências com Finalidade Definida: R$ 0,47 mi
