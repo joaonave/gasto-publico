@@ -142,24 +142,38 @@ def areas(funcoes, ano_fechado=None):
         if emendas_portal._n(fn) in FUNCOES_FORA:
             continue
         serie[fn][int(r["ano"])] += r.get("empenhado") or 0
+    # ano em que muita emenda ficou sem função ("Múltiplo": em 2024, R$ 2,8 bi de comissão) não serve de base:
+    # o dinheiro aparece "novo" no ano seguinte só porque ganhou função. Compara com o ano válido mais recente.
+    total, multiplo = defaultdict(float), defaultdict(float)
+    for a_, por_fn in ((a_, f) for anos_ in acao.values() for a_, f in anos_.items()):
+        for f_, x in por_fn.items():
+            total[a_] += x
+            if emendas_portal._n(f_) == "MULTIPLO":
+                multiplo[a_] += x
+    base = next((b for b in range(ano - 1, ano - 5, -1) if total.get(b) and multiplo.get(b, 0) <= 0.05 * total[b]), None)
     out = []
     for fn, d in serie.items():
-        v, ant = d.get(ano, 0), d.get(ano - 1, 0)
+        if base is None:
+            break
+        v, ant = d.get(ano, 0), d.get(base, 0)
         if v < MIN_AREA and ant < MIN_AREA or not ant:
             continue
         pct = round(100 * (v - ant) / ant)
         if abs(pct) < 15:
             continue  # variação pequena não é notícia
-        if reclassificado(acao, fn, ano, v - ant) > 0.3 * abs(v - ant):
+        if base == ano - 1 and reclassificado(acao, fn, ano, v - ant) > 0.3 * abs(v - ant):
             continue  # a variação vem de ação que mudou de função no orçamento, não de dinheiro novo
         verbo = "SUBIRAM" if pct > 0 else "CAÍRAM"
-        manchete = f"EMENDAS PARA {fn.upper()} {verbo} {abs(pct)}% EM {ano}: {_vm(v)}"
-        anos = [a for a in range(ano - 3, ano + 1)]
+        periodo = f"EM {ano}" if base == ano - 1 else f"DE {base} A {ano}"
+        manchete = f"EMENDAS PARA {fn.upper()} {verbo} {abs(pct)}% {periodo}: {_vm(v)}"
+        anos = list(range(min(base, ano - 2), ano + 1))
         linha = (" · ".join(f"{a}: {_v(d.get(a, 0))}" for a in anos) +
-                 "\nValor empenhado, sem emenda de relator. Emenda Pix não tem área e fica fora.")
+                 "\nValor empenhado, sem emenda de relator. Emenda Pix não tem área e fica fora." +
+                 (f" {ano - 1} fica fora: muita emenda sem área." if base != ano - 1 else ""))
         out.append({"id": f"area-{emendas.norm(fn)}-{ano}", "tipo": "area", "link": LINK, "valor": v,
                     "valor_manchete": _vm(v), "manchete_padrao": manchete, "linha_fato": linha,
                     "comentario_fixo": "Seu deputado mandou emenda para quê?", "funcao": fn, "ano": str(ano),
-                    "serie": {str(a): round(d.get(a, 0), 2) for a in anos}, "pct": pct, "uf": "", "municipio": "",
+                    "serie": {str(a): round(d.get(a, 0), 2) for a in anos}, "pct": pct, "base": str(base),
+                    "uf": "", "municipio": "",
                     "contexto": f"Emendas empenhadas por função, {anos[0]}-{ano}, Portal da Transparência."})
     return sorted(out, key=lambda f: -abs(f["pct"]))

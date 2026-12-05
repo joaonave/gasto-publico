@@ -54,3 +54,14 @@ def test_area_que_so_mudou_de_classificacao_nao_vira_post():
          dict(base, ano="2025", funcao="Urbanismo", empenhado=3.5e9),
          dict(base, ano="2025", funcao="Agricultura", empenhado=0.0)]
     assert [x for x in temas.areas(f, 2025) if x["funcao"] == "Urbanismo"] == []
+
+
+def test_area_nao_compara_com_ano_cheio_de_multiplo():
+    """2024 teve R$ 2,8 bi de comissão sem função ('Múltiplo'): compara 2025 com 2023."""
+    b = dict(tipo="Emenda de Comissão", acao="X")
+    f = [dict(b, ano="2023", funcao="Urbanismo", empenhado=2.0e9), dict(b, ano="2023", funcao="Saúde", empenhado=20e9),
+         dict(b, ano="2024", funcao="Urbanismo", empenhado=1.7e9), dict(b, ano="2024", funcao="Múltiplo", empenhado=2.8e9),
+         dict(b, ano="2024", funcao="Saúde", empenhado=20e9),
+         dict(b, ano="2025", funcao="Urbanismo", empenhado=4.7e9), dict(b, ano="2025", funcao="Saúde", empenhado=20e9)]
+    r = [x for x in temas.areas(f, 2025) if x["funcao"] == "Urbanismo"][0]
+    assert "DE 2023 A 2025" in r["manchete_padrao"] and r["base"] == "2023"

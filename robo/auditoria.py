@@ -244,33 +244,43 @@ def _num(t):
 
 def conferir_area(post):
     corpo = post.get("corpo_sem_link") or ""
-    m = re.match(r"EMENDAS PARA (.+) (SUBIRAM|CAIRAM) (\d+)% EM (\d{4}): (R\$ .+)$", _n(corpo.split("\n")[0]))
+    m = re.match(r"EMENDAS PARA (.+) (SUBIRAM|CAIRAM) (\d+)% (?:EM (\d{4})|DE (\d{4}) A (\d{4})): (R\$ .+)$",
+                 _n(corpo.split("\n")[0]))
     if not m:
         return []
-    fn, verbo, pct, ano, vtxt = m.groups()
+    fn, verbo, pct, ano1, base, ano2, vtxt = m.groups()
+    ano = ano1 or ano2
+    base = base or str(int(ano) - 1)
     try:
         linhas = _principal()
     except Exception as e:  # noqa: BLE001
         return [("nao_conferido", f"Portal indisponível ({str(e)[:60]})")]
     soma = defaultdict(float)
     acao = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))  # ação -> ano -> (é fn?) -> empenhado
+    tot_ano, mult_ano = defaultdict(float), defaultdict(float)
     for ln in linhas:
         if _n(ln.get("Tipo de Emenda")) == "EMENDA DE RELATOR":
             continue
         a_ = (ln.get("Ano da Emenda") or "").strip()[:4]
-        if a_ not in (ano, str(int(ano) - 1)):
+        tot_ano[a_] += _num(ln.get("Valor Empenhado"))
+        if _n(ln.get("Nome Função")) == "MULTIPLO":
+            mult_ano[a_] += _num(ln.get("Valor Empenhado"))
+        if a_ not in (ano, base):
             continue
         e = _num(ln.get("Valor Empenhado"))
         eh = _n(ln.get("Nome Função")) == fn
         acao[_n(ln.get("Nome Ação"))][a_][eh] += e
         if eh:
             soma[a_] += e
-    v, ant = soma.get(ano, 0), soma.get(str(int(ano) - 1), 0)
+    v, ant = soma.get(ano, 0), soma.get(base, 0)
     out = []
+    if tot_ano.get(base) and mult_ano.get(base, 0) > 0.05 * tot_ano[base]:
+        out.append(("segurar", f"área: em {base}, {mult_ano[base] / tot_ano[base]:.0%} das emendas ficaram sem função "
+                               f"(Múltiplo); comparação inválida"))
     # mesma ação trocando de função entre os anos = reclassificação, não dinheiro novo
     migrou = 0.0
     for d in acao.values():
-        agora, antes = d.get(ano, {}), d.get(str(int(ano) - 1), {})
+        agora, antes = d.get(ano, {}), d.get(base, {})
         if v >= ant:
             migrou += min(max(agora.get(True, 0) - antes.get(True, 0), 0), antes.get(False, 0))
         else:
