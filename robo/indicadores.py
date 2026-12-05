@@ -1,0 +1,83 @@
+"""Séries anuais de indicadores por município, para "recebeu X × o indicador mudou?".
+
+Homicídios (SIM/DataSUS, causa básica X85–Y09, município de RESIDÊNCIA), por ano, só anos FINAIS (os
+preliminares mudam: ficam fora). População por ano: estimativas IBGE (SIDRA 6579) + Censo 2022 (SIDRA 4709).
+Cuidados para não errar:
+- cidade pequena: 1 ou 2 mortes mudam muito a taxa → só usar taxa com população ≥ 20 mil ou média de 3 anos;
+- ano sem arquivo final no DataSUS = sem dado (nunca zero);
+- correlação com emenda não é causa: o post mostra as duas séries lado a lado, sem "por causa de".
+Uso: python -m robo.indicadores 2015 2024
+"""
+import ftplib
+import io
+import json
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+import requests
+
+RAIZ = Path(__file__).resolve().parent.parent
+ARQ = RAIZ / "dados" / "indicadores" / "homicidios_serie.json"
+UFS = ("AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO").split()
+_AGRESSAO = re.compile(r"^(X8[5-9]|X9\d|Y0\d)")
+SIDRA_EST = "https://apisidra.ibge.gov.br/values/t/6579/n6/all/v/9324/p/{anos}"
+SIDRA_CENSO = "https://apisidra.ibge.gov.br/values/t/4709/n6/all/v/93/p/2022"
+
+
+def populacao(anos):
+    pop = {}
+    for url in (SIDRA_EST.format(anos=",".join(str(a) for a in anos if a != 2022)), SIDRA_CENSO):
+        try:
+            for r in requests.get(url, timeout=300).json()[1:]:
+                if r.get("V") not in (None, "", "-", "..."):
+                    pop.setdefault(r["D3C"], {})[r["D1C"][:6]] = int(r["V"])
+        except Exception as e:  # noqa: BLE001
+            print(f"  população {url[:60]}: indisponível ({e})")
+    return pop
+
+
+def homicidios(anos):
+    from dbfread import DBF
+    from pyreaddbc import dbc2dbf
+    serie, faltou = {}, []
+    ftp = ftplib.FTP("ftp.datasus.gov.br", timeout=120)
+    ftp.login()
+    ftp.cwd("/dissemin/publicos/SIM/CID10/DORES")
+    existentes = set(ftp.nlst())
+    with tempfile.TemporaryDirectory() as tmp:
+        for ano in anos:
+            nomes = [f"DO{uf}{ano}.dbc" for uf in UFS]
+            if not all(n in existentes for n in nomes):
+                faltou.append(ano)  # ano sem arquivo final completo: fica de fora inteiro
+                continue
+            por_mun = {}
+            for nome in nomes:
+                dbc, dbf = Path(tmp) / nome, Path(tmp) / (nome[:-4] + ".dbf")
+                buf = io.BytesIO()
+                ftp.retrbinary(f"RETR {nome}", buf.write)
+                dbc.write_bytes(buf.getvalue())
+                dbc2dbf(str(dbc), str(dbf))
+                for r in DBF(str(dbf), encoding="latin-1", load=False):
+                    if _AGRESSAO.match(str(r.get("CAUSABAS") or "")):
+                        m = str(r.get("CODMUNRES") or "")[:6]
+                        por_mun[m] = por_mun.get(m, 0) + 1
+                dbc.unlink()
+                dbf.unlink()
+            serie[str(ano)] = por_mun
+            print(f"  homicídios {ano}: {sum(por_mun.values())}")
+    ftp.quit()
+    return serie, faltou
+
+
+if __name__ == "__main__":
+    a, b = (int(x) for x in (sys.argv[1:3] if len(sys.argv) > 2 else (2015, 2024)))
+    anos = list(range(a, b + 1))
+    serie, faltou = homicidios(anos)
+    pop = populacao([int(x) for x in serie])
+    ARQ.parent.mkdir(parents=True, exist_ok=True)
+    ARQ.write_text(json.dumps({"fonte": "SIM/DataSUS (DORES, anos finais) e IBGE (SIDRA 6579, 4709)",
+                               "anos_sem_dado_final": faltou, "homicidios": serie, "populacao": pop}),
+                   encoding="utf-8")
+    print(f"anos com dado final: {sorted(serie)} | sem: {faltou}")

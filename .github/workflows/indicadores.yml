@@ -1,0 +1,24 @@
+name: Séries de indicadores (homicídios por ano)
+on:
+  workflow_dispatch:
+  push:
+    paths: ["dados/indicadores.txt"]
+  schedule:
+    - cron: "17 10 1 */3 *"   # trimestral: DataSUS publica ano final com atraso
+permissions:
+  contents: write
+jobs:
+  series:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pyreaddbc dbfread requests
+      - run: python -u -m robo.indicadores 2015 2025
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados/indicadores && git commit -m "Séries de indicadores" && git pull --rebase --autostash -X theirs origin main && git push
