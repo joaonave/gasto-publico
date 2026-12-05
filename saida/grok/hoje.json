@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-04T20:01-03:00",
+ "gerado_em": "2026-12-05T14:56-03:00",
  "como_usar": {
   "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
   "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
@@ -28,15 +28,81 @@
  ],
  "desempenho_7_dias": [
   {
-   "enviado": "2026-12-04T22:15:05.853Z",
-   "manchete": "PREFEITURA DE SUMARE (SP) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 4,01 MILHÕES",
-   "link_x": "https://x.com/2125902334320431104/status/2128976410001739821",
+   "enviado": "2026-12-05T17:15:24.345Z",
+   "manchete": "PREFEITURA DE POCAO DE PEDRAS (MA) CONTRATA SHOW DE REY VAQUEIRO POR R$ 600 MIL",
+   "link_x": "https://x.com/2125902334320431104/status/2129263378078093730",
    "impressoes": 0,
    "reacoes": 0,
    "comentarios": 0,
    "reposts": 0,
    "cliques": 0,
-   "metricas_em": "2026-12-04T22:19:54.337Z"
+   "metricas_em": "2026-12-05T17:15:33.101Z"
+  },
+  {
+   "enviado": "2026-12-05T16:01:30.465Z",
+   "manchete": "PREFEITURA DE JOAO ALFREDO (PE) CONTRATA SHOW DE REY VAQUEIRO POR R$ 600 MIL",
+   "link_x": "https://x.com/2125902334320431104/status/2129244781154902328",
+   "impressoes": 0,
+   "reacoes": 0,
+   "comentarios": 0,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-05T16:01:39.281Z"
+  },
+  {
+   "enviado": "2026-12-05T14:45:12.937Z",
+   "manchete": "PREFEITURA DE CRUZ (CE) CONTRATA SHOW DE ZÉ NETO & CRISTIANO POR R$ 955 MIL",
+   "link_x": "https://x.com/2125902334320431104/status/2129225581501829304",
+   "impressoes": 0,
+   "reacoes": 0,
+   "comentarios": 0,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-05T14:45:21.651Z"
+  },
+  {
+   "enviado": "2026-12-05T13:30:20.700Z",
+   "manchete": "PREFEITURA DE CARPINA (PE) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 500 MIL",
+   "link_x": "https://x.com/2125902334320431104/status/2129206739668984072",
+   "impressoes": 0,
+   "reacoes": 0,
+   "comentarios": 0,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-05T13:30:29.395Z"
+  },
+  {
+   "enviado": "2026-12-05T12:15:12.066Z",
+   "manchete": "PREFEITURA DE JOAO ALFREDO (PE) CONTRATA SHOW DE ESPORA DE OURO POR R$ 1 MILHÃO",
+   "link_x": "https://x.com/2125902334320431104/status/2129187829133594718",
+   "impressoes": 0,
+   "reacoes": 0,
+   "comentarios": 0,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-05T12:15:20.835Z"
+  },
+  {
+   "enviado": "2026-12-05T11:00:07.510Z",
+   "manchete": "EMENDAS PAGAS EM 2026 POR PARTIDO: PSB LIDERA COM R$ 45,4 MILHÕES POR PARLAMENTAR",
+   "link_x": "https://x.com/2125902334320431104/status/2129168935937319406",
+   "impressoes": 0,
+   "reacoes": 0,
+   "comentarios": 0,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-05T11:00:26.750Z"
+  },
+  {
+   "enviado": "2026-12-04T22:15:05.853Z",
+   "manchete": "PREFEITURA DE SUMARE (SP) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 4,01 MILHÕES",
+   "link_x": "https://x.com/2125902334320431104/status/2128976410001739821",
+   "impressoes": 0,
+   "reacoes": 0,
+   "comentarios": 1,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-05T02:00:41.156Z"
   },
   {
    "enviado": "2026-12-04T21:01:29.079Z",
@@ -44,10 +110,10 @@
    "link_x": "https://x.com/2125902334320431104/status/2128957884796940687",
    "impressoes": 0,
    "reacoes": 0,
-   "comentarios": 0,
+   "comentarios": 1,
    "reposts": 0,
    "cliques": 0,
-   "metricas_em": "2026-12-04T21:06:04.623Z"
+   "metricas_em": "2026-12-05T02:00:41.156Z"
   },
   {
    "enviado": "2026-12-04T19:45:24.600Z",
@@ -55,98 +121,25 @@
    "link_x": "https://x.com/2125902334320431104/status/2128938740223549926",
    "impressoes": 0,
    "reacoes": 0,
-   "comentarios": 0,
+   "comentarios": 1,
    "reposts": 0,
    "cliques": 0,
-   "metricas_em": "2026-12-04T19:45:33.338Z"
+   "metricas_em": "2026-12-05T02:00:41.156Z"
   },
   {
    "enviado": "2026-12-04T18:30:53.994Z",
    "manchete": "PREFEITURA DE NOVO BRASIL (GO) CONTRATA SHOW DE FELIPE E RODRIGO POR R$ 304 MIL",
    "link_x": "https://x.com/2125902334320431104/status/2128919988643696686",
-   "impressoes": 0,
+   "impressoes": 2,
    "reacoes": 0,
-   "comentarios": 0,
+   "comentarios": 1,
    "reposts": 0,
    "cliques": 0,
-   "metricas_em": "2026-12-04T18:31:03.421Z"
-  },
-  {
-   "enviado": "2026-12-04T17:15:26.811Z",
-   "manchete": "PREFEITURA DE PAULINIA (SP) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 7 MILHÕES",
-   "link_x": "https://x.com/2125902334320431104/status/2128901000467513363",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-04T17:19:26.493Z"
-  },
-  {
-   "enviado": "2026-12-04T16:02:00.417Z",
-   "manchete": "PREFEITURA DE EDEALINA (GO) CONTRATA SHOW DE FRED & FABRICIO POR R$ 304 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2128882518749249915",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-04T16:02:09.132Z"
-  },
-  {
-   "enviado": "2026-12-04T14:45:28.155Z",
-   "manchete": "PREFEITURA DE MAUA (SP) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 10 MILHÕES",
-   "link_x": "https://x.com/2125902334320431104/status/2128863257565794458",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-04T14:45:36.863Z"
-  },
-  {
-   "enviado": "2026-12-04T13:33:35.000Z",
-   "manchete": "DEP. ALEX MANENTE (CIDADANIA-SP) TEM A MAIOR NOTA DA COTA PARLAMENTAR EM 2026: R$ 250 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2128845170862854151",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-04T13:33:44.664Z"
-  },
-  {
-   "enviado": "2026-12-04T13:32:30.000Z",
-   "manchete": "DEP. ANDRÉ JANONES (REDE-MG) TEVE R$ 37,85 MILHÕES EM EMENDAS PAGAS EM 2026",
-   "link_x": "https://x.com/2125902334320431104/status/2128844896563847662",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-04T13:32:39.198Z"
-  },
-  {
-   "enviado": "2026-12-04T13:30:22.489Z",
-   "manchete": "PREFEITURA DE ENCRUZILHADA (BA) CONTRATA SHOW DE TAYRONE POR R$ 340 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2128844359609074154",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-04T13:30:31.391Z"
+   "metricas_em": "2026-12-05T02:00:41.156Z"
   }
  ],
  "destaques": {
   "contratos_recentes_por_morador": [
-   {
-    "id": "pncp:08158198000148-2-000042/2026",
-    "valor_txt": "R$ 500.000,00",
-    "situacao": "contratado",
-    "partido": "UNIÃO",
-    "texto": "MUNICIPIO DE VICOSA (RN) – contrato com TOP PRIMER PRODUCOES MUSICAIS LTDA: Contratação de show artístico do c"
-   },
    {
     "id": "pncp:04205596000117-2-000086/2026",
     "valor_txt": "R$ 420.000,00",
@@ -169,11 +162,18 @@
     "texto": "MUNICIPIO DE SANTA RITA DO TRIVELATO (MT) – contrato com ACACIA PROMOCOES E PRODUCOES ARTISTICAS LTDA: CONTRAT"
    },
    {
-    "id": "pncp:01310499000104-2-000073/2026",
-    "valor_txt": "R$ 400.000,00",
+    "id": "pncp:95583571000102-2-000089/2026",
+    "valor_txt": "R$ 280.000,00",
     "situacao": "contratado",
-    "partido": "UNIÃO",
-    "texto": "MUNICIPIO DE CLAUDIA (MT) – contrato com REGRAS PRODUCOES ARTISTICAS LTDA: CONTRATAÇÃO DE SHOW ARTÍSTICO COM A"
+    "partido": "PL",
+    "texto": "MUNICIPIO DE MARIPA (PR) – contrato com NOVA YORK MUSIC LTDA: Contratação da empresa Nova York Music Ltda para"
+   },
+   {
+    "id": "pncp:67662437000161-2-000010/2026",
+    "valor_txt": "R$ 275.000,00",
+    "situacao": "contratado",
+    "partido": "REPUBLICANOS",
+    "texto": "MUNICIPIO DE EUCLIDES DA CUNHA PAULISTA (SP) – contrato com SATER   SATER LTDA: CONTRATACAO DE SHOW ARTISTICO "
    }
   ],
   "emendas_maiores_autores": [
@@ -218,10 +218,9 @@
  },
  "log": [
   "prefeitos (TSE 2024): 5541 municípios",
-  "contratos (acervo PNCP): 686",
+  "contratos (acervo PNCP): 854",
   "emendas 2026: 21120 fatos",
   "cota Câmara: 577 parlamentares",
-  "cota Senado: 91 parlamentares",
-  "AVISO: impressões zeradas em todos os posts. O Buffer só lê as métricas logo após o envio; não tire conclusão daqui. Use o que for público no X."
+  "cota Senado: 91 parlamentares"
  ]
 }
