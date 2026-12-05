@@ -71,6 +71,11 @@ def favorecidos(linhas, funcoes, cadastro, ano=None):
         nomes[emendas_portal._n(r.get("favorecido"))].add(r.get("cod_favorecido") or r.get("favorecido"))
 
     def curto(nome, k):
+        if " - " in nome:  # "FIOTEC - FUNDACAO PARA..." → tenta a sigla primeiro
+            sigla = nome.split(" - ")[0].strip()
+            cn = emendas_portal._n(sigla)
+            if {x for nm, cods in nomes.items() if nm.startswith(cn) for x in cods} == {k}:
+                return sigla
         ps = nome.split()
         for n in range(3, len(ps) + 1):
             c = " ".join(ps[:n]).rstrip(",.-")
@@ -95,8 +100,10 @@ def favorecidos(linhas, funcoes, cadastro, ano=None):
         para = f"{_acao_curta(acoes[0][0])} ({_v(acoes[0][1])})"
         quem = f"{_autor(autores[0][0], cadastro)} ({_v(autores[0][1])})"
         linha = f"Para quê: {para}.\nQuem mais indicou: {quem}."
+        empresa = any(t in emendas_portal._n(natureza) for t in ("SOCIEDADE", "EMPRESARI", "LIMITADA", "ANONIMA"))
         comentario = ("Estatal também recebe emenda." if esf == "estatal" else
-                      "Pago direto a quem forneceu, não à prefeitura.")
+                      "Pago direto a quem forneceu, não à prefeitura." if empresa else
+                      "Pago direto à entidade, não à prefeitura.")
         out.append({"id": f"favorecido-{emendas.norm(k)}-{ano}", "tipo": "favorecido", "link": LINK,
                     "valor": v, "valor_manchete": _vm(v), "manchete_padrao": manchete, "linha_fato": linha,
                     "comentario_fixo": comentario, "favorecido": nome, "natureza": natureza, "uf": "", "municipio": "",
@@ -106,14 +113,32 @@ def favorecidos(linhas, funcoes, cadastro, ano=None):
     return out
 
 
+def reclassificado(acao, fn, ano, delta):
+    """Quanto da variação de `fn` é a mesma ação orçamentária trocando de função entre ano-1 e ano.
+    Ex.: 'apoio a projetos de desenvolvimento sustentável local' sair de Agricultura e entrar em Urbanismo
+    faz Urbanismo "subir" sem dinheiro novo."""
+    migrou = 0.0
+    for a, anos in acao.items():
+        agora, antes = anos.get(ano, {}), anos.get(ano - 1, {})
+        if delta > 0:  # entrou em fn vindo de outra função
+            fora_antes = sum(x for f, x in antes.items() if f != fn)
+            migrou += min(max(agora.get(fn, 0) - antes.get(fn, 0), 0), fora_antes)
+        else:          # saiu de fn para outra função
+            fora_agora = sum(x for f, x in agora.items() if f != fn)
+            migrou += min(max(antes.get(fn, 0) - agora.get(fn, 0), 0), fora_agora)
+    return migrou
+
+
 def areas(funcoes, ano_fechado=None):
     """Fatos 'para onde vai': empenhado por função, último ano fechado contra o anterior, sem relator."""
     ano = int(ano_fechado or datetime.now().year - 1)
     serie = defaultdict(lambda: defaultdict(float))
+    acao = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))  # ação -> ano -> função -> empenhado
     for r in funcoes:
         if emendas_portal._n(r.get("tipo")) == RELATOR:
             continue
         fn = r.get("funcao") or ""
+        acao[emendas_portal._n(r.get("acao"))][int(r["ano"])][fn] += r.get("empenhado") or 0
         if emendas_portal._n(fn) in FUNCOES_FORA:
             continue
         serie[fn][int(r["ano"])] += r.get("empenhado") or 0
@@ -125,6 +150,8 @@ def areas(funcoes, ano_fechado=None):
         pct = round(100 * (v - ant) / ant)
         if abs(pct) < 15:
             continue  # variação pequena não é notícia
+        if reclassificado(acao, fn, ano, v - ant) > 0.3 * abs(v - ant):
+            continue  # a variação vem de ação que mudou de função no orçamento, não de dinheiro novo
         verbo = "SUBIRAM" if pct > 0 else "CAÍRAM"
         manchete = f"EMENDAS PARA {fn.upper()} {verbo} {abs(pct)}% EM {ano}: {_vm(v)}"
         anos = [a for a in range(ano - 3, ano + 1)]

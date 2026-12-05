@@ -44,3 +44,13 @@ def test_auditoria_area_recalcula_no_portal(monkeypatch):
     assert A.conferir_area(ok) == []
     errado = {"corpo_sem_link": "EMENDAS PARA SEGURANÇA PÚBLICA CAÍRAM 70% EM 2025: R$ 200 MILHÕES"}
     assert any(g == "segurar" for g, _ in A.conferir_area(errado))
+
+
+def test_area_que_so_mudou_de_classificacao_nao_vira_post():
+    """Mesma ação saindo de Agricultura e entrando em Urbanismo: não é dinheiro novo."""
+    base = dict(tipo="Emenda de Comissão", acao="APOIO A PROJETOS DE DESENVOLVIMENTO SUSTENTAVEL LOCAL")
+    f = [dict(base, ano="2024", funcao="Urbanismo", empenhado=1.0e9),
+         dict(base, ano="2024", funcao="Agricultura", empenhado=2.5e9),
+         dict(base, ano="2025", funcao="Urbanismo", empenhado=3.5e9),
+         dict(base, ano="2025", funcao="Agricultura", empenhado=0.0)]
+    assert [x for x in temas.areas(f, 2025) if x["funcao"] == "Urbanismo"] == []

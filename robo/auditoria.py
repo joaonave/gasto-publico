@@ -253,12 +253,30 @@ def conferir_area(post):
     except Exception as e:  # noqa: BLE001
         return [("nao_conferido", f"Portal indisponível ({str(e)[:60]})")]
     soma = defaultdict(float)
+    acao = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))  # ação -> ano -> (é fn?) -> empenhado
     for ln in linhas:
-        if _n(ln.get("Tipo de Emenda")) == "EMENDA DE RELATOR" or _n(ln.get("Nome Função")) != fn:
+        if _n(ln.get("Tipo de Emenda")) == "EMENDA DE RELATOR":
             continue
-        soma[(ln.get("Ano da Emenda") or "").strip()[:4]] += _num(ln.get("Valor Empenhado"))
+        a_ = (ln.get("Ano da Emenda") or "").strip()[:4]
+        if a_ not in (ano, str(int(ano) - 1)):
+            continue
+        e = _num(ln.get("Valor Empenhado"))
+        eh = _n(ln.get("Nome Função")) == fn
+        acao[_n(ln.get("Nome Ação"))][a_][eh] += e
+        if eh:
+            soma[a_] += e
     v, ant = soma.get(ano, 0), soma.get(str(int(ano) - 1), 0)
     out = []
+    # mesma ação trocando de função entre os anos = reclassificação, não dinheiro novo
+    migrou = 0.0
+    for d in acao.values():
+        agora, antes = d.get(ano, {}), d.get(str(int(ano) - 1), {})
+        if v >= ant:
+            migrou += min(max(agora.get(True, 0) - antes.get(True, 0), 0), antes.get(False, 0))
+        else:
+            migrou += min(max(antes.get(True, 0) - agora.get(True, 0), 0), agora.get(False, 0))
+    if ant and migrou > 0.3 * abs(v - ant):
+        out.append(("segurar", f"área: {valor_manchete(migrou)} da variação é ação que mudou de função (reclassificação)"))
     if not v or _n(valor_manchete(v)) != vtxt:
         out.append(("segurar", f"área: empenhado de {ano} no Portal é {valor_manchete(v)}"))
     if ant:
