@@ -151,11 +151,33 @@ def conferir_contrato(post, acervo_shows=None):
         elif len(mesmo) >= 3 and v > OUTLIER_X * statistics.median(mesmo):
             out.append(("segurar", f"{valor_manchete(v)} é mais de {OUTLIER_X}x a mediana do artista "
                                    f"({valor_manchete(statistics.median(mesmo))}): conferir o PDF"))
+    m = re.search(r"\bINCLUI (.+)$", manchete)
+    if m:  # compra inusitada: o item tem que estar na compra (itens no PNCP), não só no nome do evento/passeio
+        out += _conferir_item(m.group(1).strip(), c)
     if "PUBLICIDADE" in _n(manchete) and "ATE" not in _n(manchete).split():
         out.append(("segurar", "publicidade sem 'até' (valor é teto)"))
     if re.search(r"\bPAG(A|OU|AM|ARAM)\b", _n(manchete)):
         out.append(("segurar", "manchete diz que pagou; contrato não é pagamento"))
     return out
+
+
+def _conferir_item(coisa, c):
+    from . import itens, outros_pncp
+    rx = outros_pncp.ITEM_RX.get(coisa) or outros_pncp.INUSITADAS.get(coisa)
+    if not rx:
+        return [("segurar", f"'{coisa}': item sem regra de conferência")]
+    lista = itens.buscar(c.get("numeroControlePncpCompra"))
+    if lista is None:
+        return [("nao_conferido", "itens da compra indisponíveis no PNCP")]
+    descs = [re.sub(r"\s+", " ", i.get("descricao") or "") for i in lista]
+    bons = [d for d in descs if re.search(rx, d, re.IGNORECASE) and not outros_pncp.INUSITADA_EXCLUIR.search(d)]
+    if not bons:
+        return [("segurar", f"nenhum item da compra é {coisa.lower()} (itens: {'; '.join(x[:50] for x in descs[:2]) or 'nenhum'})")]
+    return []
+
+
+# formatos aposentados por erro de método (contavam empresa como "destino" da emenda)
+_APOSENTADO = re.compile(r"\b(ELE|ELA) E DE \w\w\b|FOI PARA FORA DE|MAIOR DESTINO:", re.IGNORECASE)
 
 
 def conferir_pix(post):
@@ -194,6 +216,8 @@ def conferir_pix(post):
 
 def conferir(post, acervo_shows=None):
     out = []
+    if _APOSENTADO.search(_n(post.get("corpo_sem_link") or post.get("texto") or "")):
+        out.append(("segurar", "formato aposentado: 'fora do estado'/'maior destino' contava empresa como destino"))
     if _LINK.search(post.get("link") or ""):
         out += conferir_contrato(post, acervo_shows)
     out += conferir_pix(post)

@@ -44,3 +44,26 @@ def test_fonte_fora_do_ar_nao_segura_mas_avisa(monkeypatch):
     monkeypatch.setattr(A, "_CACHE", {LINK: None})
     res = A.conferir(POST, {})
     assert ("nao_conferido", "PNCP indisponível") in res and not any(g == "segurar" for g, _ in res)
+
+
+@pytest.mark.parametrize("coisa,objeto,itens,segura", [
+    ("CARRO BLINDADO", "Aquisição de equipamentos", [{"descricao": "COMPRESSOR ODONTOLÓGICO ISENTO DE ÓLEO"}], True),
+    ("VINHO", "Passeio Turístico ao Roteiro do Vinho", [{"descricao": "Roteiro Turístico para Passeio Roteiro do Vinho"}], True),
+    ("JOIAS", "Som para o evento Uma Joia de Natal", [{"descricao": "SONORIZACAO ILUMINACAO PAINEL DE LED"}], True),
+    ("CARRO BLINDADO", "Locação de veículos", [{"descricao": "Locação de veículo SUV blindado nível III-A"}], False),
+])
+def test_compra_inusitada_exige_item(monkeypatch, coisa, objeto, itens, segura):
+    from robo import itens as it
+    link = "https://pncp.gov.br/app/contratos/07663917000115/2026/553"
+    monkeypatch.setattr(A, "_CACHE", {link: {"valorGlobal": 226_000, "objetoContrato": objeto,
+                                             "numeroControlePncpCompra": "07663917000115-1-000001/2026",
+                                             "unidadeOrgao": {"municipioNome": "Cruz", "ufSigla": "CE"},
+                                             "orgaoEntidade": {"razaoSocial": "MUNICIPIO DE CRUZ"}}})
+    monkeypatch.setattr(it, "buscar", lambda c: itens)
+    post = {"corpo_sem_link": f"CONTRATO DE R$ 226 MIL DA PREFEITURA DE CRUZ (CE) INCLUI {coisa}", "link": link}
+    assert bool(_segura(post)) is segura
+
+
+def test_formato_fora_do_estado_aposentado():
+    post = {"corpo_sem_link": "SEN. ANGELO CORONEL TEM R$ 465 MIL PAGOS EM EMENDA PARA PORTO REAL (RJ). ELE É DE BA"}
+    assert any("aposentado" in m for m in _segura(post))
