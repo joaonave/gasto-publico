@@ -67,3 +67,19 @@ def test_compra_inusitada_exige_item(monkeypatch, coisa, objeto, itens, segura):
 def test_formato_fora_do_estado_aposentado():
     post = {"corpo_sem_link": "SEN. ANGELO CORONEL TEM R$ 465 MIL PAGOS EM EMENDA PARA PORTO REAL (RJ). ELE É DE BA"}
     assert any("aposentado" in m for m in _segura(post))
+
+
+def test_joias_em_servico_longo_segura(monkeypatch):
+    """05/12: 'PRESTAÇÃO DE SERVIÇO… micro e pequenas empresas' passou como INCLUI JOIAS no robô e na auditoria."""
+    from robo import itens as it
+    link = "https://pncp.gov.br/app/contratos/76968627000100/2026/146"
+    monkeypatch.setattr(A, "_CACHE", {link: {"valorGlobal": 60_000, "objetoContrato": "apoio a micro e pequenas empresas",
+                                             "numeroControlePncpCompra": "76968627000100-1-000001/2026",
+                                             "unidadeOrgao": {"municipioNome": "Santo Antônio da Platina", "ufSigla": "PR"},
+                                             "orgaoEntidade": {"razaoSocial": "MUNICIPIO"}}})
+    monkeypatch.setattr(it, "buscar", lambda c: [{"materialOuServico": "S", "descricao":
+        "PRESTAÇÃO DE SERVIÇO <p>Contratação de empresa especializada em apoio a micro e pequenas empresas, "
+        "feiras de artesanato, joias e bijuterias regionais</p>"}])
+    post = {"corpo_sem_link": "CONTRATO DE R$ 60 MIL DA PREFEITURA DE SANTO ANTONIO DA PLATINA (PR) INCLUI JOIAS",
+            "link": link}
+    assert _segura(post)

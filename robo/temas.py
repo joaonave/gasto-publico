@@ -25,7 +25,8 @@ def _vm(v):
 
 
 def _v(v):
-    return _vm(v).replace("MILHÕES", "mi").replace("MILHÃO", "mi").replace("MIL", "mil")
+    return (_vm(v).replace("BILHÕES", "bi").replace("BILHÃO", "bi").replace("MILHÕES", "mi").replace("MILHÃO", "mi")
+            .replace("MIL", "mil"))
 
 
 def _acao_curta(a):
@@ -38,7 +39,7 @@ def _autor(a, cadastro):
     if c:
         return f"{c['cargo']} {c['nome']} ({c['partido']}-{c['uf']})"
     return " ".join(a.split()).title().replace("Com. ", "Comissão ").replace("De ", "de ").replace("Do ", "do ") \
-        .replace("Da ", "da ")
+        .replace("Da ", "da ").replace(" E ", " e ")
 
 
 def favorecidos(linhas, funcoes, cadastro, ano=None):
@@ -90,12 +91,12 @@ def favorecidos(linhas, funcoes, cadastro, ano=None):
         c = curto(nome, k)
         if not c:
             continue  # nome não identifica um único favorecido: não posta
-        manchete = f"{c.upper()} RECEBEU {_vm(v)} EM EMENDAS PARLAMENTARES EM {ano}"
-        para = "; ".join(f"{_acao_curta(a)} ({_v(x)})" for a, x in acoes[:2])
-        quem = "; ".join(f"{_autor(a, cadastro)} ({_v(x)})" for a, x in autores[:2])
-        linha = f"Para quê: {para}.\nQuem indicou: {quem}."
+        manchete = f"{c.upper()} RECEBEU {_vm(v)} EM EMENDAS EM {ano}"
+        para = f"{_acao_curta(acoes[0][0])} ({_v(acoes[0][1])})"
+        quem = f"{_autor(autores[0][0], cadastro)} ({_v(autores[0][1])})"
+        linha = f"Para quê: {para}.\nQuem mais indicou: {quem}."
         comentario = ("Estatal também recebe emenda." if esf == "estatal" else
-                      "Emenda paga direto ao fornecedor ou à entidade, não à prefeitura.")
+                      "Pago direto a quem forneceu, não à prefeitura.")
         out.append({"id": f"favorecido-{emendas.norm(k)}-{ano}", "tipo": "favorecido", "link": LINK,
                     "valor": v, "valor_manchete": _vm(v), "manchete_padrao": manchete, "linha_fato": linha,
                     "comentario_fixo": comentario, "favorecido": nome, "natureza": natureza, "uf": "", "municipio": "",

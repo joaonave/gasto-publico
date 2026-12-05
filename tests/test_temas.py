@@ -15,7 +15,7 @@ def test_quem_recebe_tem_porque_e_nome_unico():
               _linha("GENERAL MOTORS DO NORDESTE LTDA", "2", 1e6, "E2")]
     funcoes = [dict(codigo="E1", acao="AQUISICAO DE VIATURAS", empenhado=71e6, ano="2025", funcao="Segurança pública")]
     f = temas.favorecidos(linhas, funcoes, CAD, "2026")[0]
-    assert f["manchete_padrao"].startswith("GENERAL MOTORS DO BRASIL RECEBEU R$ 71 MILHÕES")
+    assert f["manchete_padrao"].startswith("GENERAL MOTORS DO BRASIL RECEBEU R$ 71 MILHÕES EM EMENDAS EM 2026")
     post = redacao.montar(f, True)
     assert "Para quê: Aquisicao de viaturas" in post["corpo_sem_link"] and not post["erros"]
 

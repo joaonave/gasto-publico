@@ -114,13 +114,14 @@ def pix_por_cidade():
 def _valores_texto(trecho):
     """'R$ 995 MIL', 'R$ 1,58 MILHÃO' etc. do jeito que o robô escreve (comparação pelo texto arredondado)."""
     return [m.group(0).upper().replace("MILHAO", "MILHÃO").replace("MILHOES", "MILHÕES")
-            for m in re.finditer(r"R\$ ?[\d.,]+(?: (?:MILH[ÕO]ES|MILH[ÃA]O|MIL|milhões|milhão|mil)\b)?", trecho)]
+            for m in re.finditer(r"R\$ ?[\d.,]+(?: (?:BILH[ÕO]ES|BILH[ÃA]O|MILH[ÕO]ES|MILH[ÃA]O|MIL|bilhões|bilhão|milhões|milhão|mil)\b)?", trecho)]
 
 
 def _formas(v):
     """Formas aceitas de escrever v: manchete (MIL/MILHÕES) e texto corrido (mil/milhões)."""
     a = valor_manchete(v)
-    return {a, a.replace("MILHÕES", "milhões").replace("MILHÃO", "milhão").replace("MIL", "mil")}
+    return {a, a.replace("BILHÕES", "bilhões").replace("BILHÃO", "bilhão").replace("MILHÕES", "milhões")
+            .replace("MILHÃO", "milhão").replace("MIL", "mil")}
 
 
 def conferir_contrato(post, acervo_shows=None):
@@ -169,8 +170,13 @@ def _conferir_item(coisa, c):
     lista = itens.buscar(c.get("numeroControlePncpCompra"))
     if lista is None:
         return [("nao_conferido", "itens da compra indisponíveis no PNCP")]
-    descs = [re.sub(r"\s+", " ", i.get("descricao") or "") for i in lista]
-    bons = [d for d in descs if re.search(rx, d, re.IGNORECASE) and not outros_pncp.INUSITADA_EXCLUIR.search(d)]
+    descs = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", i.get("descricao") or "")).strip() for i in lista]
+    locacao_ok = coisa in outros_pncp.ITEM_RX  # carro blindado pode ser locação (serviço)
+    # regra própria da auditoria: a coisa é o PRODUTO (início da descrição) e o item é material, não serviço
+    bons = [d for d, i in zip(descs, lista) if re.search(rx, d if locacao_ok else d[:80], re.IGNORECASE)
+            and not outros_pncp.INUSITADA_EXCLUIR.search(d)
+            and (locacao_ok or (i.get("materialOuServico") or "").upper() != "S")
+            and not re.match(r"(?i)(presta[çc][ãa]o de servi|contrata[çc][ãa]o de empresa)", d)]
     if not bons:
         return [("segurar", f"nenhum item da compra é {coisa.lower()} (itens: {'; '.join(x[:50] for x in descs[:2]) or 'nenhum'})")]
     return []
@@ -266,7 +272,7 @@ def conferir_area(post):
 
 def conferir_favorecido(post):
     corpo = post.get("corpo_sem_link") or ""
-    m = re.match(r"(.+) RECEBEU (R\$ .+) EM EMENDAS PARLAMENTARES EM (\d{4})$", _n(corpo.split("\n")[0]))
+    m = re.match(r"(.+) RECEBEU (R\$ .+) EM EMENDAS(?: PARLAMENTARES)? EM (\d{4})$", _n(corpo.split("\n")[0]))
     if not m:
         return []
     nome, vtxt, ano = m.groups()

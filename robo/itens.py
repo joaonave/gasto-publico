@@ -49,8 +49,9 @@ def buscar(controle):
 
 
 def _resumo(it):
-    desc = re.sub(r"\s+", " ", it.get("descricao") or "").strip()
-    return {"descricao": desc, "quantidade": _num(it.get("quantidade")),
+    desc = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", it.get("descricao") or "")).strip()
+    return {"descricao": desc, "servico": (it.get("materialOuServico") or "").upper() == "S",
+            "quantidade": _num(it.get("quantidade")),
             "unidade": (it.get("unidadeMedida") or "").strip(),
             "unitario": _num(it.get("valorUnitarioEstimado")), "total": _num(it.get("valorTotal"))}
 
@@ -70,8 +71,11 @@ def verificar(f, itens=None):
         from .outros_pncp import INUSITADA_EXCLUIR, ITEM_RX
         rx = re.compile(ITEM_RX.get(f.get("item"), f.get("item_rx") or "$^"), re.IGNORECASE)
         # o item tem que SER a coisa: "Roteiro do Vinho" (unidade: pessoa) não é vinho
-        ok = [i for i in res if rx.search(i["descricao"]) and not INUSITADA_EXCLUIR.search(i["descricao"])
-              and (f.get("item") in ITEM_RX or not _UN_SERVICO.search(i["unidade"]))]
+        # 05/12: "PRESTAÇÃO DE SERVIÇO… apoio a micro e pequenas empresas" virou "INCLUI JOIAS" (palavra perdida no
+        # texto longo). O item tem que ser MATERIAL e a coisa tem que estar no começo da descrição (é o produto)
+        trecho = (lambda d: d) if f.get("item") in ITEM_RX else (lambda d: d[:80])
+        ok = [i for i in res if rx.search(trecho(i["descricao"])) and not INUSITADA_EXCLUIR.search(i["descricao"])
+              and (f.get("item") in ITEM_RX or (not _UN_SERVICO.search(i["unidade"]) and not i["servico"]))]
         if not ok:
             return False, f"nenhum item da compra é {f.get('item', '').lower()} (itens: {res[0]['descricao'][:60]})", None
         return True, "", max(ok, key=lambda i: i["total"] or i["quantidade"] * i["unitario"])

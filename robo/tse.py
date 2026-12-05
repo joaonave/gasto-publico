@@ -24,6 +24,15 @@ RAIZ = Path(__file__).resolve().parent.parent
 ARQ = RAIZ / "dados" / "tse" / "votos_2022.json"
 URL = "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_2022.zip"
 CARGOS = {"DEPUTADO FEDERAL": "Dep.", "SENADOR": "Sen."}
+# grafia do TSE ≠ IBGE (cada par conferido contra a lista do IBGE em 05/12/2026; Gov. Edison Lobão-MA não está
+# na lista de população usada e fica de fora, registrado no QA)
+ALIAS = {("CAMACA", "BA"): "CAMACAN", ("DONA EUSEBIA", "MG"): "DONA EUZEBIA",
+         ("SAO THOME DAS LETRAS", "MG"): "SAO TOME DAS LETRAS", ("BARAO DE MONTE ALTO", "MG"): "BARAO DO MONTE ALTO",
+         ("ELDORADO DOS CARAJAS", "PA"): "ELDORADO DO CARAJAS", ("SANTA ISABEL DO PARA", "PA"): "SANTA IZABEL DO PARA",
+         ("SANTO ANTONIO DO LEVERGER", "MT"): "SANTO ANTONIO DE LEVERGER", ("BOA SAUDE", "RN"): "JANUARIO CICCO",
+         ("ALVORADA DO OESTE", "RO"): "ALVORADA D OESTE", ("ESPIGAO DO OESTE", "RO"): "ESPIGAO D OESTE",
+         ("SAO LUIZ", "RR"): "SAO LUIZ DO ANAUA", ("AMPARO DE SAO FRANCISCO", "SE"): "AMPARO DO SAO FRANCISCO",
+         ("SAO LUIS DO PARAITINGA", "SP"): "SAO LUIZ DO PARAITINGA"}
 
 
 def _n(t):
@@ -54,7 +63,8 @@ def construir():
             cargo = CARGOS.get(_n(ln["DS_CARGO"]))
             if not cargo or ln["NR_TURNO"] != "1":
                 continue
-            cod = ibge.get((_n(ln["NM_MUNICIPIO"]), ln["SG_UF"]))
+            nm = _n(ln["NM_MUNICIPIO"])
+            cod = ibge.get((ALIAS.get((nm, ln["SG_UF"]), nm), ln["SG_UF"]))
             if not cod:
                 sem_mun[f"{ln['NM_MUNICIPIO']}-{ln['SG_UF']}"] += 1
                 continue
