@@ -1,6 +1,6 @@
-# Teste integrado – dados de 20261204 – publicação em 2026-12-05 – 05/12 19:37
+# Teste integrado – dados de 20261204 – publicação em 2026-12-05 – 05/12 19:55
 
-**10 posts prontos | 0 com problema | 5 segurados**
+**9 posts prontos | 0 com problema | 6 segurados**
 Buffer: conectado, canal X = ImpostoFoiPra
 ## OK | ranking | nota 99
 POST:
@@ -14,25 +14,6 @@ RANKING DA "EMENDA PIX" EM 2026: DAVI ALCOLUMBRE LIDERA COM R$ 36,1 MILHÕES
 Transferência especial: direto no caixa da prefeitura.
 
 #GastoPublico #emendas #congresso #imposto
-```
-1º COMENTÁRIO:
-```
-Fonte oficial:
-https://portaldatransparencia.gov.br/emendas
-```
-Objeto: 
-
-## OK | area | nota 50
-POST:
-```
-EMENDAS PARA URBANISMO SUBIRAM 177% EM 2025: R$ 4,74 BILHÕES
-
-2022: R$ 1,46 bi · 2023: R$ 3,43 bi · 2024: R$ 1,71 bi · 2025: R$ 4,74 bi
-Valor empenhado, sem emenda de relator. Emenda Pix não tem área e fica fora.
-
-Seu deputado mandou emenda para quê?
-
-#GastoPublico
 ```
 1º COMENTÁRIO:
 ```
@@ -216,11 +197,11 @@ compreendendo o conjunto de atividades realizadas integradamente que tenham por 
 
 ## Log da rodada
 
-# Robô – dados de 04/12/2026 – publicação em 2026-12-05 – execução 05/12 19:28
+# Robô – dados de 04/12/2026 – publicação em 2026-12-05 – execução 05/12 19:47
 
 PNCP 20261204: 8828 contratos | shows 20 (3 sem artista, descartados) | candidatos: 15
 Emendas: 840295 linhas | ranking do dia: pix
-Temas: 15 'quem recebe' e 7 'área' ainda não publicados
+Temas: 15 'quem recebe' e 14 'área' ainda não publicados
 Acervo (6 meses): 803 candidatos ainda não publicados
 Emenda Pix: 3850 cidades com Pix em 12 meses | 134 contratos de prefeitura que recebeu Pix
 
@@ -248,12 +229,12 @@ Transferência especial: direto no caixa da prefeitura.
 Link: https://portaldatransparencia.gov.br/emendas
 Objeto: 
 
-## OK | area | nota 50
+## BLOQUEADO: post com 299 caracteres; post passa de 280 caracteres | area | nota 50
 ```
-EMENDAS PARA URBANISMO SUBIRAM 177% EM 2025: R$ 4,74 BILHÕES
+EMENDAS PARA DESPORTO E LAZER SUBIRAM 245% DE 2023 A 2025: R$ 1,65 BILHÃO
 
-2022: R$ 1,46 bi · 2023: R$ 3,43 bi · 2024: R$ 1,71 bi · 2025: R$ 4,74 bi
-Valor empenhado, sem emenda de relator. Emenda Pix não tem área e fica fora.
+2023: R$ 477,28 mi · 2024: R$ 1,3 bi · 2025: R$ 1,65 bi
+Valor empenhado, sem emenda de relator. Emenda Pix não tem área e fica fora. 2024 fica fora: muita emenda sem área.
 
 Seu deputado mandou emenda para quê?
 
