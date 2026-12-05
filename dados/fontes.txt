@@ -1,1 +1,1 @@
-fontes_diag tse
+tse
