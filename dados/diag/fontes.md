@@ -1,2 +1,2 @@
   população IBGE: 5571 municípios
-TSE 2022: 461 parlamentares casados de 594 no cadastro | ambíguos: 0 | municípios TSE sem IBGE: 14 ['CAMACÃ-BA', 'GOVERNADOR EDISON LOBÃO-MA', 'DONA EUSÉBIA-MG', 'SÃO THOMÉ DAS LETRAS-MG', 'BARÃO DE MONTE ALTO-MG', 'ELDORADO DOS CARAJÁS-PA', 'SANTA ISABEL DO PARÁ-PA', 'SANTO ANTÔNIO DO LEVERGER-MT', 'BOA SAÚDE-RN', 'ALVORADA DO OESTE-RO']
+TSE 2022: 461 parlamentares casados de 594 no cadastro | ambíguos: 0 | municípios TSE sem IBGE: 1 ['GOVERNADOR EDISON LOBÃO-MA']
