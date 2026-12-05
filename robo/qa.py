@@ -125,7 +125,7 @@ def conferencia_final(f, post):
         if re.search(r"\b(DONO|SOCIO|AMIGO|PARENTE|LIGAD|FAVORECEU|FAVORECIMENTO|SUSPEIT|ESTRANH)", _sa(corpo)):
             erros.append("quem recebe: insinuação")
     if tipo == "area":
-        if "sem emenda de relator" not in corpo or "Pix" not in corpo:
+        if "sem emenda de relator" not in corpo or "sem Pix" not in corpo:
             erros.append("área sem o aviso de método (relator / Pix)")
         if f.get("ano") and int(f["ano"]) >= date.today().year:
             erros.append("área com ano ainda aberto")

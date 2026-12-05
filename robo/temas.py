@@ -166,10 +166,10 @@ def areas(funcoes, ano_fechado=None):
         verbo = "SUBIRAM" if pct > 0 else "CAÍRAM"
         periodo = f"EM {ano}" if base == ano - 1 else f"DE {base} A {ano}"
         manchete = f"EMENDAS PARA {fn.upper()} {verbo} {abs(pct)}% {periodo}: {_vm(v)}"
-        anos = list(range(min(base, ano - 2), ano + 1))
+        anos = [ano - 2, ano - 1, ano] if base == ano - 1 else [base, ano]
         linha = (" · ".join(f"{a}: {_v(d.get(a, 0))}" for a in anos) +
-                 "\nValor empenhado, sem emenda de relator. Emenda Pix não tem área e fica fora." +
-                 (f" {ano - 1} fica fora: muita emenda sem área." if base != ano - 1 else ""))
+                 "\nEmpenhado, sem emenda de relator e sem Pix (não tem área)." +
+                 (f" {ano - 1} fora: muita emenda sem área." if base != ano - 1 else ""))
         out.append({"id": f"area-{emendas.norm(fn)}-{ano}", "tipo": "area", "link": LINK, "valor": v,
                     "valor_manchete": _vm(v), "manchete_padrao": manchete, "linha_fato": linha,
                     "comentario_fixo": "Seu deputado mandou emenda para quê?", "funcao": fn, "ano": str(ano),
