@@ -1,0 +1,25 @@
+name: Receitas das prefeituras (Siconfi)
+# Todo mês (DCA do ano anterior chega até 30/04 e há entregas atrasadas) ou ao alterar dados/siconfi.txt.
+on:
+  schedule:
+    - cron: "23 9 5 * *"
+  push:
+    paths: ["dados/siconfi.txt"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  siconfi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: python -u -m robo.siconfi 2019 2025
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados/siconfi && git commit -m "Receitas das prefeituras (Siconfi)" && git pull --rebase --autostash -X theirs origin main && git push
