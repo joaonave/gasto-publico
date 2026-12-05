@@ -16,7 +16,8 @@ def buscar(base, termo, tipo=None, maximo=8):
         if tipo and not f["tipo"].startswith(tipo):
             continue
         alvo = _sa(" ".join(str(f.get(k) or "") for k in
-                            ("texto", "municipio", "uf", "parlamentar", "partido", "artista", "fornecedor", "prefeito")))
+                            ("texto", "municipio", "uf", "parlamentar", "partido", "artista", "fornecedor", "prefeito", "favorecido",
+                             "funcao")))
         if all(p in alvo.split() or p in alvo for p in palavras):
             achados.append(f)
     achados.sort(key=lambda f: (f["tipo"] != "indicador_municipio", -(f.get("valor") or 0)))

@@ -90,3 +90,15 @@ def test_busca_sem_abrir_a_base():
     from robo import buscar
     assert [f["id"] for f in buscar.buscar(BASE, "vicosa")] == ["pncp:x-1"]
     assert buscar.buscar(BASE, "fulano", "emenda")[0]["id"] == "emenda:autor:FULANO:2026"
+
+
+def test_localidade_e_favorecido_nao_viram_prefeitura():
+    from robo import verificar
+    base = {"emenda:local-funcao:1:SAUDE": {"id": "emenda:local-funcao:1:SAUDE", "tipo": "emenda_local_funcao",
+                                            "situacao": "pago", "partido": "", "numeros": {"valor": 1_000_000.0}},
+            "emenda:favorecido:9": {"id": "emenda:favorecido:9", "tipo": "emenda_favorecido", "situacao": "pago",
+                                    "partido": "", "numeros": {"valor": 2_000_000.0}}}
+    r = {"texto": "A prefeitura recebeu R$ 1 milhão para saúde.", "fatos": ["emenda:local-funcao:1:SAUDE"]}
+    assert any("prefeitura" in m for m in verificar.verificar(r, base, verificar.Counter()))
+    r = {"texto": "Empresa ligada ao deputado recebeu R$ 2 milhões.", "fatos": ["emenda:favorecido:9"]}
+    assert any("insinuar" in m for m in verificar.verificar(r, base, verificar.Counter()))

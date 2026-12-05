@@ -177,6 +177,13 @@ def verificar(resp, base, contagem, modo="resposta", publicados=frozenset()):
         motivos.append(f"diz que pagou, mas o fato está como {', '.join(sorted(sit)) or 'sem situação'}")
     if _EMPENHO.search(texto) and "empenhado" not in sit:
         motivos.append("diz empenho, mas nenhum fato citado está empenhado")
+    tipos = {f.get("tipo") for f in fatos}
+    # emenda aplicada na cidade (inclui gasto federal) ou paga a empresa/entidade não é dinheiro da prefeitura
+    if tipos & {"emenda_local_funcao", "emenda_favorecido"} and re.search(r"\bprefeitura\b", _sa(texto)) and \
+            "emenda_municipio" not in tipos and "emenda_destino" not in tipos:
+        motivos.append("fato de localidade/favorecido não é verba da prefeitura: não escreva 'prefeitura'")
+    if "emenda_favorecido" in tipos and re.search(r"\b(dono|socio|amigo|parente|ligad|favoreceu|favorecimento)", _sa(texto)):
+        motivos.append("favorecido: só o fato (recebeu pagamentos de emendas), sem insinuar relação com o autor")
     if any(f.get("valor_e_teto") for f in fatos) and not re.search(r"\bat[ée]\b", _sa(texto)):
         motivos.append("valor de publicidade é teto: escreva 'de até'")
     # todo número do texto tem que sair dos fatos citados

@@ -36,6 +36,10 @@ REGRAS = [
     "Situação manda no verbo: 'contratado' = contratou/fechou contrato; 'empenhado' = reservou; "
     "'pago' = pagou. Contrato não é pagamento. Publicidade (valor_e_teto) = 'de até'.",
     "Sem palavra de acusação (corrupção, desvio, roubo, superfaturamento, fraude, crime, esquema...).",
+    "emenda_municipio/emenda_destino = prefeitura e fundos municipais. emenda_local_funcao = aplicada na cidade "
+    "(pode ser gasto federal lá): escreva 'aplicadas em', nunca 'a prefeitura recebeu'. emenda_favorecido = empresa, "
+    "entidade, estatal ou governo estadual que recebeu: pagamento a empresa não é irregular, não insinue nada.",
+    "Emenda Pix (transferência especial) aparece como 'Encargos especiais' na função: não diga para que área foi.",
     "Mesmo critério para todos os partidos; o verificador reprova se um partido passar de 40% na semana.",
     "Passe cada resposta pelo verificador antes de entregar; reescreva o que for reprovado.",
 ]
