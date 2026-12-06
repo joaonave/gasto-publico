@@ -1,40 +1,123 @@
-"""Formato "empresa inidônea recebeu emenda" (aprovado pelo João em 06/12, só inidoneidade, com ressalva).
+"""Formato "emenda pagou entidade com inidoneidade no CEIS" — regras após a auditoria do Grok (06/12/2026).
 
-Regras:
-- só Declaração de Inidoneidade (vale para toda a administração); impedimento/suspensão ficam fora do post;
-- CNPJ: o pago tem de ser o mesmo CNPJ da sanção, ou a sanção estar na matriz (/0001). Sanção numa filial e
-  pagamento a outro CNPJ da empresa → fica fora (conferir o texto da sanção à mão);
-- sanção vigente no mês do pagamento; pagamento >= R$ 50 mil (soma do mês, por emenda);
-- texto: "recebeu pagamento", nunca "contratou", "ilegal", "irregular", "fraude", "desvio"; sempre a ressalva.
+Quem pode virar post (todas as regras, sem exceção manual):
+C1 inidoneidade que vale para a esfera federal: abrangência "Todas as Esferas", fundamento numa lista fechada
+   (Lei 14.133 art. 156 IV; Lei 8.666 art. 87 IV; Lei 13.019 art. 73 III; Lei 8.443 art. 46 — TCU) e observações
+   sem restrição ("âmbito", "efeitos no", liminar, suspensão, decisão judicial);
+C2 "com prazo" e fim vazio = fora (feito na base, bases2.vigente);
+M3 vigente no mês inteiro do pagamento (começou até o dia 1, termina no último dia ou depois);
+C3 a emenda é posterior à sanção: ano da emenda > ano do início; ou todos os convênios da emenda publicados na data
+   do início ou depois. Senão, fora (o pagamento é resto de contrato anterior, que é legal);
+CNPJ igual ao sancionado, ou sanção na matriz (/0001); pagamento do ano corrente, >= R$ 50 mil;
+autor identificado: parlamentar da base (partido atual), comissão ou bancada de tabela fixa. Desconhecido = fora.
+Texto: "EMPRESA" ou "ENTIDADE" pela natureza jurídica; tipo, órgão e período da sanção; ano da emenda; ressalva.
+Publicação: verificador do canal (fato na base, #GastoPublico, equilíbrio semanal de partidos) → auditoria
+independente → Buffer → histórico. Desligada até aprovação do João.
 """
 import json
 import re
+import unicodedata
+from datetime import date
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 MIN_PAGO = 50_000
 MESES = "jan fev mar abr mai jun jul ago set out nov dez".split()
-MESES_CAPS = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO",
-              "NOVEMBRO", "DEZEMBRO"]
-PROIBIDO = re.compile(r"\b(contratou|ilegal\w*|irregular\w*|fraud\w*|desvi\w*|corrup\w*|propina)\b", re.I)
-SIGLAS = {"CONTROLADORIA-GERAL DA UNIAO": "CGU", "CONTROLADORIA-GERAL DA UNIÃO": "CGU",
-          "TRIBUNAL DE CONTAS DA UNIAO": "TCU", "TRIBUNAL DE CONTAS DA UNIÃO": "TCU"}
-ANO_MIN = "202601"  # só pagamento do ano corrente: notícia, não arquivo
+LINK_CEIS = "https://portaldatransparencia.gov.br/sancoes/ceis"
+HIST = RAIZ / "dados" / "historico_robo.jsonl"
+SIGLAS = {"CONTROLADORIA-GERAL DA UNIAO": "CGU", "TRIBUNAL DE CONTAS DA UNIAO": "TCU",
+          "MINISTERIO PUBLICO DA UNIAO": "MPU", "DEPARTAMENTO NACIONAL DE INFRAESTRUTURA DE TRANSPORTES": "DNIT"}
+COMISSOES = {  # nome oficial; comissão fora da tabela = fora do post (não inventar nome)
+    "COM. ESPORTE": "Comissão do Esporte",
+    "COM. DE INTEGRACAO NACIONAL E DES. REGIONAL": "Comissão de Integração Nacional e Desenvolvimento Regional",
+}
+UFS = {"ACRE": "Acre", "ALAGOAS": "Alagoas", "AMAPA": "Amapá", "AMAZONAS": "Amazonas", "BAHIA": "Bahia",
+       "CEARA": "Ceará", "DISTRITO FEDERAL": "Distrito Federal", "ESPIRITO SANTO": "Espírito Santo", "GOIAS": "Goiás",
+       "MARANHAO": "Maranhão", "MATO GROSSO": "Mato Grosso", "MATO GROSSO DO SUL": "Mato Grosso do Sul",
+       "MINAS GERAIS": "Minas Gerais", "PARA": "Pará", "PARAIBA": "Paraíba", "PARANA": "Paraná",
+       "PERNAMBUCO": "Pernambuco", "PIAUI": "Piauí", "RIO DE JANEIRO": "Rio de Janeiro",
+       "RIO GRANDE DO NORTE": "Rio Grande do Norte", "RIO GRANDE DO SUL": "Rio Grande do Sul", "RONDONIA": "Rondônia",
+       "RORAIMA": "Roraima", "SANTA CATARINA": "Santa Catarina", "SAO PAULO": "São Paulo", "SERGIPE": "Sergipe",
+       "TOCANTINS": "Tocantins"}
+OBS_RESTRICAO = re.compile(r"[aâ]mbito|efeitos? n[oa]|liminar|suspens|decis[aã]o judicial", re.I)
 
 
-def _autor(a):
-    a = (a or "").strip()
-    if re.match(r"^COM\.", a, re.I):  # nome oficial da comissão varia ("do Esporte"): não inventar
-        return "comissão (" + re.sub(r"^COM\.\s*", "", a, flags=re.I).title() + ")"
-    a = re.sub(r"^BANCADA\s+DE\s+", "bancada de ", a, flags=re.I)
-    t = a.title()
-    for w in (" De ", " Da ", " Do ", " Das ", " Dos ", " E "):
-        t = t.replace(w, w.lower())
-    return t.replace("Comissão De ", "Comissão de ").replace("Bancada De ", "bancada de ")
+def _sa(t):
+    return unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().upper()
+
+
+def _d(t):
+    try:
+        return date(int(t[6:10]), int(t[3:5]), int(t[:2]))
+    except (ValueError, TypeError):
+        return None
+
+
+def fundamento_ok(f):
+    """Lista fechada de fundamentos cuja inidoneidade alcança a esfera federal."""
+    t = re.sub(r"(?<=\d)\.(?=\d)", "", _sa(f))  # 14.133 -> 14133, mantém espaços
+    regras = [("14133", "156", "IV"), ("8666", "87", "IV"), ("13019", "73", "III"), ("8443", "46", None)]
+    for lei, art, inc in regras:
+        if re.search(rf"\b{lei}\b", t) and re.search(rf"ART\w*\W{{0,4}}{art}\b", t) and \
+                (inc is None or re.search(rf"\b{inc}\b", t)):
+            return True
+    return False
+
+
+def alcanca_federal(s):
+    return ("inidoneidade" in (s.get("categoria") or "").lower()
+            and (s.get("abrangencia") or "").startswith("Todas as Esferas")
+            and fundamento_ok(s.get("fundamento"))
+            and not OBS_RESTRICAO.search(s.get("observacoes") or ""))
+
+
+def posterior(a):
+    """C3: a emenda é posterior ao início da sanção."""
+    ini = _d(a["sancao"]["inicio"])
+    if not ini or not a.get("ano_emenda"):
+        return False
+    if int(a["ano_emenda"]) > ini.year:
+        return True
+    convs = a.get("convenios") or []
+    return bool(convs) and all(c >= ini.isoformat() for c in convs)
 
 
 def cnpj_ok(pago, sancionado):
     return pago == sancionado or (pago[:8] == sancionado[:8] and sancionado[8:12] == "0001")
+
+
+def autor(nome):
+    """(texto, partido). partido '—' = comissão/bancada (neutro). None = autor desconhecido (fora)."""
+    n = _sa(nome).strip()
+    if n in COMISSOES:
+        return COMISSOES[n], "—"
+    m = re.match(r"BANCADA D[EOA]S? (.+)$", n)
+    if m and m.group(1) in UFS:
+        return f"bancada de {UFS[m.group(1)]}", "—"
+    base = json.loads((RAIZ / "dados" / "parlamentares.json").read_text(encoding="utf-8"))
+    p = base.get(n)
+    return (p["nome"], p["partido"]) if p else (None, None)
+
+
+def _orgao(s):
+    o = s.get("orgao") or ""
+    sig = SIGLAS.get(_sa(o).strip())
+    if sig:
+        return sig
+    m = re.match(r"PREFEITURA(?: MUNICIPAL)? DE (.+?)(?:\s*[-(].*)?$", _sa(o))
+    if m:
+        return f"Prefeitura de {m.group(1).title()} ({s.get('uf_orgao')})"
+    return o
+
+
+def _nome(n):
+    n = re.sub(r"\s*-\s*", " ", n or "").strip()
+    n = re.sub(r"\b(LTDA|EIRELI|S/?A|ME|EPP)\.?$", "", n, flags=re.I).strip()
+    out = []
+    for w in n.split():
+        out.append(w if not re.search(r"[AEIOU]", w.upper()) else
+                   (w.lower() if w.upper() in ("DE", "DA", "DO", "DAS", "DOS", "E") else w.capitalize()))
+    return " ".join(out)
 
 
 def _valor(v):
@@ -43,135 +126,112 @@ def _valor(v):
     return f"R$ {round(v / 1e3):,} MIL".replace(",", ".")
 
 
-def _empresa(nome):
-    n = re.sub(r"\s*-\s*", " ", nome or "").strip()
-    n = re.sub(r"\b(LTDA|EIRELI|S/?A|ME|EPP)\.?$", "", n, flags=re.I).strip()
-    return n.upper()  # nome como está no cadastro (title() estragaria siglas: "JDS" → "Jds")
+def entidade(natureza):
+    return "EMPRESA" if re.search(r"empres|sociedade|ltda|eireli|limitada|individual", natureza or "", re.I) else "ENTIDADE"
 
 
-def _orgao(s, curto=False):
-    """Regra única: sigla conhecida; senão o nome do cadastro; se não couber, esfera + UF (nunca nome inventado)."""
-    sig = SIGLAS.get((s.get("orgao") or "").upper())
-    if sig:
-        return sig
-    if not curto:
-        return s.get("orgao") or ""
-    esf = {"FEDERAL": "federal", "ESTADUAL": "estadual", "MUNICIPAL": "municipal"}.get((s.get("esfera") or "").upper(), "")
-    return f"órgão {esf}, {s.get('uf_orgao')}".replace(" ,", ",") if esf else "CEIS"
-
-
-def texto(a, curto=False):
+def texto(a, nome_autor):
     s = a["sancao"]
-    orgao = _orgao(s, curto)
     am = a["ano_mes"]
-    mes, ano = int(am[4:6]), am[:4]
-    t = (f"EMPRESA INIDÔNEA RECEBEU {_valor(a['pago'])} DE EMENDA EM {MESES_CAPS[mes - 1]}\n\n"
-         f"{_empresa(a['favorecido'])}: inidônea desde {s['inicio']} ({orgao}).\n"
-         f"Pago em {MESES[mes - 1]}/{ano}; emenda de {_autor(a['autor'])}.\n\n"
-         f"Sanção não anula contrato anterior. Quem paga é o órgão executor da emenda.\n"
-         f"CEIS e Portal da Transparência.")
-    return t
+    periodo = f"{s['inicio']} a {s['fim']}" if s.get("fim") else f"desde {s['inicio']}, sem prazo"
+    return (f"EMENDA DE {a['ano_emenda']} PAGOU {_valor(a['pago'])} A {entidade(a.get('natureza'))} COM SANÇÃO NO CEIS\n\n"
+            f"{_nome(a['favorecido'])}: inidoneidade ({_orgao(s)}, {periodo}).\n"
+            f"Pago em {MESES[int(am[4:6]) - 1]}/{am[:4]}; emenda de {nome_autor}.\n\n"
+            f"A sanção não anula contrato anterior.\nCEIS e Portal da Transparência.\n#GastoPublico")
 
 
-def checar(t):
-    e = []
-    if len(t) > 280:
-        e.append(f"{len(t)} caracteres")
-    if PROIBIDO.search(t):
-        e.append("palavra proibida")
-    if "não anula contrato anterior" not in t:
-        e.append("sem ressalva")
-    return e
+def fato(a, partido):
+    return {"id": f"sancao:{a['cnpj']}:{a['codigo_emenda']}:{a['ano_mes']}", "tipo": "sancao_pagamento",
+            "situacao": "pago", "valor": a["pago"], "partido": "" if partido == "—" else partido,
+            "numeros": {"pago": a["pago"]}, "link": LINK_CEIS}
 
 
 def candidatos():
     arq = RAIZ / "dados" / "sancoes" / "achados_emendas.json"
     achados = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else []
-    melhor = {}
+    ano = str(date.today().year)
+    porque, ok = {}, {}
     for a in achados:
         s = a["sancao"]
-        if "inidoneidade" not in (s.get("categoria") or "").lower() or a["pago"] < MIN_PAGO or a["ano_mes"][:6] < ANO_MIN:
+        k = (a["cnpj"], a.get("codigo_emenda"), a["ano_mes"])
+        motivo = ("não é inidoneidade" if "inidoneidade" not in (s.get("categoria") or "").lower() else
+                  f"pagamento fora de {ano}" if a["ano_mes"][:4] != ano else
+                  "abaixo de R$ 50 mil" if a["pago"] < MIN_PAGO else
+                  "não alcança a esfera federal (abrangência/fundamento/observação)" if not alcanca_federal(s) else
+                  "emenda anterior à sanção" if not posterior(a) else
+                  "sanção só na filial" if not cnpj_ok(a["cnpj"], s["cnpj"]) else None)
+        nome_autor, partido = autor(a.get("autor"))
+        if not motivo and not nome_autor:
+            motivo = "autor fora da base (ex-parlamentar ou nome não reconhecido)"
+        if motivo:
+            porque.setdefault(motivo, set()).add(a["cnpj"])
             continue
-        if not cnpj_ok(a["cnpj"], s["cnpj"]):
-            continue
-        k = a["cnpj"][:8]
-        if k not in melhor or a["pago"] > melhor[k]["pago"]:
-            melhor[k] = a
-    out = []
-    for a in sorted(melhor.values(), key=lambda x: -x["pago"]):
-        t = texto(a)
-        if len(t) > 280:
-            t = texto(a, curto=True)
-        out.append({**a, "texto": t, "erros": checar(t), "partido": partido(a["autor"])})
-    return out
-
-
-def partido(autor):
-    """Partido do autor pela base de parlamentares; comissão/bancada/relator = sem partido (neutro no rodízio)."""
-    base = json.loads((RAIZ / "dados" / "parlamentares.json").read_text(encoding="utf-8"))
-    p = base.get((autor or "").upper().strip())
-    return p["partido"] if p else "—"
-
-
-PUBLICADOS = RAIZ / "dados" / "sancoes_publicados.json"
-MAX_PARTIDO = 0.4  # mesma regra do canal: nenhum partido passa de 40% da série
-
-
-def escolher(cs, feitos):
-    """Rodízio: entre os aprovados ainda não publicados, o do partido menos citado na série; empate → maior valor.
-    Não escolhe se publicar faria um partido passar de 40% (com pelo menos 3 na série)."""
-    from collections import Counter
-    usados = Counter(f["partido"] for f in feitos.values() if f["partido"] != "—")
-    total = sum(usados.values())
-    livres = [c for c in cs if not c["erros"] and c["cnpj"][:8] not in feitos]
-    for c in sorted(livres, key=lambda c: (usados.get(c["partido"], 0) if c["partido"] != "—" else -1, -c["pago"])):
-        if c["partido"] != "—" and total >= 2 and (usados.get(c["partido"], 0) + 1) / (total + 1) > MAX_PARTIDO:
-            continue
-        return c
-    return None
-
-
-def publicar():
-    """1 por execução (cron diário): escolhe pela regra, audita na hora, agenda. Segurou → tenta o próximo."""
-    from . import auditoria, publicar as pub
-    feitos = json.loads(PUBLICADOS.read_text(encoding="utf-8")) if PUBLICADOS.exists() else {}
-    cs = candidatos()
-    rel = []
-    for _ in range(len(cs)):
-        c = escolher(cs, feitos)
-        if not c:
-            break
-        post = post_de(c)
-        prob = [m for g, m in auditoria.conferir_sancao(post) if g == "segurar"]
-        if prob:
-            rel.append(f"segurado: {c['favorecido']} — {prob}")
-            c["erros"] = prob
-            continue
-        res = pub.agendar([post])
-        rel.append(f"agendado: {c['favorecido']} ({c['partido']}) — {res}")
-        if res and str(res[0][1]).startswith("agendado"):
-            feitos[c["cnpj"][:8]] = {"partido": c["partido"], "autor": c["autor"], "texto": c["texto"], "resultado": res[0][1]}
-            PUBLICADOS.write_text(json.dumps(feitos, ensure_ascii=False, indent=1), encoding="utf-8")
-        break
-    print("\n".join(rel) or "sanções: nada a publicar hoje")
+        if k not in ok or a["pago"] > ok[k]["pago"]:  # mesma emenda/mês com 2 sanções: conta 1 vez
+            t = texto(a, nome_autor)
+            ok[k] = {**a, "autor_texto": nome_autor, "partido": partido, "texto": t, "fato": fato(a, partido)}
+    melhor = {}
+    for c in ok.values():  # 1 post por entidade: o maior pagamento
+        if c["cnpj"][:8] not in melhor or c["pago"] > melhor[c["cnpj"][:8]]["pago"]:
+            melhor[c["cnpj"][:8]] = c
+    return sorted(melhor.values(), key=lambda c: -c["pago"]), {m: len(v) for m, v in porque.items()}
 
 
 def post_de(c):
-    return {"texto": c["texto"], "corpo_sem_link": c["texto"], "link": "https://portaldatransparencia.gov.br/sancoes/ceis",
-            "variante_link": None, "card": None, "sancao_cnpj_pago": c["cnpj"], "sancao_autor": c["autor"],
-            "sancao_ano_mes": c["ano_mes"], "sancao_cnpj_sancionado": c["sancao"]["cnpj"]}
+    return {"texto": c["texto"], "corpo_sem_link": c["texto"], "link": LINK_CEIS, "variante_link": "resposta",
+            "card": None, "fatos": [c["fato"]["id"]], "sancao_cnpj_pago": c["cnpj"],
+            "sancao_cnpj_sancionado": c["sancao"]["cnpj"], "sancao_codigo_emenda": c["codigo_emenda"],
+            "sancao_ano_mes": c["ano_mes"]}
+
+
+def _historico():
+    return [json.loads(l) for l in HIST.read_text(encoding="utf-8").splitlines() if l.strip()] if HIST.exists() else []
+
+
+def avaliar(cs, auditar=False):
+    """Passa cada candidato pelo verificador do canal (e, se pedido, pela auditoria). Não publica."""
+    from . import verificar
+    hist = _historico()
+    contagem = verificar._partidos_semana(hist)
+    publicados = verificar.ja_publicados(hist)
+    base = {c["fato"]["id"]: c["fato"] for c in cs}
+    for c in cs:
+        p = post_de(c)
+        c["verificador"] = verificar.verificar({"texto": p["texto"], "fatos": p["fatos"]}, base, contagem.copy(),
+                                               "post", publicados)
+        if auditar:
+            from . import auditoria
+            c["auditoria"] = [m for g, m in auditoria.conferir_sancao(p) if g == "segurar"]
+    return cs
 
 
 def rodar(auditar=False):
-    cs = candidatos()
-    if auditar:
-        from . import auditoria
-        for c in cs[:5]:
-            c["auditoria"] = [m for g, m in auditoria.conferir_sancao(post_de(c)) if g == "segurar"]
-    linhas = ["# Simulação: empresa inidônea recebeu emenda (não publicado)", "",
-              f"Candidatos (inidoneidade, CNPJ ok, >= R$ {MIN_PAGO:,}): {len(cs)}", ""]
+    cs, fora = candidatos()
+    avaliar(cs, auditar)
+    linhas = ["# Simulação: emenda pagou entidade com inidoneidade no CEIS (não publicado)", "",
+              f"Aprovados nas regras de seleção: {len(cs)}", "", "Fora, por motivo (entidades distintas):"]
+    linhas += [f"- {m}: {n}" for m, n in sorted(fora.items(), key=lambda x: -x[1])] + [""]
     for c in cs:
-        linhas += [f"## {c['favorecido']} {c['cnpj']} — QA texto: {c['erros'] or 'ok'}; auditoria: "
-                   f"{c.get('auditoria', 'não rodada') or 'ok'}", "```", c["texto"], "```", ""]
+        linhas += [f"## {c['favorecido']} {c['cnpj']} | {c['autor_texto']} ({c['partido']}) | emenda {c['codigo_emenda']}",
+                   f"verificador: {c['verificador'] or 'ok'} | auditoria: {c.get('auditoria', 'não rodada') or 'ok'} "
+                   f"| {len(c['texto'])} caracteres", "```", c["texto"], "```", ""]
     (RAIZ / "dados" / "diag" / "sancoes_posts.md").write_text("\n".join(linhas), encoding="utf-8")
-    print(f"sanções: {len(cs)} candidatos")
+    print(f"sanções: {len(cs)} candidatos; fora: {fora}")
+
+
+def publicar():
+    """Não ligado em nenhum workflow: depende de aprovação do João."""
+    from datetime import datetime, timezone
+    from . import publicar as pub
+    cs, _ = candidatos()
+    for c in avaliar(cs, auditar=True):
+        if c["verificador"] or c["auditoria"]:
+            continue
+        res = pub.agendar([post_de(c)])
+        print(f"{c['favorecido']}: {res}")
+        if res and str(res[0][1]).startswith("agendado"):
+            with HIST.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps({"quando": datetime.now(timezone.utc).isoformat(timespec="seconds"), "modo": "post",
+                                     "fatos": [c["fato"]["id"]], "partidos": [c["fato"]["partido"]] if c["fato"]["partido"] else [],
+                                     "buffer": res[0][1]}, ensure_ascii=False) + "\n")
+        return
+    print("sanções: nada aprovado hoje")

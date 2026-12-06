@@ -96,25 +96,33 @@ def test_formato2_auditor_bate_manchete_com_numeros(monkeypatch):
     assert auditoria.conferir_formato2({"texto": "outro post"}) == []
 
 
-def test_sancao_texto_e_cnpj():
+def test_sancao_regras_grok():
     from robo import auditoria
-    from robo.sancoes_posts import checar, cnpj_ok
-    assert cnpj_ok("40376139000159", "40376139000159")
-    assert cnpj_ok("40376139000240", "40376139000159")  # sanção na matriz vale para a filial
-    assert not cnpj_ok("40376139000159", "40376139000240")  # sanção só na filial: conferir à mão
-    assert "palavra proibida" in checar("EMPRESA INIDÔNEA ... contratou ... não anula contrato anterior")
-    p = {"texto": "EMPRESA INIDÔNEA RECEBEU R$ 396 MIL DE EMENDA EM NOVEMBRO\nSanção não anula contrato anterior."}
-    assert auditoria.conferir_sancao(p) == [("segurar", "sanção: post sem CNPJ, autor ou mês")]
+    from robo.sancoes_posts import alcanca_federal, cnpj_ok, posterior
+    base = {"categoria": "Declaração de Inidoneidade com prazo determinado", "abrangencia": "Todas as Esferas em todos os Poderes",
+            "fundamento": "Lei 14.133/2021, art. 156, IV", "observacoes": "", "inicio": "06/06/2025", "fim": "05/06/2027"}
+    assert alcanca_federal(base)
+    assert not alcanca_federal({**base, "fundamento": "Lei 9.433/2005 (BA)"})  # GRAFICA 3
+    assert not alcanca_federal({**base, "observacoes": "EFEITOS NO ÂMBITO DO ESTADO DA BAHIA"})
+    assert not alcanca_federal({**base, "abrangencia": "Na Esfera e no Poder do órgão sancionador"})
+    assert posterior({"sancao": base, "ano_emenda": "2026", "convenios": []})            # Lafaeng
+    assert not posterior({"sancao": {**base, "inicio": "28/03/2024"}, "ano_emenda": "2020", "convenios": []})  # JDS
+    assert posterior({"sancao": {**base, "inicio": "18/11/2025"}, "ano_emenda": "2025",
+                      "convenios": ["2025-12-26", "2026-01-08"]})                            # Christiane Andrade
+    assert not posterior({"sancao": {**base, "inicio": "18/11/2025"}, "ano_emenda": "2025", "convenios": []})
+    assert cnpj_ok("40376139000240", "40376139000159") and not cnpj_ok("40376139000159", "40376139000240")
+    # auditor: dispara pelos campos e segura texto fora do formato (não aprova por omissão)
+    assert auditoria.conferir_sancao({"texto": "QUALQUER COISA", "sancao_cnpj_pago": "1" * 14})[0][1] == \
+        "sanção: texto fora do formato aprovado"
+    assert auditoria.conferir_sancao({"texto": "X COM SANÇÃO NO CEIS"})[0][0] == "segurar"
 
 
-def test_sancao_rodizio_de_partido_e_orgao_curto():
-    from robo.sancoes_posts import _orgao, escolher
-    s = {"orgao": "Fundo Municipal de Assistência Social de Nova Iguaçu (RJ)", "esfera": "MUNICIPAL", "uf_orgao": "RJ"}
-    assert _orgao(s, curto=True) == "órgão municipal, RJ"
-    assert _orgao({"orgao": "Controladoria-Geral da União"}) == "CGU"
-    cs = [{"cnpj": "1" * 14, "partido": "PL", "pago": 9e5, "erros": []},
-          {"cnpj": "2" * 14, "partido": "PT", "pago": 1e5, "erros": []}]
-    assert escolher(cs, {"x": {"partido": "PL"}})["partido"] == "PT"  # rodízio
-    assert escolher(cs, {})["partido"] == "PL"  # empate → maior valor
-    feitos = {"a": {"partido": "PL"}, "b": {"partido": "PL"}, "c": {"partido": "PT"}}
-    assert escolher([cs[0]], feitos) is None  # PL passaria de 40%
+def test_vigencia_mes_inteiro_e_prazo_vazio():
+    from datetime import date
+    from robo.bases2 import vigente
+    s = {"inicio": "01/01/2026", "fim": "05/03/2026", "categoria": "Impedimento com prazo determinado"}
+    assert vigente(s, date(2026, 2, 1), date(2026, 2, 28))
+    assert not vigente(s, date(2026, 3, 1), date(2026, 3, 31))  # termina dia 5: não cobre o mês
+    assert not vigente({**s, "fim": ""}, date(2026, 2, 1), date(2026, 2, 28))  # com prazo e fim vazio
+    assert vigente({**s, "fim": "", "categoria": "Declaração de Inidoneidade sem prazo determinado"},
+                   date(2026, 2, 1), date(2026, 2, 28))

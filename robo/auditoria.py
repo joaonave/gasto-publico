@@ -564,69 +564,110 @@ def conferir_formato2(post):
     return out
 
 
-_SANC = re.compile(r"EMPRESA INIDÔNEA RECEBEU R\$ ([\d.,]+) (MIL|MI) DE EMENDA")
+_SANC = re.compile(r"^EMENDA DE (\d{4}) PAGOU R\$ ([\d.,]+) (MIL|MI) A (EMPRESA|ENTIDADE) COM SANÇÃO NO CEIS$", re.M)
+_SANC_CACHE = {}
+
+
+def _sanc_zip(url):
+    """Baixa uma vez por execução (código próprio, sem usar o módulo da seleção)."""
+    import io as _io
+    import zipfile
+    if url not in _SANC_CACHE:
+        r = requests.get(url, timeout=600)
+        r.raise_for_status()
+        _SANC_CACHE[url] = zipfile.ZipFile(_io.BytesIO(r.content))
+    return _SANC_CACHE[url]
+
+
+def _sanc_csv(z, trecho):
+    import csv
+    import io as _io
+    nome = next(n for n in z.namelist() if trecho.lower() in n.lower())
+    bruto = z.read(nome)
+    try:
+        txt = bruto.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        txt = bruto.decode("latin-1")
+    return csv.DictReader(_io.StringIO(txt), delimiter=";")
 
 
 def conferir_sancao(post):
-    """Formato empresa inidônea × emenda. Código próprio, dado baixado agora:
-    CEIS de hoje (a sanção ainda está lá? é inidoneidade? começou antes do mês pago?), CNPJ exato ou matriz,
-    pagamento recalculado no arquivo de emendas do Portal (±R$ 1 mil), ressalva e palavras proibidas."""
+    """Auditor do formato de sanções, independente da seleção. Dispara pela presença dos campos de sanção
+    (não pelo texto): se a manchete não for a do formato, SEGURA. Confere no CEIS do dia: inidoneidade,
+    abrangência, fundamento, observações, vigência no mês inteiro, datas do post; no arquivo de emendas do Portal
+    (lido direto): valor do mês, ano da emenda, convênios posteriores à sanção."""
+    if not post.get("sancao_cnpj_pago"):
+        return [("segurar", "manchete de sanção sem os campos de sanção")] if "COM SANÇÃO NO CEIS" in (post.get("texto") or "") else []
+    from datetime import date as _d, timedelta as _td
     texto = post.get("texto") or ""
     m = _SANC.search(texto)
     if not m:
-        return []
+        return [("segurar", "sanção: texto fora do formato aprovado")]
+    cnpj, cnpj_s = post["sancao_cnpj_pago"], post.get("sancao_cnpj_sancionado") or ""
+    cod, am = post.get("sancao_codigo_emenda") or "", post.get("sancao_ano_mes") or ""
     out = []
-    cnpj, autor, am = post.get("sancao_cnpj_pago"), post.get("sancao_autor"), post.get("sancao_ano_mes")
-    cnpj_s = post.get("sancao_cnpj_sancionado")
-    if not (cnpj and autor and am and cnpj_s):
-        return [("segurar", "sanção: post sem CNPJ, autor ou mês")]
     if re.search(r"\b(contratou|ilegal\w*|irregular\w*|fraud\w*|desvi\w*|corrup\w*|propina)\b", texto, re.I):
         out.append(("segurar", "sanção: palavra proibida"))
-    if "não anula contrato anterior" not in texto:
+    if "A sanção não anula contrato anterior." not in texto:
         out.append(("segurar", "sanção: falta a ressalva"))
     if not (cnpj == cnpj_s or (cnpj[:8] == cnpj_s[:8] and cnpj_s[8:12] == "0001")):
-        out.append(("segurar", "sanção em filial e pagamento a outro CNPJ: conferir o texto da sanção à mão"))
-    import csv
-    import io as _io
-    import zipfile
-    from datetime import date as _d, timedelta as _td
-    achou, linhas_ceis = None, []
+        out.append(("segurar", "sanção: CNPJ pago não é o sancionado nem filial de matriz sancionada"))
+    if m.group(1) != cod[:4]:
+        out.append(("segurar", f"sanção: ano da emenda no post ({m.group(1)}) ≠ código {cod}"))
+    try:
+        ini_mes = _d(int(am[:4]), int(am[4:6]), 1)
+    except ValueError:
+        return out + [("segurar", f"sanção: mês inválido {am}")]
+    fim_mes = (ini_mes.replace(day=28) + _td(days=4)).replace(day=1) - _td(days=1)
+    dt = lambda s: _d(int(s[6:10]), int(s[3:5]), int(s[:2])) if re.fullmatch(r"\d{2}/\d{2}/\d{4}", s or "") else None  # noqa: E731
+    # CEIS de hoje
+    ceis = None
     for k in range(10):
         dia = (_d.today() - _td(days=k)).strftime("%Y%m%d")
         try:
-            r = requests.get(f"https://portaldatransparencia.gov.br/download-de-dados/ceis/{dia}", timeout=300)
+            ceis = _sanc_zip(f"https://portaldatransparencia.gov.br/download-de-dados/ceis/{dia}")
+            break
         except Exception:  # noqa: BLE001
             continue
-        if r.status_code == 200 and r.content[:2] == b"PK":
-            z = zipfile.ZipFile(_io.BytesIO(r.content))
-            for ln in csv.DictReader(_io.TextIOWrapper(z.open(z.namelist()[0]), encoding="latin-1"), delimiter=";"):
-                if re.sub(r"\D", "", ln.get("CPF OU CNPJ DO SANCIONADO") or "") == cnpj_s and \
-                        "inidoneidade" in (ln.get("CATEGORIA DA SANÇÃO") or "").lower():
-                    linhas_ceis.append(ln)
-            break
-    # a mesma empresa pode ter várias inidoneidades: vale a que o post cita (data "desde")
-    achou = next((ln for ln in linhas_ceis if f"desde {ln.get('DATA INÍCIO SANÇÃO')}" in texto), None) or \
-        (linhas_ceis[0] if linhas_ceis else None)
-    if not achou:
-        return out + [("segurar", "sanção: inidoneidade não está no CEIS de hoje (revogada, cumprida ou CEIS indisponível)")]
-    ini = achou.get("DATA INÍCIO SANÇÃO") or ""
-    try:
-        d_ini = _d(int(ini[6:10]), int(ini[3:5]), int(ini[:2]))
-    except ValueError:
-        return out + [("segurar", f"sanção: data de início ilegível ({ini})")]
-    fim_mes = (_d(int(am[:4]), int(am[4:6]), 28) + _td(days=4)).replace(day=1) - _td(days=1)
-    if d_ini > _d(int(am[:4]), int(am[4:6]), 1):
-        out.append(("segurar", f"sanção começou ({ini}) depois do início do mês pago ({am})"))
-    if f"desde {ini}" not in texto:
-        out.append(("segurar", f"sanção: data no post não bate com o CEIS ({ini})"))
-    _ = fim_mes
-    from .emendas_portal import baixar
-    pago = sum(x["pago"] for x in baixar() if re.sub(r"\D", "", x.get("cod_favorecido") or "") == cnpj
-               and (x.get("autor") or "") == autor and re.sub(r"\D", "", str(x.get("ano_mes") or ""))[:6] == am)
-    v = float(m.group(1).replace(".", "").replace(",", ".")) * (1e6 if m.group(2) == "MI" else 1e3)
-    tol = 0.05e6 if m.group(2) == "MI" else 1e3
-    if abs(pago - v) > tol:
+    if not ceis:
+        return out + [("segurar", "sanção: CEIS indisponível")]
+    col = lambda ln, tr: next((ln[k] or "" for k in ln if k and tr.upper() in k.upper()), "")  # noqa: E731
+    boas = []
+    for ln in _sanc_csv(ceis, ".csv"):
+        if re.sub(r"\D", "", col(ln, "CPF OU CNPJ")) != cnpj_s or "inidoneidade" not in col(ln, "CATEGORIA").lower():
+            continue
+        ini, fim, cat = dt(col(ln, "DATA INÍCIO")), dt(col(ln, "DATA FINAL")), col(ln, "CATEGORIA").lower()
+        fund = re.sub(r"(?<=\d)\.(?=\d)", "", col(ln, "FUNDAMENTA").upper())
+        fund_ok = any(re.search(rf"\b{l}\b", fund) and re.search(rf"ART\w*\W{{0,4}}{ar}\b", fund) and
+                      (not ic or re.search(rf"\b{ic}\b", fund))
+                      for l, ar, ic in (("14133", "156", "IV"), ("8666", "87", "IV"), ("13019", "73", "III"), ("8443", "46", "")))
+        ok = (col(ln, "ABRAG").startswith("Todas as Esferas") and fund_ok
+              and not re.search(r"[aâ]mbito|efeitos? n[oa]|liminar|suspens|decis[aã]o judicial", col(ln, "OBSERVA"), re.I)
+              and ini and ini <= ini_mes and ((fim and fim >= fim_mes) or (not fim and "com prazo" not in cat)))
+        if ok:
+            boas.append((col(ln, "DATA INÍCIO"), col(ln, "DATA FINAL"), ini))
+    if not boas:
+        return out + [("segurar", "sanção: no CEIS de hoje não há inidoneidade válida na esfera federal no mês inteiro")]
+    if not any(f"{a} a {b}" in texto if b else f"desde {a}" in texto for a, b, _ in boas):
+        out.append(("segurar", f"sanção: período no post não bate com o CEIS {[(a, b) for a, b, _ in boas]}"))
+    ini_s = min(x[2] for x in boas)
+    # Portal: valor do mês e convênios (leitura direta do CSV)
+    emz = _sanc_zip("https://portaldatransparencia.gov.br/download-de-dados/emendas-parlamentares/UNICO")
+    pago = 0.0
+    for ln in _sanc_csv(emz, "PorFavorecido"):
+        if re.sub(r"\D", "", ln.get("Código do Favorecido") or "") == cnpj and \
+                (ln.get("Código da Emenda") or "").strip() == cod and re.sub(r"\D", "", ln.get("Ano/Mês") or "")[:6] == am:
+            v = (ln.get("Valor Recebido") or "0").replace(".", "").replace(",", ".")
+            pago += float(v or 0)
+    v = float(m.group(2).replace(".", "").replace(",", ".")) * (1e6 if m.group(3) == "MI" else 1e3)
+    if abs(pago - v) > (0.05e6 if m.group(3) == "MI" else 1e3):
         out.append(("segurar", f"sanção: valor no post {v:,.0f}, recalculado {pago:,.0f}"))
+    if int(cod[:4]) <= ini_s.year:
+        datas = [dt((ln.get("Data Publicação Convênio") or "").strip()) for ln in _sanc_csv(emz, "Convenio")
+                 if (ln.get("Código da Emenda") or "").strip() == cod]
+        datas = [d for d in datas if d]
+        if not datas or any(d < ini_s for d in datas):
+            out.append(("segurar", "sanção: emenda/convênio anterior ao início da sanção"))
     return out
 
 

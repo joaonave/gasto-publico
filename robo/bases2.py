@@ -153,6 +153,51 @@ def alcanca(s, contratante):
     return bool(cid) and re.search(rf"\b{re.escape(cid)}\b", _sem_acento(s.get("orgao"))) is not None
 
 
+def _campo(ln, *trechos):
+    """Coluna do CSV do CEIS/CNEP pelo nome (o Portal muda acento/ordem entre versões)."""
+    for t in trechos:
+        k = next((k for k in ln if k and t.upper() in k.upper()), None)
+        if k:
+            return (ln.get(k) or "").strip()
+    return ""
+
+
+def _fim_do_mes(d):
+    return (d.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+
+
+def vigente(s, ini_periodo, fim_periodo=None):
+    """Sanção vale no período inteiro: começou até o 1º dia e termina no último dia ou depois.
+    'Com prazo' e data de fim vazia = dado incompleto → fora. 'Sem prazo' e fim vazio = vale."""
+    fim_periodo = fim_periodo or ini_periodo
+    i, f = _data(s["inicio"]), _data(s["fim"])
+    if not ini_periodo or not i or i > ini_periodo:
+        return False
+    if f is None:
+        return "sem prazo" in (s.get("categoria") or "").lower() or "com prazo" not in (s.get("categoria") or "").lower()
+    return f >= fim_periodo
+
+
+def convenios_por_emenda():
+    """{código da emenda: [datas de publicação dos convênios]} (EmendasParlamentares_Convenios.csv)."""
+    from . import emendas_portal
+    z = emendas_portal._zip()
+    nome = next((n for n in z.namelist() if "Convenio" in n and n.lower().endswith(".csv")), None)
+    out = {}
+    if not nome:
+        return out
+    leitor = csv.DictReader(io.StringIO(emendas_portal._texto(z, nome)), delimiter=";")
+    cab = leitor.fieldnames or []
+    c_cod = next((k for k in cab if "Código da Emenda" in k or "CODIGO DA EMENDA" in k.upper()), None)
+    c_dt = next((k for k in cab if "Data Publica" in k or "DATA PUBLICA" in k.upper()), None)
+    print(f"  convênios: {nome} cód={c_cod} data={c_dt}", flush=True)
+    for ln in leitor:
+        d = _data((ln.get(c_dt) or "").strip()) if c_dt else None
+        if c_cod and d:
+            out.setdefault((ln.get(c_cod) or "").strip(), []).append(d.isoformat())
+    return out
+
+
 def sancoes():
     regs = []
     for base in ("ceis", "cnep"):
@@ -170,6 +215,9 @@ def sancoes():
                                  "fim": ln.get("DATA FINAL SANÇÃO"), "abrangencia": ln.get("ABRAGÊNCIA DA SANÇÃO"),
                                  "orgao": ln.get("ÓRGÃO SANCIONADOR"), "esfera": ln.get("ESFERA ÓRGÃO SANCIONADOR"),
                                  "uf_orgao": ln.get("UF ÓRGÃO SANCIONADOR"), "processo": ln.get("NÚMERO DO PROCESSO"),
+                                 "fundamento": _campo(ln, "FUNDAMENTA"), "observacoes": _campo(ln, "OBSERVA"),
+                                 "codigo_sancao": _campo(ln, "CÓDIGO DA SANÇÃO", "CODIGO DA SANCAO", "CADASTRO"),
+                                 "data_origem": _campo(ln, "ORIGEM"), "data_publicacao": _campo(ln, "PUBLICAÇÃO", "PUBLICACAO"),
                                  "data_base": dia})
                 print(f"{base.upper()} {dia}: carregado", flush=True)
                 break
@@ -179,10 +227,6 @@ def sancoes():
     por_cnpj = {}
     for s in regs:
         por_cnpj.setdefault(s["cnpj"][:8], []).append(s)  # sanção vale para a pessoa jurídica (raiz do CNPJ)
-
-    def vigente(s, quando):
-        i, f = _data(s["inicio"]), _data(s["fim"])
-        return quando and i and i <= quando and (f is None or quando <= f)
 
     # cruzamento 1: fornecedores dos contratos do acervo (CNPJ do contrato no PNCP)
     from . import acervo, auditoria
@@ -210,19 +254,23 @@ def sancoes():
     # cruzamento 2: favorecidos de emenda (pagamentos do ano)
     from . import emendas_portal
     estrut = {}
+    convs = convenios_por_emenda()
     for r in emendas_portal.baixar():
         cnpj = re.sub(r"\D", "", r.get("cod_favorecido") or "")
         if len(cnpj) != 14 or cnpj[:8] not in por_cnpj or not r.get("pago"):
             continue
-        am = r.get("ano_mes") or ""
-        quando = date(int(am[:4]), int(am[4:6]), 1) if len(am) >= 6 and am[:6].isdigit() else None
+        am = re.sub(r"\D", "", r.get("ano_mes") or "")[:6]
+        quando = date(int(am[:4]), int(am[4:6]), 1) if len(am) == 6 else None
         for s in por_cnpj[cnpj[:8]]:
-            # pagamento direto de emenda ao favorecido sai da União
-            if vigente(s, quando) and alcanca(s, {"esfera": "FEDERAL", "uf": None, "cidade": None}):
+            # registro do cruzamento; quem pode publicar é decidido em sancoes_posts (regras jurídicas)
+            if quando and vigente(s, quando, _fim_do_mes(quando)) and alcanca(s, {"esfera": "FEDERAL", "uf": None, "cidade": None}):
                 achados += 1
                 k = (cnpj, r.get("autor"), am, s["cnpj"], s["categoria"], s["inicio"], s["orgao"])
-                e = estrut.setdefault(k, {"cnpj": cnpj, "favorecido": r.get("favorecido"), "autor": r.get("autor"),
-                                          "ano_mes": am, "pago": 0.0, "sancao": s})
+                cod = (r.get("codigo") or "").strip()
+                e = estrut.setdefault(k + (cod,), {"cnpj": cnpj, "favorecido": r.get("favorecido"), "autor": r.get("autor"),
+                                                   "ano_mes": am, "pago": 0.0, "sancao": s, "codigo_emenda": cod,
+                                                   "ano_emenda": cod[:4] if cod[:4].isdigit() else "",
+                                                   "natureza": r.get("natureza"), "convenios": convs.get(cod, [])})
                 e["pago"] += r["pago"]
                 linhas.append(f"- EMENDA {r.get('autor')} → {r.get('favorecido')} {cnpj} R$ {r['pago']:,.2f} em {am} | "
                               f"{s['base']}: {s['categoria']} de {s['inicio']} a {s['fim'] or 'sem fim'} | "

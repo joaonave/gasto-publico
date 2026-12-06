@@ -157,9 +157,13 @@ def rodar(publicar=False, simular=None):
     from . import publicar as pub
     from . import redacao
     est = _estado()
-    rel = ["# Fio semanal", f"Gerado em {datetime.now():%d/%m/%Y %H:%M}", ""]
     import os
     due = os.environ.get("FIO_DUE") or proxima_quarta_1940()  # FIO_DUE: antecipar (ex.: âncora no domingo)
+    quando = datetime.strptime(due[:16], "%Y-%m-%dT%H:%M").replace(tzinfo=timezone.utc)
+    if quando <= datetime.now(timezone.utc):
+        raise SystemExit(f"FIO_DUE no passado: {due}")
+    brt = (quando - timedelta(hours=3)).strftime("%d/%m %H:%M")
+    rel = ["# Fio semanal", f"Gerado em {datetime.now():%d/%m/%Y %H:%M} UTC; publicação: {brt} (Brasília)", ""]
     if simular:
         uf = simular
     elif not est.get("ancora"):
