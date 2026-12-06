@@ -1,0 +1,25 @@
+name: Pacote da cidade (faz a minha cidade)
+on:
+  push:
+    paths: ["dados/cidade.txt"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rodar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          mapfile -t CID < <(grep -v '^#' dados/cidade.txt | sed '/^\s*$/d')
+          python -u -m robo.pacote "${CID[@]}" || true
+          git add dados/pacotes && git commit -m "Pacotes de cidade" && git pull --rebase --autostash -X theirs origin main && git push || true

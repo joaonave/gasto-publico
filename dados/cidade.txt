@@ -1,0 +1,1 @@
+# Uma cidade por linha: código IBGE ou Nome/UF (ex.: Sao Bento/PB). Sai em dados/pacotes/<cod>.md
