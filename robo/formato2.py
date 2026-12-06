@@ -321,8 +321,14 @@ def iss_mensal(cod):
     linhas = [f"# ISS mensal — {cod} (RREO Anexo 3, 6º bimestre)", ""]
     for ano in (2022, 2023, 2024, 2025):
         try:
-            itens = siconfi._get("rreo", an_exercicio=ano, nr_periodo=6, co_tipo_demonstrativo="RREO",
-                                 no_anexo="RREO-Anexo 03", id_ente=cod)
+            itens = []
+            for tipo in ("RREO", "RREO Simplificado"):  # município < 50 mil hab. pode entregar o simplificado
+                itens = itens or siconfi._get("rreo", an_exercicio=ano, nr_periodo=6, co_tipo_demonstrativo=tipo,
+                                              no_anexo="RREO-Anexo 03", id_ente=cod)
+            if not itens:  # sem filtro de anexo, para ver o que existe
+                todos = siconfi._get("rreo", an_exercicio=ano, nr_periodo=6, id_ente=cod)
+                linhas.append(f"- {ano}: sem Anexo 3; anexos entregues: {sorted({(i.get('demonstrativo'), i.get('anexo')) for i in todos})[:12]}")
+                continue
         except Exception as e:  # noqa: BLE001
             linhas.append(f"- {ano}: erro {e}")
             continue
