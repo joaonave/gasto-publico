@@ -1,32 +1,230 @@
-# Formato 2: arrecadação própria caindo × emendas
+# Formato 2: imposto caiu, emenda subiu
 
 - implausíveis no Siconfi (recalculado): 114; municípios de emenda sem IBGE: 18
-- quedas reais >= 15% com imposto identificável: 18; dessas, com emendas subindo >= 20% e >= R$ 1 mi em 2025: 17
+- quedas reais >= 15% puxadas por ISS/IPTU: 11; com emendas subindo >= 20% e >= R$ 1 mi em 2025: 11
+- os dois lados: média 2022-23 → 2025, ambos corrigidos pelo IPCA
+- aprovados no QA: 11; com show: 1
 
-- NOVO REPARTIMENTO-PA (1505064, pop 60,438): trib R$ 27,4 mi→R$ 21,2 mi (-23%); ISS R$ 14,9 mi→R$ 5,7 mi; emendas R$ 1,5 mi→R$ 16,4 mi; repasses R$ 290,9 mi→R$ 324,5 mi
-- BOCA DO ACRE-AM (1300706, pop 35,964): trib R$ 5,1 mi→R$ 3,6 mi (-29%); IR retido R$ 2,1 mi→R$ 0,7 mi; emendas R$ 1,4 mi→R$ 15,6 mi; repasses R$ 134,4 mi→R$ 156,5 mi
-- CAPELA-SE (2801306, pop 31,674): trib R$ 10,6 mi→R$ 8,9 mi (-16%); IR retido R$ 6,2 mi→R$ 5,1 mi; emendas R$ 3,1 mi→R$ 15,0 mi; repasses R$ 151,7 mi→R$ 195,7 mi
-- PAUINI-AM (1303502, pop 20,351): trib R$ 3,0 mi→R$ 1,8 mi (-39%); ISS R$ 1,3 mi→R$ 0,6 mi; emendas R$ 1,0 mi→R$ 11,5 mi; repasses R$ 92,5 mi→R$ 112,6 mi
-- MINACU-GO (5213087, pop 26,994): trib R$ 41,1 mi→R$ 30,9 mi (-25%); ISS R$ 26,3 mi→R$ 11,5 mi; emendas R$ 1,1 mi→R$ 11,2 mi; repasses R$ 131,7 mi→R$ 152,2 mi
-- IGARAPE-ACU-PA (1503200, pop 35,788): trib R$ 6,3 mi→R$ 4,8 mi (-23%); IR retido R$ 2,7 mi→R$ 1,3 mi; emendas R$ 0,7 mi→R$ 9,7 mi; repasses R$ 115,1 mi→R$ 149,7 mi
-- PIO XII-MA (2108702, pop 21,941): trib R$ 5,1 mi→R$ 3,0 mi (-41%); IR retido R$ 3,4 mi→R$ 0,6 mi; emendas R$ 2,7 mi→R$ 8,5 mi; repasses R$ 126,1 mi→R$ 120,1 mi
-- XIQUE-XIQUE-BA (2933604, pop 46,328): trib R$ 22,4 mi→R$ 18,2 mi (-19%); ISS R$ 13,5 mi→R$ 6,5 mi; emendas R$ 2,3 mi→R$ 7,4 mi; repasses R$ 189,4 mi→R$ 237,6 mi
-- NAZARE-BA (2922508, pop 28,181): trib R$ 14,7 mi→R$ 8,4 mi (-43%); IR retido R$ 11,2 mi→R$ 4,5 mi; emendas R$ 0,9 mi→R$ 4,0 mi; repasses R$ 167,3 mi→R$ 130,6 mi
-- SANTA BARBARA-MG (3157203, pop 29,491): trib R$ 39,6 mi→R$ 31,9 mi (-19%); ISS R$ 26,0 mi→R$ 17,3 mi; emendas R$ 0,1 mi→R$ 3,1 mi; repasses R$ 166,0 mi→R$ 190,6 mi
-- GUARATINGA-BA (2911808, pop 20,338): trib R$ 5,7 mi→R$ 4,1 mi (-27%); IR retido R$ 3,5 mi→R$ 1,7 mi; emendas R$ 0,1 mi→R$ 2,3 mi; repasses R$ 75,9 mi→R$ 90,4 mi
-- JAIBA-MG (3135050, pop 36,945): trib R$ 29,7 mi→R$ 19,3 mi (-35%); ISS R$ 23,8 mi→R$ 12,6 mi; emendas R$ 1,9 mi→R$ 3,8 mi; repasses R$ 124,5 mi→R$ 154,1 mi
-- JAGUARIPE-BA (2917805, pop 20,237): trib R$ 11,3 mi→R$ 7,4 mi (-35%); IR retido R$ 2,3 mi→R$ 0,1 mi; emendas R$ 0,3 mi→R$ 1,7 mi; repasses R$ 96,0 mi→R$ 105,2 mi
-- IGUAI-BA (2913507, pop 25,114): trib R$ 3,5 mi→R$ 1,5 mi (-57%); ISS R$ 2,1 mi→R$ 0,9 mi; emendas R$ 0,7 mi→R$ 2,0 mi; repasses R$ 86,9 mi→R$ 98,8 mi
-- PORTO FRANCO-MA (2109007, pop 23,565): trib R$ 6,2 mi→R$ 1,8 mi (-71%); ISS R$ 4,2 mi→R$ 1,0 mi; emendas R$ 1,4 mi→R$ 2,5 mi; repasses R$ 138,6 mi→R$ 186,6 mi
-
-## Exemplo de post (não publicado)
+## SANTA BARBARA-MG (3157203, pop 29,491) — OK
+- imposto R$ 39,6 mi→R$ 31,9 mi (-19%); ISS R$ 26,0 mi→R$ 17,3 mi; emendas R$ 0,1 mi→R$ 3,1 mi
+  - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 23,8 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 23,8 mi
+  - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 22,6 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 22,6 mi
+  - 2024: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 22,0 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 22,0 mi
+  - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 17,3 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 17,3 mi
 
 ```
-NOVO REPARTIMENTO (PA): A ARRECADAÇÃO PRÓPRIA CAIU 23% ACIMA DA INFLAÇÃO
+SANTA BARBARA (MG): IMPOSTO CAIU 19%, EMENDAS SUBIRAM MAIS DE 27 VEZES
 
-Impostos da prefeitura: R$ 27,4 mi (média 2022-23) → R$ 21,2 mi em 2025.
-Quem puxou: ISS, de R$ 14,9 mi para R$ 5,7 mi.
-Emendas pagas à prefeitura: R$ 1,5 mi → R$ 16,4 mi.
+Arrecadação própria: R$ 39,6 mi (média 22-23) → R$ 31,9 mi em 2025
+ISS: R$ 26,0 mi → R$ 17,3 mi
+Emendas: R$ 0,1 mi → R$ 3,1 mi
 
-Valores corrigidos pelo IPCA. Fontes: Tesouro (Siconfi) e Portal da Transparência.
+Corrigido pelo IPCA. Siconfi e Portal da Transparência.
+#GastoPublico
 ```
+QA: ok (269 caracteres)
+
+## IGARAPE-ACU-PA (1503200, pop 35,788) — OK
+- imposto R$ 6,3 mi→R$ 4,8 mi (-23%); ISS R$ 3,0 mi→R$ 2,0 mi; emendas R$ 0,7 mi→R$ 9,7 mi
+  - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 2,7 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 2,7 mi
+  - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 2,6 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 2,6 mi
+  - 2024: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 4,4 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 4,4 mi
+  - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 2,0 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 2,0 mi
+
+```
+IGARAPE-ACU (PA): IMPOSTO CAIU 23%, EMENDAS SUBIRAM QUASE 15 VEZES
+
+Arrecadação própria: R$ 6,3 mi (média 22-23) → R$ 4,8 mi em 2025
+ISS: R$ 3,0 mi → R$ 2,0 mi
+Emendas: R$ 0,7 mi → R$ 9,7 mi
+
+Corrigido pelo IPCA. Siconfi e Portal da Transparência.
+#GastoPublico
+```
+QA: ok (261 caracteres)
+
+## PAUINI-AM (1303502, pop 20,351) — OK
+- imposto R$ 3,0 mi→R$ 1,8 mi (-39%); ISS R$ 1,3 mi→R$ 0,6 mi; emendas R$ 1,0 mi→R$ 11,5 mi
+  - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 1,7 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 1,7 mi
+  - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 0,7 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 0,7 mi
+  - 2024: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 0,4 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 0,4 mi
+  - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 0,6 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 0,6 mi
+
+```
+PAUINI (AM): IMPOSTO CAIU 39%, EMENDAS SUBIRAM MAIS DE 11 VEZES
+
+Arrecadação própria: R$ 3,0 mi (média 22-23) → R$ 1,8 mi em 2025
+ISS: R$ 1,3 mi → R$ 0,6 mi
+Emendas: R$ 1,0 mi → R$ 11,5 mi
+
+Corrigido pelo IPCA. Siconfi e Portal da Transparência.
+#GastoPublico
+```
+QA: ok (259 caracteres)
+
+## NOVO REPARTIMENTO-PA (1505064, pop 60,438) — OK
+- imposto R$ 27,4 mi→R$ 21,2 mi (-23%); ISS R$ 14,9 mi→R$ 5,7 mi; emendas R$ 1,5 mi→R$ 16,4 mi
+  - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 13,1 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 13,1 mi
+  - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 13,5 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 13,5 mi
+  - 2024: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 8,9 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 8,9 mi
+  - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 5,7 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 5,7 mi
+
+```
+NOVO REPARTIMENTO (PA): IMPOSTO CAIU 23%, EMENDAS SUBIRAM QUASE 11 VEZES
+
+Arrecadação própria: R$ 27,4 mi (média 22-23) → R$ 21,2 mi em 2025
+ISS: R$ 14,9 mi → R$ 5,7 mi
+Emendas: R$ 1,5 mi → R$ 16,4 mi
+
+Corrigido pelo IPCA. Siconfi e Portal da Transparência.
+#GastoPublico
+```
+QA: ok (271 caracteres)
+
+## MINACU-GO (5213087, pop 26,994) — OK
+- imposto R$ 41,1 mi→R$ 30,9 mi (-25%); ISS R$ 26,3 mi→R$ 11,5 mi; emendas R$ 1,1 mi→R$ 11,2 mi
+  - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 18,1 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 18,1 mi
+  - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 29,1 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 29,1 mi
+  - 2024: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 17,7 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 17,7 mi
+  - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 11,5 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 11,5 mi
+
+```
+MINACU (GO): IMPOSTO CAIU 25%, EMENDAS SUBIRAM QUASE 10 VEZES
+
+Arrecadação própria: R$ 41,1 mi (média 22-23) → R$ 30,9 mi em 2025
+ISS: R$ 26,3 mi → R$ 11,5 mi
+Emendas: R$ 1,1 mi → R$ 11,2 mi
+
+Corrigido pelo IPCA. Siconfi e Portal da Transparência.
+#GastoPublico
+```
+QA: ok (261 caracteres)
+
+## XIQUE-XIQUE-BA (2933604, pop 46,328) — OK
+- imposto R$ 22,4 mi→R$ 18,2 mi (-19%); ISS R$ 13,5 mi→R$ 6,5 mi; emendas R$ 2,3 mi→R$ 7,4 mi
+  - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 11,4 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 11,4 mi
+  - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 12,8 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 12,8 mi
+  - 2024: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 8,1 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 8,1 mi
+  - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 6,5 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 6,5 mi
+
+```
+XIQUE-XIQUE (BA): IMPOSTO CAIU 19%, EMENDAS SUBIRAM MAIS DE 3 VEZES
+
+Arrecadação própria: R$ 22,4 mi (média 22-23) → R$ 18,2 mi em 2025
+ISS: R$ 13,5 mi → R$ 6,5 mi
+Emendas: R$ 2,3 mi → R$ 7,4 mi
+
+Corrigido pelo IPCA. Siconfi e Portal da Transparência.
+#GastoPublico
+```
+QA: ok (265 caracteres)
+
+## IGUAI-BA (2913507, pop 25,114) — OK
+- imposto R$ 3,5 mi→R$ 1,5 mi (-57%); ISS R$ 2,1 mi→R$ 0,9 mi; emendas R$ 0,7 mi→R$ 2,0 mi
+  - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 1,4 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 1,4 mi
+  - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 2,3 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 2,3 mi
+  - 2024: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 1,5 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 1,5 mi
+  - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 0,9 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 0,9 mi
+
+```
+IGUAI (BA): IMPOSTO CAIU 57%, EMENDAS SUBIRAM QUASE 3 VEZES
+
+Arrecadação própria: R$ 3,5 mi (média 22-23) → R$ 1,5 mi em 2025
+ISS: R$ 2,1 mi → R$ 0,9 mi
+Emendas: R$ 0,7 mi → R$ 2,0 mi
+
+Corrigido pelo IPCA. Siconfi e Portal da Transparência.
+#GastoPublico
+```
+QA: ok (254 caracteres)
+
+## JAIBA-MG (3135050, pop 36,945) — OK
+- imposto R$ 29,7 mi→R$ 19,3 mi (-35%); ISS R$ 23,8 mi→R$ 12,6 mi; emendas R$ 1,9 mi→R$ 3,8 mi
+  - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 19,4 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 19,4 mi
+  - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 23,3 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 23,3 mi
+  - 2024: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 19,1 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 19,1 mi
+  - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 12,6 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 12,6 mi
+
+```
+JAIBA (MG): IMPOSTO CAIU 35%, EMENDAS SUBIRAM 2 VEZES
+
+Arrecadação própria: R$ 29,7 mi (média 22-23) → R$ 19,3 mi em 2025
+ISS: R$ 23,8 mi → R$ 12,6 mi
+Emendas: R$ 1,9 mi → R$ 3,8 mi
+
+Corrigido pelo IPCA. Siconfi e Portal da Transparência.
+#GastoPublico
+```
+QA: ok (252 caracteres)
+
+## ORTIGUEIRA-PR (4117305, pop 26,078) — OK
+- imposto R$ 58,7 mi→R$ 39,1 mi (-33%); ISS R$ 45,2 mi→R$ 22,6 mi; emendas R$ 0,8 mi→R$ 1,7 mi
+  - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 40,3 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 40,3 mi
+  - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 40,6 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 40,6 mi
+  - 2024: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 25,5 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 25,5 mi
+  - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 22,6 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 22,6 mi
+
+```
+ORTIGUEIRA (PR): IMPOSTO CAIU 33%, EMENDAS SUBIRAM 98%
+
+Arrecadação própria: R$ 58,7 mi (média 22-23) → R$ 39,1 mi em 2025
+ISS: R$ 45,2 mi → R$ 22,6 mi
+Emendas: R$ 0,8 mi → R$ 1,7 mi
+
+Corrigido pelo IPCA. Siconfi e Portal da Transparência.
+#GastoPublico
+```
+QA: ok (253 caracteres)
+
+## PORTO FRANCO-MA (2109007, pop 23,565) — OK
+- imposto R$ 6,2 mi→R$ 1,8 mi (-71%); ISS R$ 4,2 mi→R$ 1,0 mi; emendas R$ 1,4 mi→R$ 2,5 mi
+  - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 3,6 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 3,6 mi
+  - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 3,8 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 3,8 mi
+  - 2024: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 1,9 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 1,9 mi
+  - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 1,0 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 1,0 mi
+- show: Cavaleiros Do Forro R$ 300 MIL assinado 13/10/2026 https://pncp.gov.br/app/contratos/06208946000124/2026/67
+
+```
+PORTO FRANCO (MA): IMPOSTO CAIU 71%, EMENDAS SUBIRAM 75%
+
+Impostos: R$ 6,2 mi (média 22-23) → R$ 1,8 mi em 2025
+ISS: R$ 4,2 mi → R$ 1,0 mi
+Emendas: R$ 1,4 mi → R$ 2,5 mi
+Show: Cavaleiros Do Forro, R$ 300 mil (contrato 13/10/26)
+
+IPCA. Siconfi, Portal e PNCP.
+#GastoPublico
+```
+QA: ok (272 caracteres)
+
+## ANAJATUBA-MA (2100709, pop 23,968) — OK
+- imposto R$ 5,9 mi→R$ 4,9 mi (-17%); ISS R$ 3,6 mi→R$ 2,7 mi; emendas R$ 3,5 mi→R$ 4,3 mi
+  - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 3,4 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 3,4 mi
+  - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 3,0 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 3,0 mi
+  - 2024: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 3,5 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 3,5 mi
+  - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 2,7 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 2,7 mi
+
+```
+ANAJATUBA (MA): IMPOSTO CAIU 17%, EMENDAS SUBIRAM 22%
+
+Arrecadação própria: R$ 5,9 mi (média 22-23) → R$ 4,9 mi em 2025
+ISS: R$ 3,6 mi → R$ 2,7 mi
+Emendas: R$ 3,5 mi → R$ 4,3 mi
+
+Corrigido pelo IPCA. Siconfi e Portal da Transparência.
+#GastoPublico
+```
+QA: ok (248 caracteres)
+
+## Fio nacional (simulação, não publicado)
+
+```
+IMPOSTO CAIU, EMENDA SUBIU: 11 CIDADES
+
+Nestas prefeituras o ISS ou o IPTU caiu mais de 15% acima da inflação entre 2022-23 e 2025. No mesmo período, as emendas pagas a elas subiram.
+
+Sua cidade está aqui? Tabela abaixo.
+#GastoPublico
+```
+QA: ok (234 caracteres); imagem: dados/diag/formato2_tabela.png
+
