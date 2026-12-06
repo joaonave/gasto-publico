@@ -23,6 +23,7 @@ IMPOSTOS = {"iptu": "IPTU", "iss": "ISS"}
 CAUSAL = re.compile(r"\b(porque|por isso|em troca|compens\w*|gra[çc]as|resultado de|devido)\b", re.IGNORECASE)
 POP_MIN = 20000
 QUEDA_MIN = 0.15
+EMENDA_BASE_MIN = 500_000  # abaixo disso o "x vezes" vira número de efeito
 
 
 def fator(ano):
@@ -57,8 +58,8 @@ def candidatos(sic, ruins, emendas):
         motor = None
         for k in IMPOSTOS:
             serie = [anos[a].get(k, 0) for a in anos]
-            if min(serie) <= 0:
-                continue
+            if min(serie) <= 0 or not 0.67 <= serie[0] / serie[1] <= 1.5:
+                continue  # imposto ausente em algum ano ou com pico na base
             b = (serie[0] * fator(2022) + serie[1] * fator(2023)) / 2
             d = b - serie[3]
             if d >= 0.5 * (base - real[2025]) and (not motor or d > motor[1]):
@@ -222,7 +223,9 @@ def rodar():
     ruins = implausiveis()
     emendas, sem, nomes = emendas_por_cidade()
     cs = candidatos(sic, ruins, emendas)
-    sobe = [c for c in cs if c["emendas_2025"] > c["emendas_base"] * 1.2 and c["emendas_2025"] >= 1e6]
+    fora = json.loads((RAIZ / "dados" / "formato2_fora.json").read_text(encoding="utf-8"))
+    sobe = [c for c in cs if c["emendas_2025"] > c["emendas_base"] * 1.2 and c["emendas_2025"] >= 1e6
+            and c["emendas_base"] >= EMENDA_BASE_MIN]
     sobe.sort(key=lambda c: c["emendas_2025"] / max(c["emendas_base"], 1), reverse=True)
     linhas = ["# Formato 2: imposto caiu, emenda subiu", "",
               f"- implausíveis no Siconfi (recalculado): {len(ruins)}; municípios de emenda sem IBGE: {len(sem)}",
@@ -235,7 +238,8 @@ def rodar():
         contas = contas_imposto(c["cod"], c["motor"])
         rc = reclassificou(contas)
         shows = shows_da_cidade(c["cod"])
-        status = "OK" if rc is False else "FORA: mudou de conta" if rc else "FORA: DCA indisponível"
+        status = ("FORA: fim de obra — " + fora[c["cod"]]["motivo"]) if c["cod"] in fora else \
+            "OK" if rc is False else "FORA: mudou de conta" if rc else "FORA: DCA indisponível"
         linhas.append(f"## {nome}-{uf} ({c['cod']}, pop {c['pop']:,}) — {status}")
         linhas.append(f"- imposto {_mi(c['trib_base'])}→{_mi(c['trib_2025'])} (-{c['queda']:.0%}); "
                       f"{IMPOSTOS[c['motor']]} {_mi(c['motor_base'])}→{_mi(c['motor_2025'])}; "
