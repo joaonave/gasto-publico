@@ -158,7 +158,8 @@ def rodar(publicar=False, simular=None):
     from . import redacao
     est = _estado()
     rel = ["# Fio semanal", f"Gerado em {datetime.now():%d/%m/%Y %H:%M}", ""]
-    due = proxima_quarta_1940()
+    import os
+    due = os.environ.get("FIO_DUE") or proxima_quarta_1940()  # FIO_DUE: antecipar (ex.: âncora no domingo)
     if simular:
         uf = simular
     elif not est.get("ancora"):
