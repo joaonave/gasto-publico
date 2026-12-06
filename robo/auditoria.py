@@ -591,36 +591,70 @@ def _sanc_csv(z, trecho):
     return csv.DictReader(_io.StringIO(txt), delimiter=";")
 
 
+def _aud_norm(n):
+    import unicodedata
+    n = unicodedata.normalize("NFKD", n or "").encode("ascii", "ignore").decode().upper()
+    n = re.sub(r"\b(LTDA|EIRELI|S/?A|ME|EPP)\b\.?", "", n)
+    return " ".join(re.sub(r"[^A-Z0-9 ]", " ", n).split())
+
+
+def _aud_pncp(cnpj):
+    """Contratos do CNPJ como fornecedor no PNCP (curl: o requests cai nessa API). None = indisponível."""
+    import subprocess
+    datas = []
+    for pagina in range(1, 11):
+        url = f"https://pncp.gov.br/api/search/?q={cnpj}&tipos_documento=contrato&pagina={pagina}&tam_pagina=100"
+        r = subprocess.run(["curl", "-s", "--max-time", "60", url], capture_output=True, text=True)
+        try:
+            itens = json.loads(r.stdout).get("items") or []
+        except ValueError:
+            return None
+        for it in itens:
+            if re.sub(r"\D", "", str(it.get("orgao_cnpj") or "")) != cnpj:
+                dt = it.get("data_assinatura") or it.get("data_inicio_vigencia") or it.get("data_publicacao_pncp")
+                if dt:
+                    datas.append(str(dt)[:10])
+        if len(itens) < 100:
+            break
+    return sorted(datas)
+
+
 def conferir_sancao(post):
-    """Auditor do formato de sanções, independente da seleção. Dispara pela presença dos campos de sanção
-    (não pelo texto): se a manchete não for a do formato, SEGURA. Confere no CEIS do dia: inidoneidade,
-    abrangência, fundamento, observações, vigência no mês inteiro, datas do post; no arquivo de emendas do Portal
-    (lido direto): valor do mês, ano da emenda, convênios posteriores à sanção."""
+    """Auditor do formato de sanções, independente da seleção (código próprio, fonte baixada agora).
+    Dispara pelos campos de sanção; texto fora do formato = SEGURA. Refaz cada campo do texto a partir da fonte e
+    exige igualdade: nome, órgão, período, mês, autor, tipo (empresa/entidade), valor, ano da emenda, data do
+    contrato/convênio. Regras: inidoneidade federal (abrangência, fundamento, observações), vigência no mês inteiro,
+    nenhum convênio deste favorecido nem contrato no PNCP anterior à sanção."""
     if not post.get("sancao_cnpj_pago"):
         return [("segurar", "manchete de sanção sem os campos de sanção")] if "COM SANÇÃO NO CEIS" in (post.get("texto") or "") else []
     from datetime import date as _d, timedelta as _td
     texto = post.get("texto") or ""
+    linhas = texto.split("\n")
     m = _SANC.search(texto)
-    if not m:
+    m2 = re.fullmatch(r"(.+): inidoneidade \((.+), (\d{2}/\d{2}/\d{4}) a (\d{2}/\d{2}/\d{4})\)\.|"
+                      r"(.+): inidoneidade \((.+), desde (\d{2}/\d{2}/\d{4}), sem prazo\)\.", linhas[2] if len(linhas) > 2 else "")
+    m3 = re.fullmatch(r"Pago em (\w{3})/(\d{4}); emenda de (.+); (convênio publicado em|contrato no PNCP desde) "
+                      r"(\d{2})/(\d{2})/(\d{4})\.", linhas[3] if len(linhas) > 3 else "")
+    if not (m and m2 and m3 and linhas[1] == "" and linhas[4:] == ["", "A sanção não anula contrato anterior.",
+                                                                     "CEIS e Portal da Transparência.", "#GastoPublico"]):
         return [("segurar", "sanção: texto fora do formato aprovado")]
     cnpj, cnpj_s = post["sancao_cnpj_pago"], post.get("sancao_cnpj_sancionado") or ""
     cod, am = post.get("sancao_codigo_emenda") or "", post.get("sancao_ano_mes") or ""
+    if not re.fullmatch(r"\d{4}\w+", cod) or not re.fullmatch(r"\d{6}", am):
+        return [("segurar", f"sanção: código da emenda ({cod!r}) ou mês ({am!r}) inválido")]
     out = []
     if re.search(r"\b(contratou|ilegal\w*|irregular\w*|fraud\w*|desvi\w*|corrup\w*|propina)\b", texto, re.I):
         out.append(("segurar", "sanção: palavra proibida"))
-    if "A sanção não anula contrato anterior." not in texto:
-        out.append(("segurar", "sanção: falta a ressalva"))
     if not (cnpj == cnpj_s or (cnpj[:8] == cnpj_s[:8] and cnpj_s[8:12] == "0001")):
         out.append(("segurar", "sanção: CNPJ pago não é o sancionado nem filial de matriz sancionada"))
     if m.group(1) != cod[:4]:
         out.append(("segurar", f"sanção: ano da emenda no post ({m.group(1)}) ≠ código {cod}"))
-    try:
-        ini_mes = _d(int(am[:4]), int(am[4:6]), 1)
-    except ValueError:
-        return out + [("segurar", f"sanção: mês inválido {am}")]
+    meses = "jan fev mar abr mai jun jul ago set out nov dez".split()
+    if f"{m3.group(2)}{meses.index(m3.group(1)) + 1:02d}" != am if m3.group(1) in meses else True:
+        out.append(("segurar", f"sanção: mês no post ({m3.group(1)}/{m3.group(2)}) ≠ {am}"))
+    ini_mes = _d(int(am[:4]), int(am[4:6]), 1)
     fim_mes = (ini_mes.replace(day=28) + _td(days=4)).replace(day=1) - _td(days=1)
     dt = lambda s: _d(int(s[6:10]), int(s[3:5]), int(s[:2])) if re.fullmatch(r"\d{2}/\d{2}/\d{4}", s or "") else None  # noqa: E731
-    # CEIS de hoje
     ceis = None
     for k in range(10):
         dia = (_d.today() - _td(days=k)).strftime("%Y%m%d")
@@ -632,44 +666,86 @@ def conferir_sancao(post):
     if not ceis:
         return out + [("segurar", "sanção: CEIS indisponível")]
     col = lambda ln, tr: next((ln[k] or "" for k in ln if k and tr.upper() in k.upper()), "")  # noqa: E731
+    lista = {("14133", "156"): "IV", ("8666", "87"): "IV", ("13019", "73"): "III", ("8443", "46"): ""}
+
+    def um_fund(f):
+        cab = re.split(r"\s-\s", f.strip().upper(), maxsplit=2)
+        lei = "13019" if "PARCERIAS" in cab[0] else re.sub(r"\D", "", cab[0].split("(")[0])
+        ai = re.match(r"ART\.?\s*(\d+)\s*,?\s*([IVX ,]*)$", cab[1].strip()) if len(cab) > 1 else None
+        if not ai or (lei, ai.group(1)) not in lista:
+            return False
+        inc = lista[(lei, ai.group(1))]
+        return not inc or inc in [x.strip() for x in ai.group(2).split(",")]
     boas = []
     for ln in _sanc_csv(ceis, ".csv"):
         if re.sub(r"\D", "", col(ln, "CPF OU CNPJ")) != cnpj_s or "inidoneidade" not in col(ln, "CATEGORIA").lower():
             continue
         ini, fim, cat = dt(col(ln, "DATA INÍCIO")), dt(col(ln, "DATA FINAL")), col(ln, "CATEGORIA").lower()
-        cab = re.split(r"\s-\s", col(ln, "FUNDAMENTA").upper(), maxsplit=2)  # [lei, "ART. x, inc", texto...]
-        lei = "13019" if "PARCERIAS" in cab[0] else re.sub(r"\D", "", cab[0].split("(")[0])
-        art_inc = re.match(r"ART\.?\s*(\d+)\s*,?\s*([IVX ,]*)$", cab[1].strip()) if len(cab) > 1 else None
-        fund_ok = bool(art_inc) and any(
-            lei == l and art_inc.group(1) == ar and (not ic or ic in [x.strip() for x in art_inc.group(2).split(",")])
-            for l, ar, ic in (("14133", "156", "IV"), ("8666", "87", "IV"), ("13019", "73", "III"), ("8443", "46", "")))
-        ok = (col(ln, "ABRAG").startswith("Todas as Esferas") and fund_ok
-              and not re.search(r"[aâ]mbito|efeitos? n[oa]|liminar|suspens|decis[aã]o judicial", col(ln, "OBSERVA"), re.I)
-              and ini and ini <= ini_mes and ((fim and fim >= fim_mes) or (not fim and "com prazo" not in cat)))
-        if ok:
-            boas.append((col(ln, "DATA INÍCIO"), col(ln, "DATA FINAL"), ini))
+        if (col(ln, "ABRAG").startswith("Todas as Esferas") and any(um_fund(f) for f in col(ln, "FUNDAMENTA").split(";"))
+                and not re.search(r"[aâ]mbito|efeitos? n[oa]|liminar|suspens|decis[aã]o judicial", col(ln, "OBSERVA"), re.I)
+                and ini and ini <= ini_mes and ((fim and fim >= fim_mes) or (not fim and "com prazo" not in cat))):
+            boas.append(ln)
     if not boas:
         return out + [("segurar", "sanção: no CEIS de hoje não há inidoneidade válida na esfera federal no mês inteiro")]
-    if not any(f"{a} a {b}" in texto if b else f"desde {a}" in texto for a, b, _ in boas):
-        out.append(("segurar", f"sanção: período no post não bate com o CEIS {[(a, b) for a, b, _ in boas]}"))
-    ini_s = min(x[2] for x in boas)
-    # Portal: valor do mês e convênios (leitura direta do CSV)
+    nome_p, org_p = (m2.group(1), m2.group(2)) if m2.group(1) else (m2.group(5), m2.group(6))
+    ini_p = m2.group(3) or m2.group(7)
+    fim_p = m2.group(4) or ""
+    sancao = next((ln for ln in boas if col(ln, "DATA INÍCIO") == ini_p and col(ln, "DATA FINAL") == fim_p), None)
+    if not sancao:
+        return out + [("segurar", f"sanção: período no post ({ini_p}–{fim_p or 'sem prazo'}) não bate com o CEIS")]
+    org = col(sancao, "ÓRGÃO SANCIONADOR") or col(sancao, "ORGAO SANCIONADOR")
+    siglas = {"CONTROLADORIA GERAL DA UNIAO": "CGU", "TRIBUNAL DE CONTAS DA UNIAO": "TCU",
+              "MINISTERIO PUBLICO DA UNIAO": "MPU", "DEPARTAMENTO NACIONAL DE INFRAESTRUTURA DE TRANSPORTES": "DNIT"}
+    aceitos = {_aud_norm(org), _aud_norm(siglas.get(_aud_norm(org), ""))}
+    pm = re.match(r"PREFEITURA(?: MUNICIPAL)? DE (.+?)(?: [A-Z]{2})?$", _aud_norm(org))
+    if pm:
+        aceitos.add(_aud_norm(f"Prefeitura de {pm.group(1)} {col(sancao, 'UF ÓRGÃO') or col(sancao, 'UF ORGAO')}"))
+    if _aud_norm(org_p) not in aceitos - {""}:
+        out.append(("segurar", f"sanção: órgão no post ({org_p}) ≠ CEIS ({org})"))
+    ini_s = dt(ini_p)
+    # Portal: favorecido, natureza, autor e valor do mês (CSV lido direto)
     emz = _sanc_zip("https://portaldatransparencia.gov.br/download-de-dados/emendas-parlamentares/UNICO")
-    pago = 0.0
+    pago, nome_f, natureza, autor_f = 0.0, "", "", ""
     for ln in _sanc_csv(emz, "PorFavorecido"):
-        if re.sub(r"\D", "", ln.get("Código do Favorecido") or "") == cnpj and \
-                (ln.get("Código da Emenda") or "").strip() == cod and re.sub(r"\D", "", ln.get("Ano/Mês") or "")[:6] == am:
-            v = (ln.get("Valor Recebido") or "0").replace(".", "").replace(",", ".")
-            pago += float(v or 0)
+        if re.sub(r"\D", "", ln.get("Código do Favorecido") or "") == cnpj and (ln.get("Código da Emenda") or "").strip() == cod:
+            nome_f, natureza, autor_f = ln.get("Favorecido") or "", ln.get("Natureza Jurídica") or "", ln.get("Nome do Autor da Emenda") or ""
+            if re.sub(r"\D", "", ln.get("Ano/Mês") or "")[:6] == am:
+                pago += float((ln.get("Valor Recebido") or "0").replace(".", "").replace(",", ".") or 0)
     v = float(m.group(2).replace(".", "").replace(",", ".")) * (1e6 if m.group(3) == "MI" else 1e3)
     if abs(pago - v) > (0.05e6 if m.group(3) == "MI" else 1e3):
         out.append(("segurar", f"sanção: valor no post {v:,.0f}, recalculado {pago:,.0f}"))
-    if int(cod[:4]) <= ini_s.year:
-        datas = [dt((ln.get("Data Publicação Convênio") or "").strip()) for ln in _sanc_csv(emz, "Convenio")
-                 if (ln.get("Código da Emenda") or "").strip() == cod]
-        datas = [d for d in datas if d]
-        if not datas or any(d < ini_s for d in datas):
-            out.append(("segurar", "sanção: emenda/convênio anterior ao início da sanção"))
+    if _aud_norm(nome_p) != _aud_norm(nome_f):
+        out.append(("segurar", f"sanção: nome no post ({nome_p}) ≠ Portal ({nome_f})"))
+    tipo = "EMPRESA" if re.search(r"empres|sociedade|ltda|eireli|limitada|individual", natureza, re.I) else "ENTIDADE"
+    if m.group(4) != tipo:
+        out.append(("segurar", f"sanção: post diz {m.group(4)}, natureza jurídica é '{natureza}'"))
+    from .sancoes_posts import COMISSOES, UFS  # tabelas de nomes (dado, não regra)
+    parl = json.loads((RAIZ / "dados" / "parlamentares.json").read_text(encoding="utf-8"))
+    na = _aud_norm(autor_f)
+    esperado_autor = {_aud_norm(parl[na]["nome"])} if na in parl else set()
+    esperado_autor |= {_aud_norm(v2) for k2, v2 in COMISSOES.items() if _aud_norm(k2) == na}
+    bm = re.match(r"BANCADA D[EOA]S? (.+)$", na)
+    if bm and bm.group(1) in UFS:
+        esperado_autor.add(_aud_norm(f"bancada de {UFS[bm.group(1)]}"))
+    if _aud_norm(m3.group(3)) not in esperado_autor:
+        out.append(("segurar", f"sanção: autor no post ({m3.group(3)}) ≠ Portal ({autor_f})"))
+    # C3: convênio deste favorecido ou contratos no PNCP — nada anterior à sanção
+    convs = sorted(dt((ln.get("Data Publicação Convênio") or "").strip()) for ln in _sanc_csv(emz, "Convenio")
+                   if (ln.get("Código da Emenda") or "").strip() == cod and dt((ln.get("Data Publicação Convênio") or "").strip())
+                   and _aud_norm(next((ln[k] for k in ln if k and "convenente" in k.lower() and "digo" not in k.lower()), "")) == _aud_norm(nome_f))
+    if convs:
+        rot, base = "convênio publicado em", convs[0]
+        if any(c < ini_s for c in convs):
+            out.append(("segurar", "sanção: convênio deste favorecido anterior à sanção"))
+    else:
+        ctr = _aud_pncp(cnpj)
+        if not ctr:
+            return out + [("segurar", "sanção: execução direta e PNCP indisponível ou sem contrato")]
+        rot, base = "contrato no PNCP desde", _d.fromisoformat(ctr[0])
+        if ctr[0] < ini_s.isoformat():
+            out.append(("segurar", f"sanção: contrato no PNCP ({ctr[0]}) anterior à sanção ({ini_p})"))
+    if (m3.group(4), f"{m3.group(5)}/{m3.group(6)}/{m3.group(7)}") != (rot, base.strftime("%d/%m/%Y")):
+        out.append(("segurar", f"sanção: data no post ≠ fonte ({rot} {base:%d/%m/%Y})"))
     return out
 
 

@@ -105,11 +105,19 @@ def test_sancao_regras_grok():
     assert not alcanca_federal({**base, "fundamento": "LEI 9433 (BA) - ART. 186, III - AO CANDIDATO"})  # GRAFICA 3
     assert not alcanca_federal({**base, "observacoes": "EFEITOS NO ÂMBITO DO ESTADO DA BAHIA"})
     assert not alcanca_federal({**base, "abrangencia": "Na Esfera e no Poder do órgão sancionador"})
-    assert posterior({"sancao": base, "ano_emenda": "2026", "convenios": []})            # Lafaeng
-    assert not posterior({"sancao": {**base, "inicio": "28/03/2024"}, "ano_emenda": "2020", "convenios": []})  # JDS
-    assert posterior({"sancao": {**base, "inicio": "18/11/2025"}, "ano_emenda": "2025",
-                      "convenios": ["2025-12-26", "2026-01-08"]})                            # Christiane Andrade
-    assert not posterior({"sancao": {**base, "inicio": "18/11/2025"}, "ano_emenda": "2025", "convenios": []})
+    import robo.sancoes_posts as sp
+    sp._PNCP.clear()
+    sp._PNCP["1" * 14] = ["2025-01-08"]                                         # Lafaeng: contrato antes da sanção
+    assert not posterior({"sancao": base, "ano_emenda": "2026", "convenios": [], "cnpj": "1" * 14, "favorecido": "X"})
+    sp._PNCP["2" * 14] = ["2025-08-01"]
+    assert posterior({"sancao": base, "ano_emenda": "2026", "convenios": [], "cnpj": "2" * 14, "favorecido": "X"})
+    sp._PNCP["3" * 14] = None                                                    # PNCP fora do ar: segura
+    assert not posterior({"sancao": base, "ano_emenda": "2026", "convenios": [], "cnpj": "3" * 14, "favorecido": "X"})
+    ica = {"sancao": {**base, "inicio": "18/11/2025"}, "ano_emenda": "2025", "cnpj": "4" * 14,
+           "favorecido": "INSTITUTO CHRISTIANE ANDRADE",
+           "convenios": [{"convenente": "INSTITUTO CHRISTIANE ANDRADE", "publicado": "2025-12-26"},
+                         {"convenente": "OUTRA ENTIDADE", "publicado": "2025-10-07"}]}  # convênio de outro: ignora
+    assert posterior(ica)
     assert cnpj_ok("40376139000240", "40376139000159") and not cnpj_ok("40376139000159", "40376139000240")
     # auditor: dispara pelos campos e segura texto fora do formato (não aprova por omissão)
     assert auditoria.conferir_sancao({"texto": "QUALQUER COISA", "sancao_cnpj_pago": "1" * 14})[0][1] == \

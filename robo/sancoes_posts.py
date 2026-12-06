@@ -24,7 +24,9 @@ RAIZ = Path(__file__).resolve().parent.parent
 MIN_PAGO = 50_000
 MESES = "jan fev mar abr mai jun jul ago set out nov dez".split()
 LINK_CEIS = "https://portaldatransparencia.gov.br/sancoes/ceis"
-HIST = RAIZ / "dados" / "historico_robo.jsonl"
+import os
+# mesmo histórico do verificar --historico (o do Grok fica fora do repositório: ../historico.jsonl)
+HIST = Path(os.environ.get("HISTORICO_CANAL") or (RAIZ.parent / "historico.jsonl"))
 SIGLAS = {"CONTROLADORIA-GERAL DA UNIAO": "CGU", "TRIBUNAL DE CONTAS DA UNIAO": "TCU",
           "MINISTERIO PUBLICO DA UNIAO": "MPU", "DEPARTAMENTO NACIONAL DE INFRAESTRUTURA DE TRANSPORTES": "DNIT"}
 COMISSOES = {  # nome oficial; comissão fora da tabela = fora do post (não inventar nome)
@@ -59,6 +61,11 @@ FUND_OK = {("14133", "156"): "IV", ("8666", "87"): "IV", ("13019", "73"): "III",
 
 
 def fundamento_ok(f):
+    """Vários fundamentos vêm separados por ';': basta um estar na lista."""
+    return any(_um_fundamento(x) for x in (f or "").split(";"))
+
+
+def _um_fundamento(f):
     """Só o cabeçalho "LEI n - ART. x, inciso -" conta (o texto da lei que vem depois cita outros incisos).
     A Lei 13.019 aparece no CEIS pela ementa ("Estabelece o regime jurídico das parcerias...")."""
     m = _FUND.match(_sa(f))
@@ -79,15 +86,66 @@ def alcanca_federal(s):
             and not OBS_RESTRICAO.search(s.get("observacoes") or ""))
 
 
+def _norm_nome(n):
+    n = re.sub(r"\b(LTDA|EIRELI|S/?A|ME|EPP)\b\.?", "", _sa(n))
+    return " ".join(re.sub(r"[^A-Z0-9 ]", " ", n).split())
+
+
+def convenios_do_favorecido(a):
+    """Só os convênios da emenda cujo convenente é este favorecido (a emenda pode ter centenas de convênios)."""
+    alvo = _norm_nome(a.get("favorecido"))
+    return sorted(c["publicado"] for c in a.get("convenios") or []
+                  if isinstance(c, dict) and alvo and _norm_nome(c.get("convenente")) == alvo)
+
+
+_PNCP = {}
+
+
+def pncp_contratos(cnpj):
+    """Datas de assinatura dos contratos do CNPJ no PNCP (busca). None = PNCP indisponível (segura)."""
+    if cnpj in _PNCP:
+        return _PNCP[cnpj]
+    import subprocess
+    datas, pagina = [], 1
+    while True:
+        url = f"https://pncp.gov.br/api/search/?q={cnpj}&tipos_documento=contrato&pagina={pagina}&tam_pagina=100"
+        r = subprocess.run(["curl", "-s", "--max-time", "60", url], capture_output=True, text=True)
+        try:
+            d = json.loads(r.stdout)
+        except ValueError:
+            _PNCP[cnpj] = None
+            return None
+        itens = d.get("items") or []
+        for it in itens:
+            if re.sub(r"\D", "", str(it.get("orgao_cnpj") or "")) == cnpj:
+                continue  # o CNPJ apareceu como órgão, não como fornecedor
+            dt = it.get("data_assinatura") or it.get("data_inicio_vigencia") or it.get("data_publicacao_pncp")
+            if dt:
+                datas.append(str(dt)[:10])
+        if len(itens) < 100 or pagina >= 10:
+            break
+        pagina += 1
+    _PNCP[cnpj] = sorted(datas)
+    return _PNCP[cnpj]
+
+
 def posterior(a):
-    """C3: a emenda é posterior ao início da sanção."""
+    """C3: o dinheiro não é de contrato/convênio anterior à sanção.
+    Convênio deste favorecido: todos publicados na data do início ou depois.
+    Sem convênio (execução direta): o ano da emenda não prova nada → PNCP: nenhum contrato do CNPJ antes do início
+    (e pelo menos um contrato achado, para o post citar a data)."""
     ini = _d(a["sancao"]["inicio"])
     if not ini or not a.get("ano_emenda"):
         return False
-    if int(a["ano_emenda"]) > ini.year:
-        return True
-    convs = a.get("convenios") or []
-    return bool(convs) and all(c >= ini.isoformat() for c in convs)
+    convs = convenios_do_favorecido(a)
+    if convs:
+        a["data_base"] = ("convênio publicado em", convs[0])
+        return all(c >= ini.isoformat() for c in convs)
+    ctr = pncp_contratos(a["cnpj"])
+    if not ctr:
+        return False
+    a["data_base"] = ("contrato no PNCP desde", ctr[0])
+    return all(c >= ini.isoformat() for c in ctr)
 
 
 def cnpj_ok(pago, sancionado):
@@ -144,8 +202,13 @@ def texto(a, nome_autor):
     periodo = f"{s['inicio']} a {s['fim']}" if s.get("fim") else f"desde {s['inicio']}, sem prazo"
     return (f"EMENDA DE {a['ano_emenda']} PAGOU {_valor(a['pago'])} A {entidade(a.get('natureza'))} COM SANÇÃO NO CEIS\n\n"
             f"{_nome(a['favorecido'])}: inidoneidade ({_orgao(s)}, {periodo}).\n"
-            f"Pago em {MESES[int(am[4:6]) - 1]}/{am[:4]}; emenda de {nome_autor}.\n\n"
+            f"Pago em {MESES[int(am[4:6]) - 1]}/{am[:4]}; emenda de {nome_autor}; {_data_base(a)}.\n\n"
             f"A sanção não anula contrato anterior.\nCEIS e Portal da Transparência.\n#GastoPublico")
+
+
+def _data_base(a):
+    rot, iso = a["data_base"]
+    return f"{rot} {iso[8:10]}/{iso[5:7]}/{iso[:4]}"
 
 
 def fato(a, partido):
@@ -158,22 +221,25 @@ def candidatos():
     arq = RAIZ / "dados" / "sancoes" / "achados_emendas.json"
     achados = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else []
     ano = str(date.today().year)
-    porque, ok = {}, {}
+    porque, ok, total, aprov = {}, {}, 0, 0
     for a in achados:
+        total += 1
         s = a["sancao"]
         k = (a["cnpj"], a.get("codigo_emenda"), a["ano_mes"])
         motivo = ("não é inidoneidade" if "inidoneidade" not in (s.get("categoria") or "").lower() else
                   f"pagamento fora de {ano}" if a["ano_mes"][:4] != ano else
                   "abaixo de R$ 50 mil" if a["pago"] < MIN_PAGO else
                   "não alcança a esfera federal (abrangência/fundamento/observação)" if not alcanca_federal(s) else
-                  "emenda anterior à sanção" if not posterior(a) else
-                  "sanção só na filial" if not cnpj_ok(a["cnpj"], s["cnpj"]) else None)
+                  "sem código da emenda" if not (a.get("codigo_emenda") or "")[:4].isdigit() else
+                  "sanção só na filial" if not cnpj_ok(a["cnpj"], s["cnpj"]) else
+                  "contrato/convênio anterior à sanção ou PNCP indisponível" if not posterior(a) else None)
         nome_autor, partido = autor(a.get("autor"))
         if not motivo and not nome_autor:
             motivo = "autor fora da base (ex-parlamentar ou nome não reconhecido)"
         if motivo:
-            porque.setdefault(motivo, set()).add(a["cnpj"])
+            porque[motivo] = porque.get(motivo, 0) + 1  # por registro: a soma fecha com o total
             continue
+        aprov += 1
         if k not in ok or a["pago"] > ok[k]["pago"]:  # mesma emenda/mês com 2 sanções: conta 1 vez
             t = texto(a, nome_autor)
             ok[k] = {**a, "autor_texto": nome_autor, "partido": partido, "texto": t, "fato": fato(a, partido)}
@@ -181,14 +247,16 @@ def candidatos():
     for c in ok.values():  # 1 post por entidade: o maior pagamento
         if c["cnpj"][:8] not in melhor or c["pago"] > melhor[c["cnpj"][:8]]["pago"]:
             melhor[c["cnpj"][:8]] = c
-    return sorted(melhor.values(), key=lambda c: -c["pago"]), {m: len(v) for m, v in porque.items()}
+    porque["aprovados (registros)"] = aprov
+    porque["TOTAL de registros"] = total
+    return sorted(melhor.values(), key=lambda c: -c["pago"]), porque
 
 
 def post_de(c):
     return {"texto": c["texto"], "corpo_sem_link": c["texto"], "link": LINK_CEIS, "variante_link": "resposta",
             "card": None, "fatos": [c["fato"]["id"]], "sancao_cnpj_pago": c["cnpj"],
             "sancao_cnpj_sancionado": c["sancao"]["cnpj"], "sancao_codigo_emenda": c["codigo_emenda"],
-            "sancao_ano_mes": c["ano_mes"]}
+            "sancao_ano_mes": c["ano_mes"], "sancao_data_base": list(c["data_base"])}
 
 
 def _historico():
@@ -216,8 +284,10 @@ def rodar(auditar=False):
     cs, fora = candidatos()
     avaliar(cs, auditar)
     linhas = ["# Simulação: emenda pagou entidade com inidoneidade no CEIS (não publicado)", "",
-              f"Aprovados nas regras de seleção: {len(cs)}", "", "Fora, por motivo (entidades distintas):"]
-    linhas += [f"- {m}: {n}" for m, n in sorted(fora.items(), key=lambda x: -x[1])] + [""]
+              f"Entidades aprovadas nas regras de seleção: {len(cs)}",
+              f"Histórico do canal usado no rodízio: {HIST} ({'existe' if HIST.exists() else 'NÃO EXISTE: publicação bloqueada'})",
+              "", "Registros por motivo (a soma fecha com o total):"]
+    linhas += [f"- {m}: {n}" for m, n in fora.items()] + [""]
     for c in cs:
         linhas += [f"## {c['favorecido']} {c['cnpj']} | {c['autor_texto']} ({c['partido']}) | emenda {c['codigo_emenda']}",
                    f"verificador: {c['verificador'] or 'ok'} | auditoria: {c.get('auditoria', 'não rodada') or 'ok'} "
@@ -230,6 +300,9 @@ def publicar():
     """Não ligado em nenhum workflow: depende de aprovação do João."""
     from datetime import datetime, timezone
     from . import publicar as pub
+    if not HIST.exists():
+        print(f"sanções: sem histórico do canal em {HIST} (defina HISTORICO_CANAL): nada publicado")
+        return
     cs, _ = candidatos()
     for c in avaliar(cs, auditar=True):
         if c["verificador"] or c["auditoria"]:

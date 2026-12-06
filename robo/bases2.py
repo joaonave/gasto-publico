@@ -190,11 +190,13 @@ def convenios_por_emenda():
     cab = leitor.fieldnames or []
     c_cod = next((k for k in cab if "Código da Emenda" in k or "CODIGO DA EMENDA" in k.upper()), None)
     c_dt = next((k for k in cab if "Data Publica" in k or "DATA PUBLICA" in k.upper()), None)
-    print(f"  convênios: {nome} cód={c_cod} data={c_dt}", flush=True)
+    c_conv = next((k for k in cab if "convenente" in k.lower() and "código" not in k.lower() and "codigo" not in k.lower()), None)
+    print(f"  convênios: {nome} cód={c_cod} data={c_dt} convenente={c_conv}; colunas={cab}", flush=True)
     for ln in leitor:
         d = _data((ln.get(c_dt) or "").strip()) if c_dt else None
         if c_cod and d:
-            out.setdefault((ln.get(c_cod) or "").strip(), []).append(d.isoformat())
+            out.setdefault((ln.get(c_cod) or "").strip(), []).append(
+                {"convenente": (ln.get(c_conv) or "").strip() if c_conv else "", "publicado": d.isoformat()})
     return out
 
 
