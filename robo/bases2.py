@@ -61,7 +61,8 @@ def despesa_resumo(ie, idd):
         if i.get("coluna") != LIQ:
             continue
         if i.get("cod_conta") == "TotalDespesas":
-            out["total"] = float(i["valor"])
+            # aparece mais de uma vez (intraorçamentária à parte): o total é o maior
+            out["total"] = max(out["total"] or 0, float(i["valor"]))
         sm = re.match(r"^(\d{2}\.\d{3}) - (.+)$", (i.get("conta") or "").strip())
         if sm and not (i.get("cod_conta") or "").startswith(("FI", "FT")):
             k = f"{sm.group(1)} {sm.group(2).strip()}"
@@ -74,6 +75,9 @@ def despesa_resumo(ie, idd):
             and not re.search(r"intra", i.get("conta") or "", re.I)]
     if cand:
         out["pessoal"] = min(cand)[1]  # conta mais agregada
+    if out["funcoes"] and (not out["total"] or sum(out["funcoes"].values()) > out["total"] * 1.02):
+        out["total_origem"] = "soma das funções"
+        out["total"] = sum(out["funcoes"].values())
     alertas = []
     if out["total"] and sum(out["funcoes"].values()) > out["total"] * 1.02:
         alertas.append("soma das funções maior que o total")
