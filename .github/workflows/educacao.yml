@@ -1,0 +1,27 @@
+name: Educação (Ideb e alfabetização, INEP)
+on:
+  push:
+    paths: ["dados/educacao.txt"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rodar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt openpyxl
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          mkdir -p dados/diag
+          (python -u -m robo.educacao $(head -1 dados/educacao.txt | cut -d'#' -f1) 2>&1 | tee dados/diag/educacao.log) || true
+      - if: always()
+        run: |
+          git add dados && git commit -m "Educação: INEP" && git pull --rebase --autostash -X theirs origin main && git push || true
