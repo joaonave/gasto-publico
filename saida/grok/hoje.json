@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-05T16:51-03:00",
+ "gerado_em": "2026-12-06T14:51-03:00",
  "como_usar": {
   "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
   "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
@@ -23,119 +23,121 @@
   "Só números que estão nos fatos citados (campo numeros). Cite os ids dos fatos usados.",
   "Situação manda no verbo: 'contratado' = contratou/fechou contrato; 'empenhado' = reservou; 'pago' = pagou. Contrato não é pagamento. Publicidade (valor_e_teto) = 'de até'.",
   "Sem palavra de acusação (corrupção, desvio, roubo, superfaturamento, fraude, crime, esquema...).",
+  "emenda_municipio/emenda_destino = prefeitura e fundos municipais. emenda_local_funcao = aplicada na cidade (pode ser gasto federal lá): escreva 'aplicadas em', nunca 'a prefeitura recebeu'. emenda_favorecido = empresa, entidade, estatal ou governo estadual que recebeu: pagamento a empresa não é irregular, não insinue nada.",
+  "Emenda Pix (transferência especial) aparece como 'Encargos especiais' na função: não diga para que área foi.",
   "Mesmo critério para todos os partidos; o verificador reprova se um partido passar de 40% na semana.",
   "Passe cada resposta pelo verificador antes de entregar; reescreva o que for reprovado."
  ],
  "desempenho_7_dias": [
   {
-   "enviado": "2026-12-05T19:45:15.735Z",
-   "manchete": "PREFEITURA DE POUSO ALEGRE (MG) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 3,5 MILHÕES",
-   "link_x": "https://x.com/2125902334320431104/status/2129301090994704733",
+   "enviado": "2026-12-06T17:15:27.024Z",
+   "manchete": "FIOTEC RECEBEU R$ 232,64 MILHÕES EM EMENDAS EM 2026",
+   "link_x": "https://x.com/2125902334320431104/status/2129625777201140122",
    "impressoes": 0,
    "reacoes": 0,
    "comentarios": 0,
    "reposts": 0,
    "cliques": 0,
-   "metricas_em": "2026-12-05T19:45:24.952Z"
+   "metricas_em": "2026-12-06T17:15:35.801Z"
+  },
+  {
+   "enviado": "2026-12-06T16:00:34.196Z",
+   "manchete": "PREFEITURA DE PEROBAL (PR) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 700 MIL",
+   "link_x": "https://x.com/2125902334320431104/status/2129606933103497230",
+   "impressoes": 0,
+   "reacoes": 0,
+   "comentarios": 0,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-06T16:00:43.028Z"
+  },
+  {
+   "enviado": "2026-12-06T14:45:15.608Z",
+   "manchete": "PREFEITURA DE SORRISO (MT) CONTRATA SHOW DE LUAN SANTANA POR R$ 1,6 MILHÃO",
+   "link_x": "https://x.com/2125902334320431104/status/2129587980633309385",
+   "impressoes": 0,
+   "reacoes": 0,
+   "comentarios": 0,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-06T14:45:24.602Z"
+  },
+  {
+   "enviado": "2026-12-06T13:30:08.147Z",
+   "manchete": "XCMG BRASIL INDUSTRIA RECEBEU R$ 288,67 MILHÕES EM EMENDAS EM 2026",
+   "link_x": "https://x.com/2125902334320431104/status/2129569074267000872",
+   "impressoes": 0,
+   "reacoes": 0,
+   "comentarios": 0,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-06T13:30:16.902Z"
+  },
+  {
+   "enviado": "2026-12-06T12:15:05.199Z",
+   "manchete": "EMENDAS PARA DESPORTO E LAZER SUBIRAM 245% DE 2023 A 2025: R$ 1,65 BILHÃO",
+   "link_x": "https://x.com/2125902334320431104/status/2129550188117209243",
+   "impressoes": 0,
+   "reacoes": 0,
+   "comentarios": 0,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-06T12:15:13.931Z"
+  },
+  {
+   "enviado": "2026-12-06T11:00:09.000Z",
+   "manchete": "RANKING DA \"EMENDA PIX\" EM 2026: DAVI ALCOLUMBRE LIDERA COM R$ 36,1 MILHÕES",
+   "link_x": "https://x.com/2125902334320431104/status/2129531330018865222",
+   "impressoes": 0,
+   "reacoes": 0,
+   "comentarios": 0,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-06T11:00:28.270Z"
+  },
+  {
+   "enviado": "2026-12-05T22:15:07.785Z",
+   "manchete": "PREFEITURA DE ENTRE RIOS (BA) CONTRATA SHOW DE REY VAQUEIRO POR R$ 475 MIL",
+   "link_x": "https://x.com/2125902334320431104/status/2129338806117536074",
+   "impressoes": 0,
+   "reacoes": 0,
+   "comentarios": 1,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-06T01:00:51.212Z"
+  },
+  {
+   "enviado": "2026-12-05T21:00:58.959Z",
+   "manchete": "PREFEITURA DE SANTA CRUZ CABRALIA (BA) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 2,5 MILHÕES",
+   "link_x": "https://x.com/2125902334320431104/status/2129320146665672910",
+   "impressoes": 0,
+   "reacoes": 0,
+   "comentarios": 1,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-06T01:00:51.212Z"
+  },
+  {
+   "enviado": "2026-12-05T19:45:15.735Z",
+   "manchete": "PREFEITURA DE POUSO ALEGRE (MG) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 3,5 MILHÕES",
+   "link_x": "https://x.com/2125902334320431104/status/2129301090994704733",
+   "impressoes": 3,
+   "reacoes": 0,
+   "comentarios": 1,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-06T01:00:51.212Z"
   },
   {
    "enviado": "2026-12-05T18:30:28.319Z",
    "manchete": "PREFEITURA DE GRANJEIRO (CE) CONTRATA SHOW DE SEU DESEJO YARA TCHÊ E ALESSANDRO POR R$ 500 MIL",
    "link_x": "https://x.com/2125902334320431104/status/2129282269391057001",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-05T18:30:37.219Z"
-  },
-  {
-   "enviado": "2026-12-05T17:15:24.345Z",
-   "manchete": "PREFEITURA DE POCAO DE PEDRAS (MA) CONTRATA SHOW DE REY VAQUEIRO POR R$ 600 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2129263378078093730",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-05T17:15:33.101Z"
-  },
-  {
-   "enviado": "2026-12-05T16:01:30.465Z",
-   "manchete": "PREFEITURA DE JOAO ALFREDO (PE) CONTRATA SHOW DE REY VAQUEIRO POR R$ 600 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2129244781154902328",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-05T16:01:39.281Z"
-  },
-  {
-   "enviado": "2026-12-05T14:45:12.937Z",
-   "manchete": "PREFEITURA DE CRUZ (CE) CONTRATA SHOW DE ZÉ NETO & CRISTIANO POR R$ 955 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2129225581501829304",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-05T14:45:21.651Z"
-  },
-  {
-   "enviado": "2026-12-05T13:30:20.700Z",
-   "manchete": "PREFEITURA DE CARPINA (PE) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 500 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2129206739668984072",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-05T13:30:29.395Z"
-  },
-  {
-   "enviado": "2026-12-05T12:15:12.066Z",
-   "manchete": "PREFEITURA DE JOAO ALFREDO (PE) CONTRATA SHOW DE ESPORA DE OURO POR R$ 1 MILHÃO",
-   "link_x": "https://x.com/2125902334320431104/status/2129187829133594718",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-05T12:15:20.835Z"
-  },
-  {
-   "enviado": "2026-12-05T11:00:07.510Z",
-   "manchete": "EMENDAS PAGAS EM 2026 POR PARTIDO: PSB LIDERA COM R$ 45,4 MILHÕES POR PARLAMENTAR",
-   "link_x": "https://x.com/2125902334320431104/status/2129168935937319406",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 0,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-05T11:00:26.750Z"
-  },
-  {
-   "enviado": "2026-12-04T22:15:05.853Z",
-   "manchete": "PREFEITURA DE SUMARE (SP) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 4,01 MILHÕES",
-   "link_x": "https://x.com/2125902334320431104/status/2128976410001739821",
-   "impressoes": 0,
+   "impressoes": 2,
    "reacoes": 0,
    "comentarios": 1,
    "reposts": 0,
    "cliques": 0,
-   "metricas_em": "2026-12-05T02:00:41.156Z"
-  },
-  {
-   "enviado": "2026-12-04T21:01:29.079Z",
-   "manchete": "PREFEITURA DE UAUA (BA) CONTRATA SHOW DE THIAGO AQUINO POR R$ 300 MIL",
-   "link_x": "https://x.com/2125902334320431104/status/2128957884796940687",
-   "impressoes": 0,
-   "reacoes": 0,
-   "comentarios": 1,
-   "reposts": 0,
-   "cliques": 0,
-   "metricas_em": "2026-12-05T02:00:41.156Z"
+   "metricas_em": "2026-12-06T01:00:51.212Z"
   }
  ],
  "destaques": {
@@ -218,11 +220,10 @@
  },
  "log": [
   "prefeitos (TSE 2024): 5541 municípios",
-  "contratos (acervo PNCP): 854",
+  "contratos (acervo PNCP): 1122",
   "emendas 2026: 22889 fatos",
   "emendas por função: 3836 fatos",
   "cota Câmara: 577 parlamentares",
-  "cota Senado: 91 parlamentares",
-  "AVISO: impressões zeradas em todos os posts. O Buffer só lê as métricas logo após o envio; não tire conclusão daqui. Use o que for público no X."
+  "cota Senado: 91 parlamentares"
  ]
 }
