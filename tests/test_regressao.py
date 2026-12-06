@@ -574,3 +574,13 @@ def test_sancao_so_conta_se_alcanca_o_contratante():
     assert alcanca({**base, "categoria": "Declaração de Inidoneidade"}, granja)
     assert alcanca({**base, "abrangencia": "Todas as Esferas em todos os Poderes"}, granja)
     assert not alcanca({**base, "esfera": "FEDERAL"}, granja)
+
+
+def test_aditivo_rescisao_e_mudanca_de_data_nao_sao_acrescimo():
+    from robo.bases2 import acrescimo_real
+    assert acrescimo_real({"tipoTermoContratoNome": "Termo de Rescisão", "valorAcrescido": 483000,
+                           "qualificacaoAcrescimoSupressao": True}, 483000) == 0  # Japurá
+    assert acrescimo_real({"tipoTermoContratoNome": "Termo Aditivo", "valorAcrescido": 200000,
+                           "objetoTermoContrato": "ALTERAÇÃO DATA APRESENTAÇO"}, 200000) == 0  # Jaguariúna, 1º termo
+    assert acrescimo_real({"tipoTermoContratoNome": "Termo Aditivo", "valorAcrescido": 30773.55,
+                           "objetoTermoContrato": "ACRÉSCIMO DE VALOR EM RAZÃO DE REAGENDAMENTO"}, 200000) == 30773.55

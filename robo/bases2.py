@@ -220,6 +220,21 @@ def sancoes():
 
 # ---------- 3) aditivos ----------
 
+def acrescimo_real(t, valor_original):
+    """Valor que o termo realmente somou ao contrato. valorAcrescido no PNCP vem sujo: rescisão com o
+    valor do contrato inteiro, mudança de data repetindo o valor original. Só conta termo aditivo
+    marcado como acréscimo e com valor menor que o original."""
+    v = float(t.get("valorAcrescido") or 0)
+    if (t.get("tipoTermoContratoNome") or "") != "Termo Aditivo" or v <= 0:
+        return 0.0
+    if valor_original and v >= valor_original * 0.999:
+        return 0.0
+    texto = f"{t.get('objetoTermoContrato') or ''} {t.get('informativoObservacao') or ''}".upper()
+    if not (t.get("qualificacaoAcrescimoSupressao") or "ACRÉSCIMO" in texto or "ACRESCIMO" in texto):
+        return 0.0
+    return v
+
+
 def aditivos():
     from . import acervo
     termos_url = "https://pncp.gov.br/api/pncp/v1/orgaos/{cnpj}/contratos/{ano}/{seq}/termos"
@@ -246,9 +261,10 @@ def aditivos():
         if not termos:
             continue
         out[f["id"]] = termos
-        acresc = sum(float(x.get("valorAcrescido") or 0) for x in termos)
-        linhas.append(f"- {f.get('orgao')} ({f.get('uf')}) {f.get('valor_manchete')}: {len(termos)} termo(s); valor acrescido "
-                      f"R$ {acresc:,.2f}; tipos/objetos: {[str(x.get('objetoTermoContrato') or x.get('tipoTermoContrato'))[:80] for x in termos][:3]}")
+        acresc = sum(acrescimo_real(x, f.get("valor")) for x in termos)
+        tipos = sorted({x.get("tipoTermoContratoNome") or "?" for x in termos})
+        linhas.append(f"- {f.get('orgao')} ({f.get('uf')}) {f.get('valor_manchete')}: {len(termos)} termo(s) {tipos}; acréscimo real "
+                      f"R$ {acresc:,.2f}; objetos: {[str(x.get('objetoTermoContrato') or '')[:80] for x in termos][:3]} | {f.get('link')}")
     (RAIZ / "dados" / "aditivos.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     linhas.insert(2, f"Contratos com termo aditivo: {len(out)} de {len(fatos)}")
     linhas.insert(3, f"Campos de um termo: {list(next(iter(out.values()))[0].keys()) if out else '-'}")
