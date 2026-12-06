@@ -14,6 +14,7 @@ import json
 import re
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import requests
@@ -38,6 +39,13 @@ def populacao(anos):
     return pop
 
 
+def _salvar_parcial(serie, faltou):
+    ARQ.parent.mkdir(parents=True, exist_ok=True)
+    ant = json.loads(ARQ.read_text(encoding="utf-8")) if ARQ.exists() else {}
+    h = dict(ant.get("homicidios", {}), **serie)
+    ARQ.write_text(json.dumps(dict(ant, homicidios=h, anos_sem_dado_final=sorted(set(faltou)))), encoding="utf-8")
+
+
 def homicidios(anos):
     from dbfread import DBF
     from pyreaddbc import dbc2dbf
@@ -58,13 +66,21 @@ def homicidios(anos):
                     incompleto = True  # ano sem arquivo final de alguma UF: fica de fora inteiro
                     print(f"  {nome}: não existe (ano não fechado)", flush=True)
                     break
-                except Exception as e:  # noqa: BLE001  conexão caiu: reconecta e tenta 1 vez
+                except Exception as e:  # noqa: BLE001  FTP do DataSUS é instável: reconecta com espera crescente
                     print(f"  {nome}: {type(e).__name__} {e}; reconectando", flush=True)
-                    ftp = ftplib.FTP("ftp.datasus.gov.br", timeout=120)
-                    ftp.login()
-                    ftp.cwd("/dissemin/publicos/SIM/CID10/DORES")
-                    buf = io.BytesIO()
-                    ftp.retrbinary(f"RETR {nome}", buf.write)
+                    for t in range(5):
+                        time.sleep(60 * (t + 1))
+                        try:
+                            ftp = ftplib.FTP("ftp.datasus.gov.br", timeout=180)
+                            ftp.login()
+                            ftp.cwd("/dissemin/publicos/SIM/CID10/DORES")
+                            buf = io.BytesIO()
+                            ftp.retrbinary(f"RETR {nome}", buf.write)
+                            break
+                        except Exception as e2:  # noqa: BLE001
+                            print(f"    tentativa {t + 1}: {type(e2).__name__}", flush=True)
+                    else:
+                        raise RuntimeError(f"DataSUS fora do ar em {nome}; os anos já baixados ficam salvos")
                 dbc.write_bytes(buf.getvalue())
                 dbc2dbf(str(dbc), str(dbf))
                 for r in DBF(str(dbf), encoding="latin-1", load=False):
@@ -78,6 +94,7 @@ def homicidios(anos):
                 continue
             serie[str(ano)] = por_mun
             print(f"  homicídios {ano}: {sum(por_mun.values())}", flush=True)
+            _salvar_parcial(serie, faltou)
     ftp.quit()
     return serie, faltou
 
@@ -87,7 +104,11 @@ if __name__ == "__main__":
     sys.excepthook = lambda *e: traceback.print_exception(*e, file=sys.stdout)
     a, b = (int(x) for x in (sys.argv[1:3] if len(sys.argv) > 2 else (2015, 2024)))
     anos = list(range(a, b + 1))
+    if ARQ.exists():  # retoma: anos já baixados não são baixados de novo
+        feitos = set(json.loads(ARQ.read_text(encoding="utf-8")).get("homicidios", {}))
+        anos = [a_ for a_ in anos if str(a_) not in feitos]
     serie, faltou = homicidios(anos)
+    serie = dict(json.loads(ARQ.read_text(encoding="utf-8")).get("homicidios", {}), **serie) if ARQ.exists() else serie
     pop = populacao([int(x) for x in serie])
     ARQ.parent.mkdir(parents=True, exist_ok=True)
     ARQ.write_text(json.dumps({"fonte": "SIM/DataSUS (DORES, anos finais) e IBGE (SIDRA 6579, 4709)",

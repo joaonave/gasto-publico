@@ -4,7 +4,7 @@ on:
   push:
     paths: ["dados/indicadores.txt"]
   schedule:
-    - cron: "17 10 1 */3 *"   # trimestral: DataSUS publica ano final com atraso
+    - cron: "17 10 * * *"   # todo dia até completar (FTP do DataSUS cai muito); anos prontos são pulados
 permissions:
   contents: write
 jobs:
