@@ -148,3 +148,19 @@ def test_fundamento_infracao_ou_sancao():
     assert f("LEI 8666 - ART. 88, III - AS SANÇÕES; LEI 8666 - ART. 87, IV - PELA")  # JDS
     assert not f("LEI 8666 - ART. 87, III - PELA INEXECUÇÃO ... INCISOS III E IV")
     assert not f("LEI 9433 (BA) - ART. 186, III - AO CANDIDATO")
+
+
+def test_despesa_texto_e_verificador():
+    from robo import auditoria, verificar
+    from robo.despesa_posts import post_de, texto
+    x = {"cod": "1302603", "nome": "Manaus", "uf": "AM", "pop": 2327101, "com": 174854421, "san": 27604666,
+         "com_hab": 75, "san_hab": 12}
+    x["texto"] = texto(x)
+    x["fato"] = {"id": "despesa:1302603:2025", "tipo": "despesa_area", "situacao": "liquidado", "valor": x["com"],
+                 "partido": "", "numeros": {k: x[k] for k in ("com_hab", "san_hab", "com", "san", "pop")}}
+    assert len(x["texto"]) <= 280
+    assert verificar.verificar({"texto": x["texto"], "fatos": [x["fato"]["id"]]}, {x["fato"]["id"]: x["fato"]}, {},
+                               "post", set()) == []
+    p = post_de(x)
+    assert auditoria.conferir_despesa({**p, "texto": p["texto"].replace("LIQUIDOU", "GASTOU")})[0][1] == \
+        "despesa: texto fora do formato aprovado"

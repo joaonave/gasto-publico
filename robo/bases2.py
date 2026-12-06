@@ -382,6 +382,10 @@ if __name__ == "__main__":
         from . import sancoes_posts
         sancoes_posts.rodar(auditar=True)
         _commit("Sanções: simulação de posts")
+    if "despesa_posts" in sys.argv:
+        from . import despesa_posts
+        despesa_posts.rodar(auditar=True)
+        _commit("Despesa: simulação de posts")
     if "despesa_erros" in sys.argv:
         despesa_erros(2025)
     if "despesa2025" in sys.argv:

@@ -752,6 +752,49 @@ def conferir_sancao(post):
     return out
 
 
+_DESP = re.compile(r"^(.+) \(([A-Z]{2})\) LIQUIDOU R\$ ([\d.]+) POR MORADOR EM COMUNICAÇÃO SOCIAL EM (\d{4})\. "
+                   r"EM SANEAMENTO, R\$ ([\d.]+)$")
+
+
+def conferir_despesa(post):
+    """Formato despesa por morador. Dispara pelos campos; texto fora do formato = SEGURA. Recalcula na fonte, agora
+    (DCA I-E, despesas liquidadas, API do Tesouro): subfunção 04.131 Comunicação Social e função 17 Saneamento;
+    divide pela população do arquivo do IBGE; confere cada número, a ordem (Comunicação > Saneamento) e Saneamento > 0."""
+    if not post.get("despesa_cod"):
+        return [("segurar", "manchete de despesa sem os campos")] if "POR MORADOR EM COMUNICAÇÃO" in (post.get("texto") or "") else []
+    linhas = (post.get("texto") or "").split("\n")
+    m = _DESP.match(linhas[0]) if linhas else None
+    m2 = re.fullmatch(r"Comunicação Social: R\$ ([\d.,]+) mi\. Saneamento: R\$ ([\d.,]+) mi\.", linhas[2]) if len(linhas) > 2 else None
+    if not (m and m2 and linhas[1] == "" and linhas[3:] == ["Despesa liquidada. Tesouro (Siconfi) e IBGE.", "#GastoPublico"]):
+        return [("segurar", "despesa: texto fora do formato aprovado")]
+    cod, ano = str(post["despesa_cod"]), int(m.group(4))
+    if ano != post.get("despesa_ano"):
+        return [("segurar", "despesa: ano do texto ≠ ano do fato")]
+    try:
+        r = requests.get("https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca",
+                         params={"an_exercicio": ano, "no_anexo": "DCA-Anexo I-E", "id_ente": cod}, timeout=120)
+        itens = r.json()["items"]
+    except Exception as e:  # noqa: BLE001
+        return [("segurar", f"despesa: Siconfi indisponível ({e})")]
+    liq = [i for i in itens if i.get("coluna") == "Despesas Liquidadas"]
+    com = sum(float(i["valor"] or 0) for i in liq if (i.get("conta") or "").startswith("04.131 "))
+    san = sum(float(i["valor"] or 0) for i in liq if re.match(r"^17 - ", i.get("conta") or ""))
+    pop = json.loads((RAIZ / "dados" / "populacao.json").read_text(encoding="utf-8"))["por_cod"].get(cod)
+    if not pop or pop < 20000:
+        return [("segurar", "despesa: sem população ou cidade < 20 mil")]
+    num = lambda s: float(s.replace(".", "").replace(",", "."))  # noqa: E731
+    out = []
+    if san <= 0:
+        out.append(("segurar", "despesa: Saneamento zero na fonte (serviço de outro ente)"))
+    if com <= san:
+        out.append(("segurar", "despesa: Comunicação Social não supera Saneamento"))
+    if round(com / pop) != int(m.group(3).replace(".", "")) or round(san / pop) != int(m.group(5).replace(".", "")):
+        out.append(("segurar", f"despesa: por morador no post ≠ fonte ({com / pop:.0f} / {san / pop:.0f})"))
+    if abs(num(m2.group(1)) - com / 1e6) > 0.05 or abs(num(m2.group(2)) - san / 1e6) > 0.05:
+        out.append(("segurar", f"despesa: totais no post ≠ fonte ({com / 1e6:.1f} / {san / 1e6:.1f} mi)"))
+    return out
+
+
 def conferir(post, acervo_shows=None):
     out = []
     if re.search(r"Â|â€|Ã[§£©¡³\xad\xba\xaa‡ƒ‰]", post.get("corpo_sem_link") or post.get("texto") or ""):
@@ -767,6 +810,7 @@ def conferir(post, acervo_shows=None):
     out += conferir_pix(post)
     out += conferir_formato2(post)
     out += conferir_sancao(post)
+    out += conferir_despesa(post)
     return out
 
 
