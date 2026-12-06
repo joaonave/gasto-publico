@@ -666,7 +666,9 @@ def conferir_sancao(post):
     if not ceis:
         return out + [("segurar", "sanção: CEIS indisponível")]
     col = lambda ln, tr: next((ln[k] or "" for k in ln if k and tr.upper() in k.upper()), "")  # noqa: E731
-    lista = {("14133", "156"): "IV", ("8666", "87"): "IV", ("13019", "73"): "III", ("8443", "46"): ""}
+    # infração (14.133 art. 155; 8.666 art. 88) ou sanção (art. 156 IV; art. 87 IV) — a categoria já é inidoneidade
+    lista = {("14133", "156"): "IV", ("14133", "155"): "", ("8666", "87"): "IV", ("8666", "88"): "",
+             ("13019", "73"): "III", ("8443", "46"): ""}
 
     def um_fund(f):
         cab = re.split(r"\s-\s", f.strip().upper(), maxsplit=2)

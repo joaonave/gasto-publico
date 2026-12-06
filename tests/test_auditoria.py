@@ -140,3 +140,11 @@ def test_auditor_orgao_coluna_exata():
     import inspect
     from robo import auditoria
     assert 'sancao.get("ÓRGÃO SANCIONADOR")' in inspect.getsource(auditoria.conferir_sancao)
+
+
+def test_fundamento_infracao_ou_sancao():
+    from robo.sancoes_posts import fundamento_ok as f
+    assert f("LEI 14133 - ART. 155, VIII - ART. 155. O LICITANTE")          # AF Empreendimentos
+    assert f("LEI 8666 - ART. 88, III - AS SANÇÕES; LEI 8666 - ART. 87, IV - PELA")  # JDS
+    assert not f("LEI 8666 - ART. 87, III - PELA INEXECUÇÃO ... INCISOS III E IV")
+    assert not f("LEI 9433 (BA) - ART. 186, III - AO CANDIDATO")

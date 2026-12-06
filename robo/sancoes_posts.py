@@ -57,7 +57,12 @@ def _d(t):
 
 _FUND = re.compile(r"^\s*(?:LEI\s+(\d+)(?:\s*\([A-Z]{2}\))?|(ESTABELECE O REGIME JURIDICO DAS PARCERIAS)[^-]*)"
                    r"\s*-\s*ART\.?\s*(\d+)\s*(?:,\s*([IVX][IVX ,]*?))?\s*-")
-FUND_OK = {("14133", "156"): "IV", ("8666", "87"): "IV", ("13019", "73"): "III", ("8443", "46"): None}
+# A categoria do CEIS já diz que a sanção é inidoneidade; o fundamento pode citar o artigo da sanção ou o da infração.
+# Lei 14.133: art. 155 (infrações VIII–XII, ou II–VII se mais grave) → sanção do art. 156, IV, § 5º: todos os entes.
+# Lei 8.666: art. 88 manda aplicar as sanções do art. 87, III e IV. Lei 13.019, art. 73, III: todas as esferas.
+# Lei 8.443, art. 46 (TCU): licitações federais e de outros entes com recursos federais transferidos.
+FUND_OK = {("14133", "156"): "IV", ("14133", "155"): None, ("8666", "87"): "IV", ("8666", "88"): None,
+           ("13019", "73"): "III", ("8443", "46"): None}
 
 
 def fundamento_ok(f):
