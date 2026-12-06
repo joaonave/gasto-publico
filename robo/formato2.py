@@ -343,7 +343,12 @@ def iss_mensal(cod):
             col = i.get("coluna") or ""
             if re.search(r"<MR|MR-|\d{2}/\d{4}|Mês", col) or col.startswith("<"):
                 meses[col] = meses.get(col, 0) + float(i.get("valor") or 0)
-        linhas.append(f"- {ano} (contas: {sorted({i.get('conta') for i in iss})}; total {sum(meses.values()) / 1e6:.2f} mi): "
+        por_conta = {}
+        for i in iss:
+            col = i.get("coluna") or ""
+            if col.startswith("<MR"):
+                por_conta[i.get("conta")] = por_conta.get(i.get("conta"), 0) + float(i.get("valor") or 0)
+        linhas.append(f"- {ano} (por conta, 12 meses: {', '.join(f'{k}: {v / 1e6:.2f} mi' for k, v in por_conta.items())}): "
                       + "; ".join(f"{k} {v / 1e3:,.0f} mil" for k, v in meses.items())
                       if meses else f"- {ano}: {len(itens)} itens; anexos/contas: "
                       f"{sorted({(i.get('anexo'), i.get('conta')) for i in itens})[:12]}; colunas ISS {sorted({i.get('coluna') for i in iss})[:15]}")
