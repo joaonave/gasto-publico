@@ -25,7 +25,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p dados/diag
           PARTES=$(head -1 dados/bases2.txt 2>/dev/null | cut -d'#' -f1)
-          [ "${{ github.event_name }}" = "schedule" ] && PARTES="sancoes aditivos"
+          if [ "${{ github.event_name }}" = "schedule" ]; then PARTES="sancoes aditivos"; fi
           (python -u -m robo.bases2 ${PARTES:-sancoes aditivos} --commit 2>&1 | tee dados/diag/bases2.log) || true
       - if: always()
-        run: git add dados && git commit -m "Bases 2: log" && git pull --rebase --autostash -X theirs origin main && git push || true
+        run: |
+          git add dados && git commit -m "Bases 2 - log" && git pull --rebase --autostash -X theirs origin main && git push || true
