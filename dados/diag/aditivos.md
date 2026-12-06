@@ -1,0 +1,20 @@
+# Aditivos dos contratos do acervo (PNCP)
+
+Contratos com termo aditivo: 16 de 1039
+Campos de um termo: ['orgaoEntidade', 'fornecedor', 'niFornecedor', 'tipoPessoa', 'dataInclusao', 'dataPublicacaoPncp', 'unidade', 'unidadeSubrogada', 'fornecedorSubContratado', 'dataAtualizacao', 'sequencialTermoContrato', 'tipoPessoaSubContratada', 'dataAssinatura', 'dataVigenciaInicio', 'dataVigenciaFim', 'processo', 'nomeRazaoSocialFornecedor', 'informacaoComplementar', 'niFornecedorSubContratado', 'numeroTermoContrato', 'prazoAditadoDias', 'qualificacaoAcrescimoSupressao', 'qualificacaoVigencia', 'qualificacaoFornecedor', 'qualificacaoReajuste', 'fundamentoLegal', 'valorAcrescido', 'informativoObservacao', 'numeroParcelas', 'nomeFornecedorSubContratado', 'valorParcela', 'valorGlobal', 'orgaoSubrogado', 'objetoTermoContrato', 'tipoTermoContratoNome']
+- COMANDO DO EXERCITO (RR) R$ 143 MIL: 1 termo(s); valor acrescido R$ 0.00; tipos/objetos: ['ACRÉSCIMO DE ATÉ 25% DO CONTRATO ( 2026NE000446 - REQUISIÇÃO Nº 659-FISC DE CONT']
+- FUNDACAO CULTURAL DE NAVIRAI (MS) R$ 223 MIL: 1 termo(s); valor acrescido R$ 0.00; tipos/objetos: ['1º TA - ALTERAÇÃO DO LOCAL DO EVENTO']
+- MUNICIPIO DE SANTA MERCEDES (SP) R$ 232 MIL: 1 termo(s); valor acrescido R$ 31,859.65; tipos/objetos: ['PREFEITURA MUNICIPAL DE SANTA MERCEDES – SPPROCESSO Nº 082/2026INEXIGIBILIDADE N']
+- MUNICIPIO DE BATAGUASSU (MS) R$ 340 MIL: 1 termo(s); valor acrescido R$ 0.00; tipos/objetos: ['RESCISÃO UNILATERAL ']
+- MUNICIPIO DE MONTE SANTO (BA) R$ 450 MIL: 1 termo(s); valor acrescido R$ 0.00; tipos/objetos: ['CLÁUSULA PRIMEIRA – DO OBJETO\n1.1. O presente Termo tem por objeto formalizar a ']
+- MUNICIPIO DE MARILIA (SP) R$ 754 MIL: 1 termo(s); valor acrescido R$ 0.00; tipos/objetos: ['Outros, Outros, alteração da Cláusula Primeira, item 1.2., e da Cláusula Sétima,']
+- MUNICIPIO DE JAPURA (PR) R$ 483 MIL: 1 termo(s); valor acrescido R$ 483,000.00; tipos/objetos: ['CONFORME TERMO DE RESCISÃO AMIGÁVEL ENTRE AS PARTES E CONFORME PERMISSIVO DA LEI']
+- MUNICIPIO DE ALCINOPOLIS (MS) R$ 620 MIL: 1 termo(s); valor acrescido R$ 0.00; tipos/objetos: ['1º Apostilamento']
+- MUNICIPIO DE FIRMINOPOLIS (GO) R$ 200 MIL: 1 termo(s); valor acrescido R$ 0.00; tipos/objetos: ['TERMO DE RESCISÃO CONTRATUAL.']
+- MUNICIPIO DE ITAUCU (GO) R$ 280 MIL: 1 termo(s); valor acrescido R$ 0.00; tipos/objetos: ['Razões de interesse público, justificadas pela autoridade máxima do órgão ou da ']
+- MUNICIPIO DE TEOTONIO VILELA (AL) R$ 450 MIL: 1 termo(s); valor acrescido R$ 0.00; tipos/objetos: ['O presente Termo de Apostilamento tem por objeto a retificação do subtópico 1.1.']
+- MUNICIPIO DE BOM DESPACHO (MG) R$ 300 MIL: 1 termo(s); valor acrescido R$ 0.00; tipos/objetos: ['Contratação da pessoa jurídica, DE PAULA PRODUÇÕES E EDIÇÕES MUSICAIS LTDA, insc']
+- MUNICIPIO DE CAPAO DA CANOA (RS) R$ 275 MIL: 1 termo(s); valor acrescido R$ 0.00; tipos/objetos: ['Inclusao item 8.7 na clausula oitava']
+- MUNICIPIO DE JAGUARIUNA (SP) R$ 200 MIL: 2 termo(s); valor acrescido R$ 230,773.55; tipos/objetos: ['ALTERAÇÃO DATA APRESENTAÇO - DE 13/09 PARA 11/10', 'ACRÉSCIMO DE VALOR EM RAZÃO DE REAGENDAMENTO']
+- MUNICIPIO DE PARIQUERA-ACU (SP) R$ 220 MIL: 1 termo(s); valor acrescido R$ 0.00; tipos/objetos: ['Termo Aditivo para  Retificação.']
+- MUNICIPIO DE CASTRO (PR) R$ 250 MIL: 1 termo(s); valor acrescido R$ 0.00; tipos/objetos: ['CONTRATAÇÃO DE SHOW ARTÍSTICO DA DUPLA ANTONY E GABRIEL, REPRESENTADA POR PESSOA']
