@@ -34,7 +34,8 @@ def rodar():
     for ln in linhas[:8]:
         print("  ", [str(c)[:25] for c in ln])
     for k, ln in enumerate(linhas):
-        cab = [str(c or "").strip().upper() for c in ln]
+        import unicodedata
+        cab = [unicodedata.normalize("NFKD", str(c or "")).encode("ascii", "ignore").decode().strip().upper() for c in ln]
         if any(re.fullmatch(r"\d{7}", c) for c in cab):
             break  # chegou nos dados sem achar cabeçalho
         if any("IBGE" in c or c.startswith("COD") for c in cab) and any("CAPAG" in c for c in cab):
@@ -43,16 +44,18 @@ def rodar():
     if not cab_txt:
         raise RuntimeError(f"cabeçalho não achado; primeiras linhas: {linhas[:3]}")
     i_cod = next(i for i, c in enumerate(cab_txt) if "IBGE" in c or c.startswith("COD"))
-    i_nota = next(i for i, c in enumerate(cab_txt) if c in ("CAPAG", "CLASSIFICACAO_CAPAG", "CLASSIFICAÇÃO CAPAG")
-                  or (("CAPAG" in c) and "NOTA" not in c and "INDICADOR" not in c))
+    i_nota = cab_txt.index("CAPAG")
+    i_orig = next((i for i, c in enumerate(cab_txt) if c.startswith("ORIGEM DA NOTA")), None)
     for ln in linhas[ini:]:
         cod = re.sub(r"\D", "", str(ln[i_cod] or ""))[:7]
         nota = str(ln[i_nota] or "").strip().upper()
         if len(cod) == 7 and re.fullmatch(r"[ABCD][+]?", nota):
-            out[cod] = nota
+            out[cod] = {"nota": nota, "origem": str(ln[i_orig] or "").strip() if i_orig is not None else ""}
     d = {"fonte": f"Tesouro Nacional, CAPAG municípios — {r['name']}", "atualizado": r.get("last_modified") or r.get("created"),
          "cabecalho": cab_txt, "dados": out,
-         "qa": {"municipios": len(out), "por_nota": {n: sum(1 for v in out.values() if v == n) for n in sorted(set(out.values()))}}}
+         "qa": {"municipios": len(out),
+                "por_nota": {n: sum(1 for v in out.values() if v["nota"] == n) for n in sorted({v["nota"] for v in out.values()})},
+                "por_origem": {o: sum(1 for v in out.values() if v["origem"] == o) for o in sorted({v["origem"] for v in out.values()})}}}
     (RAIZ / "dados" / "indicadores" / "capag.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
     print("CAPAG:", d["qa"], "| cabeçalho:", cab_txt)
 
