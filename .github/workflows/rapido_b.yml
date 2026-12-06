@@ -1,0 +1,30 @@
+name: rapido_b - Bases 2 (despesa, empresas punidas, aditivos)
+# Dispara ao alterar dados/bases2b.txt com as partes desejadas: "sancoes aditivos despesa". Não publica nada.
+on:
+  push:
+    paths: ["dados/bases2b.txt"]
+  workflow_dispatch:
+concurrency:
+  group: bases2-despesa2025
+permissions:
+  contents: write
+jobs:
+  coleta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p dados/diag
+          PARTES=$(head -1 dados/bases2b.txt 2>/dev/null | cut -d'#' -f1)
+          if [ "${{ github.event_name }}" = "schedule" ]; then PARTES="sancoes aditivos"; fi
+          (python -u -m robo.bases2 ${PARTES:-sancoes aditivos} --commit 2>&1 | tee dados/diag/bases2.log) || true
+      - if: always()
+        run: |
+          git add dados && git commit -m "Bases 2 - log" && git pull --rebase --autostash -X theirs origin main && git push || true

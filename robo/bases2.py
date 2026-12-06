@@ -299,5 +299,7 @@ if __name__ == "__main__":
         from . import formato2
         formato2.rodar()
         _commit("Formato 2: candidatos")
-    if "despesa" in sys.argv:
+    if "despesa2025" in sys.argv:
+        despesa([2025])  # só o ano dos posts; o histórico roda no cron
+    elif "despesa" in sys.argv:
         despesa(range(2025, 2020, -1))
