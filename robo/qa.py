@@ -124,6 +124,11 @@ def conferencia_final(f, post):
             erros.append("quem recebe sem o porquê (ação da emenda)")
         if re.search(r"\b(DONO|SOCIO|AMIGO|PARENTE|LIGAD|FAVORECEU|FAVORECIMENTO|SUSPEIT|ESTRANH)", _sa(corpo)):
             erros.append("quem recebe: insinuação")
+    if tipo == "consolidado":
+        if (f.get("cidades") or 0) < 5000:
+            erros.append("consolidado com menos de 5 mil cidades")
+        if "(Tesouro)" not in corpo and "Tesouro" not in corpo:
+            erros.append("consolidado sem a fonte e o ano no texto")
     if tipo == "area":
         if "sem emenda de relator" not in corpo or "sem Pix" not in corpo:
             erros.append("área sem o aviso de método (relator / Pix)")

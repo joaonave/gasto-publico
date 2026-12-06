@@ -73,8 +73,9 @@ def _emendas(estado, dia, log):
         vistos = set(estado.get("vistos", []))
         fav = [x for x in temas.favorecidos(linhas, funcoes, cadastro) if x["id"] not in vistos]
         ar = [x for x in temas.areas(funcoes) if x["id"] not in vistos]
-        extra = fav[:2] + ar[:1]
-        log.append(f"Temas: {len(fav)} 'quem recebe' e {len(ar)} 'área' ainda não publicados")
+        cons = [x for x in temas.consolidados() if x["id"] not in vistos]
+        extra = fav[:2] + ar[:1] + cons[:1]
+        log.append(f"Temas: {len(fav)} 'quem recebe', {len(ar)} 'área' e {len(cons)} consolidado(s) ainda não publicados")
     except Exception as e:  # noqa: BLE001
         log.append(f"Temas indisponíveis: {str(e)[:150]}")
     return linhas, cadastro, ([f] if f else []) + extra

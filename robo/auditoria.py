@@ -336,8 +336,46 @@ def conferir_favorecido(post):
     return out
 
 
+def conferir_consolidado(post):
+    """Recalcula os consolidados direto dos arquivos (código próprio, mesmos critérios de exclusão)."""
+    corpo = _n(post.get("corpo_sem_link") or "")
+    m1 = re.match(r"EM (\d+)% DAS CIDADES, O BOLSA FAMILIA DE UM ANO SUPERA OS TRIBUTOS DA PREFEITURA", corpo)
+    m2 = re.match(r"(\d+)% DAS PREFEITURAS TEM 90% OU MAIS DA RECEITA VINDA DE REPASSES", corpo)
+    if not (m1 or m2):
+        return []
+    ano = re.search(r"(?:TRIBUTOS PROPRIOS|RECEITAS DE) (\d{4})", corpo)
+    if not ano:
+        return [("segurar", "consolidado sem ano da receita")]
+    dd = RAIZ / "dados"
+    try:
+        s = json.loads((dd / "siconfi" / f"{ano.group(1)}.json").read_text(encoding="utf-8"))["dados"]
+        ruins = {c for c, a, _ in json.loads((dd / "siconfi" / "implausiveis.json").read_text(encoding="utf-8"))
+                 if a == ano.group(1)}
+    except FileNotFoundError:
+        return [("segurar", "arquivo do Siconfi ausente")]
+    base = {}
+    for c, v in s.items():
+        if not v or "erro" in v or v.get("alertas") or c in ruins or v["total"] <= 0:
+            continue
+        if v["trib"] < 0.01 * v["total"]:
+            continue
+        base[c] = v
+    if m1:
+        bf = json.loads((dd / "indicadores" / "bolsa_familia.json").read_text(encoding="utf-8"))["dados"]
+        cid = [c for c in base if bf.get(c)]
+        real = round(100 * sum(1 for c in cid if bf[c]["valor"] * 12 > base[c]["trib"]) / len(cid))
+        if len(cid) < 5000 or real != int(m1.group(1)):
+            return [("segurar", f"consolidado BF: recálculo dá {real}% em {len(cid)} cidades")]
+    if m2:
+        real = round(100 * sum(1 for v in base.values() if v["repasses"] >= 0.9 * v["total"]) / len(base))
+        if len(base) < 5000 or real != int(m2.group(1)):
+            return [("segurar", f"consolidado repasse: recálculo dá {real}% em {len(base)} cidades")]
+    return []
+
+
 def conferir(post, acervo_shows=None):
     out = []
+    out += conferir_consolidado(post)
     out += conferir_area(post)
     out += conferir_favorecido(post)
     if _APOSENTADO.search(_n(post.get("corpo_sem_link") or post.get("texto") or "")):

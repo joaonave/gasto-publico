@@ -65,3 +65,16 @@ def test_area_nao_compara_com_ano_cheio_de_multiplo():
          dict(b, ano="2025", funcao="Urbanismo", empenhado=4.7e9), dict(b, ano="2025", funcao="Saúde", empenhado=20e9)]
     r = [x for x in temas.areas(f, 2025) if x["funcao"] == "Urbanismo"][0]
     assert "DE 2023 A 2025" in r["manchete_padrao"] and r["base"] == "2023"
+
+
+def test_consolidados_batem_com_recalculo_independente():
+    """Robô e auditoria (código próprio) chegam ao mesmo número; número adulterado é segurado."""
+    import pytest
+    cons = temas.consolidados(2025)
+    if not cons:
+        pytest.skip("bases do Siconfi/Bolsa Família ainda não baixadas")
+    for f in cons:
+        p = redacao.montar(f, True)
+        assert not p["erros"] and A.conferir_consolidado(p) == []
+        errado = dict(p, corpo_sem_link=p["corpo_sem_link"].replace(f["valor_manchete"], "99%", 1))
+        assert any(g == "segurar" for g, _ in A.conferir_consolidado(errado))

@@ -177,3 +177,80 @@ def areas(funcoes, ano_fechado=None):
                     "uf": "", "municipio": "",
                     "contexto": f"Emendas empenhadas por função, {anos[0]}-{ano}, Portal da Transparência."})
     return sorted(out, key=lambda f: -abs(f["pct"]))
+
+
+# ---------- consolidados: receita das prefeituras × Bolsa Família × IDHM (aprovados em 06/12/2026) ----------
+
+SICONFI_LINK = "https://siconfi.tesouro.gov.br/"
+MIN_CIDADES = 5000  # cobertura mínima para falar de "cidades do Brasil"
+
+
+def _base_prefeituras(ano):
+    """Prefeituras com receita confiável no ano: sem erro, sem alerta contábil, sem valor implausível (erro de
+    declaração) e com imposto próprio ≥ 1% da receita (abaixo disso é quase certo erro de declaração)."""
+    import json
+    from pathlib import Path
+    raiz = Path(__file__).resolve().parent.parent / "dados"
+    s = json.loads((raiz / "siconfi" / f"{ano}.json").read_text(encoding="utf-8"))["dados"]
+    ruins = {c for c, a, _ in json.loads((raiz / "siconfi" / "implausiveis.json").read_text(encoding="utf-8")) if a == str(ano)}
+    return {c: v for c, v in s.items() if v and "erro" not in v and not v.get("alertas") and c not in ruins
+            and v["total"] > 0 and v["trib"] / v["total"] >= 0.01}
+
+
+def consolidados(ano=None):
+    import json
+    from pathlib import Path
+    raiz = Path(__file__).resolve().parent.parent / "dados"
+    ano = int(ano or datetime.now().year - 1)
+    try:
+        ok = _base_prefeituras(ano)
+        bf = json.loads((raiz / "indicadores" / "bolsa_familia.json").read_text(encoding="utf-8"))
+        idh = json.loads((raiz / "indicadores" / "idhm.json").read_text(encoding="utf-8"))["idhm"]
+        uf_de = {c: k.split("|")[1] for k, c in json.loads((raiz / "populacao.json").read_text(encoding="utf-8"))["por_nome"].items()}
+    except FileNotFoundError:
+        return []
+    out = []
+    mes = bf["mes"]
+    mes_txt = f"{['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][int(mes[4:]) - 1]}/{mes[:4]}"
+    # A) Bolsa Família de um ano × imposto próprio da prefeitura
+    cid = [c for c in ok if bf["dados"].get(c)]
+    if len(cid) >= MIN_CIDADES:
+        maior = [c for c in cid if bf["dados"][c]["valor"] * 12 > ok[c]["trib"]]
+        pct = round(100 * len(maior) / len(cid))
+        por_uf = defaultdict(lambda: [0, 0])
+        for c in cid:
+            por_uf[uf_de.get(c, "?")][1] += 1
+            por_uf[uf_de.get(c, "?")][0] += c in maior
+        ufs = sorted(((round(100 * a / b), u) for u, (a, b) in por_uf.items() if b >= 10), reverse=True)
+        topo = [u for p, u in ufs if p == ufs[0][0]]
+        base = ufs[-1]
+        nomes = {"AC": "Acre", "AP": "Amapá", "SC": "Santa Catarina", "PB": "Paraíba", "PE": "Pernambuco",
+                 "MA": "Maranhão", "RS": "Rio Grande do Sul", "SP": "São Paulo", "MT": "Mato Grosso"}
+        topo_txt = " e ".join(nomes.get(u, u) for u in topo[:2])
+        out.append({"id": f"consolidado-bf-imposto-{ano}-{mes}", "tipo": "consolidado", "link": SICONFI_LINK,
+                    "valor": pct, "valor_manchete": f"{pct}%",
+                    "manchete_padrao": f"EM {pct}% DAS CIDADES, O BOLSA FAMÍLIA DE UM ANO SUPERA OS TRIBUTOS "
+                                       f"DA PREFEITURA",
+                    "linha_fato": f"{topo_txt}: {ufs[0][0]}% das cidades. {nomes.get(base[1], base[1])}: {base[0]}%.\n"
+                                  f"Bolsa Família {mes_txt} × 12; tributos próprios {ano} (Tesouro).",
+                    "comentario_fixo": "A prefeitura arrecada pouco.",
+                    "uf": "", "municipio": "", "cidades": len(cid), "cidades_maior": len(maior), "ano": str(ano),
+                    "mes_bf": mes, "contexto": "Siconfi DCA I-C (RO1.1) × Novo Bolsa Família por município."})
+    # B) dependência de repasse × IDHM
+    if len(ok) >= MIN_CIDADES:
+        dep = {c: v["repasses"] / v["total"] for c, v in ok.items()}
+        n90 = sum(1 for d in dep.values() if d >= 0.9)
+        pct = round(100 * n90 / len(dep))
+        def faixa(lo, hi):
+            g = [c for c in dep if isinstance(idh.get(c), float) and lo <= idh[c] < hi]
+            return round(100 * sum(1 for c in g if dep[c] >= 0.9) / len(g)) if g else None
+        baixo, alto = faixa(0.5, 0.6), faixa(0.7, 0.8)
+        if baixo is not None and alto is not None:
+            out.append({"id": f"consolidado-repasse-idhm-{ano}", "tipo": "consolidado", "link": SICONFI_LINK,
+                        "valor": pct, "valor_manchete": f"{pct}%",
+                        "manchete_padrao": f"{pct}% DAS PREFEITURAS TÊM 90% OU MAIS DA RECEITA VINDA DE REPASSES",
+                        "linha_fato": f"Entre as de IDHM baixo, {baixo}%. Entre as de IDHM alto, {alto}%.\n"
+                                      f"Receitas de {ano} (Tesouro); IDHM de 2010 (PNUD).",
+                        "comentario_fixo": "Autonomia municipal, só no papel.", "uf": "", "municipio": "",
+                        "cidades": len(dep), "ano": str(ano), "contexto": "Siconfi DCA I-C × IDHM 2010."})
+    return out
