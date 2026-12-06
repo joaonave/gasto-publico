@@ -1,0 +1,29 @@
+name: Formato 2 (relatório)
+on:
+  push:
+    paths: ["dados/formato2.txt"]
+  workflow_dispatch:
+concurrency:
+  group: formato2
+permissions:
+  contents: write
+jobs:
+  rodar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          mkdir -p dados/diag
+          (python -u -c "from robo import formato2; formato2.rodar()" 2>&1 | tee dados/diag/formato2.log) || true
+      - if: always()
+        run: |
+          git add dados/diag && git commit -m "Formato 2 - relatório" && git pull --rebase --autostash -X theirs origin main && git push || true
