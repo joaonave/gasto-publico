@@ -131,7 +131,24 @@ def coletar_ideb():
     return {"fonte": f"INEP, Ideb 2025, anos iniciais, rede municipal ({nome})", "cabecalho": cab, "dados": out}
 
 
+def olhar(url="https://www.gov.br/mec/pt-br/crianca-alfabetizada/monitoramento-e-avaliacao/arquivos/docauxiliares.xlsx"):
+    import openpyxl
+    r = requests.get(url, headers=H, timeout=120)
+    wb = openpyxl.load_workbook(io.BytesIO(r.content), read_only=True, data_only=True)
+    out = [f"# {url} (HTTP {r.status_code}, {len(r.content)} bytes)"]
+    for ws in wb.worksheets:
+        out.append(f"## aba {ws.title}")
+        for k, ln in enumerate(ws.iter_rows(values_only=True)):
+            out.append("- " + " | ".join(str(c)[:30] for c in ln if c is not None))
+            if k > 6:
+                break
+    (DIAG / "educacao_olhar.md").write_text("\n".join(out) + "\n", encoding="utf-8")
+    print("\n".join(out))
+
+
 if __name__ == "__main__":
+    if "olhar" in sys.argv:
+        olhar()
     DIAG.mkdir(parents=True, exist_ok=True)
     if "descobrir" in sys.argv:
         descobrir()
