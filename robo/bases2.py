@@ -60,9 +60,9 @@ def despesa_resumo(ie, idd):
     for i in ie:
         if i.get("coluna") != LIQ:
             continue
-        if i.get("cod_conta") == "TotalDespesas":
-            # aparece mais de uma vez (intraorçamentária à parte): o total é o maior
-            out["total"] = max(out["total"] or 0, float(i["valor"]))
+        # cod_conta é "TotalDespesas" em TODAS as linhas; o total é a linha "Despesas Exceto Intraorçamentárias"
+        if (i.get("conta") or "").startswith("Despesas Exceto Intra"):
+            out["total"] = float(i["valor"])
         sm = re.match(r"^(\d{2}\.\d{3}) - (.+)$", (i.get("conta") or "").strip())
         if sm and not (i.get("cod_conta") or "").startswith(("FI", "FT")):
             k = f"{sm.group(1)} {sm.group(2).strip()}"
