@@ -100,9 +100,9 @@ def test_sancao_regras_grok():
     from robo import auditoria
     from robo.sancoes_posts import alcanca_federal, cnpj_ok, posterior
     base = {"categoria": "Declaração de Inidoneidade com prazo determinado", "abrangencia": "Todas as Esferas em todos os Poderes",
-            "fundamento": "Lei 14.133/2021, art. 156, IV", "observacoes": "", "inicio": "06/06/2025", "fim": "05/06/2027"}
+            "fundamento": "LEI 14133 - ART. 156, IV - DECLARAÇÃO DE INIDONEIDADE", "observacoes": "", "inicio": "06/06/2025", "fim": "05/06/2027"}
     assert alcanca_federal(base)
-    assert not alcanca_federal({**base, "fundamento": "Lei 9.433/2005 (BA)"})  # GRAFICA 3
+    assert not alcanca_federal({**base, "fundamento": "LEI 9433 (BA) - ART. 186, III - AO CANDIDATO"})  # GRAFICA 3
     assert not alcanca_federal({**base, "observacoes": "EFEITOS NO ÂMBITO DO ESTADO DA BAHIA"})
     assert not alcanca_federal({**base, "abrangencia": "Na Esfera e no Poder do órgão sancionador"})
     assert posterior({"sancao": base, "ano_emenda": "2026", "convenios": []})            # Lafaeng

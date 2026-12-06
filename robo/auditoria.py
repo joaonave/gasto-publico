@@ -637,10 +637,12 @@ def conferir_sancao(post):
         if re.sub(r"\D", "", col(ln, "CPF OU CNPJ")) != cnpj_s or "inidoneidade" not in col(ln, "CATEGORIA").lower():
             continue
         ini, fim, cat = dt(col(ln, "DATA INÍCIO")), dt(col(ln, "DATA FINAL")), col(ln, "CATEGORIA").lower()
-        fund = re.sub(r"(?<=\d)\.(?=\d)", "", col(ln, "FUNDAMENTA").upper())
-        fund_ok = any(re.search(rf"\b{l}\b", fund) and re.search(rf"ART\w*\W{{0,4}}{ar}\b", fund) and
-                      (not ic or re.search(rf"\b{ic}\b", fund))
-                      for l, ar, ic in (("14133", "156", "IV"), ("8666", "87", "IV"), ("13019", "73", "III"), ("8443", "46", "")))
+        cab = re.split(r"\s-\s", col(ln, "FUNDAMENTA").upper(), maxsplit=2)  # [lei, "ART. x, inc", texto...]
+        lei = "13019" if "PARCERIAS" in cab[0] else re.sub(r"\D", "", cab[0].split("(")[0])
+        art_inc = re.match(r"ART\.?\s*(\d+)\s*,?\s*([IVX ,]*)$", cab[1].strip()) if len(cab) > 1 else None
+        fund_ok = bool(art_inc) and any(
+            lei == l and art_inc.group(1) == ar and (not ic or ic in [x.strip() for x in art_inc.group(2).split(",")])
+            for l, ar, ic in (("14133", "156", "IV"), ("8666", "87", "IV"), ("13019", "73", "III"), ("8443", "46", "")))
         ok = (col(ln, "ABRAG").startswith("Todas as Esferas") and fund_ok
               and not re.search(r"[aâ]mbito|efeitos? n[oa]|liminar|suspens|decis[aã]o judicial", col(ln, "OBSERVA"), re.I)
               and ini and ini <= ini_mes and ((fim and fim >= fim_mes) or (not fim and "com prazo" not in cat)))

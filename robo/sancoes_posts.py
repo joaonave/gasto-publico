@@ -53,15 +53,23 @@ def _d(t):
         return None
 
 
+_FUND = re.compile(r"^\s*(?:LEI\s+(\d+)(?:\s*\([A-Z]{2}\))?|(ESTABELECE O REGIME JURIDICO DAS PARCERIAS)[^-]*)"
+                   r"\s*-\s*ART\.?\s*(\d+)\s*(?:,\s*([IVX][IVX ,]*?))?\s*-")
+FUND_OK = {("14133", "156"): "IV", ("8666", "87"): "IV", ("13019", "73"): "III", ("8443", "46"): None}
+
+
 def fundamento_ok(f):
-    """Lista fechada de fundamentos cuja inidoneidade alcança a esfera federal."""
-    t = re.sub(r"(?<=\d)\.(?=\d)", "", _sa(f))  # 14.133 -> 14133, mantém espaços
-    regras = [("14133", "156", "IV"), ("8666", "87", "IV"), ("13019", "73", "III"), ("8443", "46", None)]
-    for lei, art, inc in regras:
-        if re.search(rf"\b{lei}\b", t) and re.search(rf"ART\w*\W{{0,4}}{art}\b", t) and \
-                (inc is None or re.search(rf"\b{inc}\b", t)):
-            return True
-    return False
+    """Só o cabeçalho "LEI n - ART. x, inciso -" conta (o texto da lei que vem depois cita outros incisos).
+    A Lei 13.019 aparece no CEIS pela ementa ("Estabelece o regime jurídico das parcerias...")."""
+    m = _FUND.match(_sa(f))
+    if not m:
+        return False
+    lei = "13019" if m.group(2) else m.group(1)
+    inc_exigido = FUND_OK.get((lei, m.group(3)), False)
+    if inc_exigido is False:
+        return False
+    incisos = {x.strip() for x in (m.group(4) or "").split(",") if x.strip()}
+    return inc_exigido is None or inc_exigido in incisos
 
 
 def alcanca_federal(s):
