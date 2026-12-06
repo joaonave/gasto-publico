@@ -19,11 +19,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: |
+      - env:
+          BUFFER_KEY: ${{ secrets.BUFFER_KEY }}
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           mkdir -p dados/diag
-          (python -u -c "from robo import formato2; formato2.rodar()" 2>&1 | tee dados/diag/formato2.log) || true
+          COD=$(grep -oP 'publicar \K\d{7}' dados/formato2.txt || true)
+          (python -u -c "from robo import formato2; formato2.rodar(); import sys; c='$COD'; c and formato2.publicar(c)" 2>&1 | tee dados/diag/formato2.log) || true
       - if: always()
         run: |
           git add dados && git commit -m "Formato 2 - relatório" && git pull --rebase --autostash -X theirs origin main && git push || true

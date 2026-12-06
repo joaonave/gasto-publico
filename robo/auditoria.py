@@ -493,6 +493,77 @@ def conferir_fio(texto, uf):
     return out
 
 
+_F2 = re.compile(r"IMPOSTO CAIU (\d+)%, EMENDAS SUBIRAM (.+?)\n")
+
+
+def _f2_mi(rotulo, texto):
+    m = re.search(rf"{rotulo}: R\$ ([\d.,]+) mi(?: \(média 22-23\))? → R\$ ([\d.,]+) mi", texto)
+    return (float(m.group(1).replace(".", "").replace(",", ".")), float(m.group(2).replace(".", "").replace(",", "."))) if m else None
+
+
+def conferir_formato2(post):
+    """Recalcula do zero, com código próprio e dado baixado agora: Siconfi (DCA I-C) e Portal (emendas por
+    favorecido). Confere cada número exibido (±R$ 0,1 mi), a manchete feita com esses números, a lista de fim
+    de obra e a ausência de ligação causal."""
+    texto = post.get("texto") or ""
+    m = _F2.search(texto)
+    if not m:
+        return []
+    cod = post.get("formato2_cod")
+    out = []
+    fora = json.loads((RAIZ / "dados" / "formato2_fora.json").read_text(encoding="utf-8"))
+    if not cod or cod in fora:
+        return [("segurar", "formato 2 sem código da cidade ou cidade na lista de fim de obra")]
+    if re.search(r"\b(porque|por isso|em troca|compens\w*|gra[çc]as|devido)\b", texto, re.IGNORECASE):
+        out.append(("segurar", "formato 2 liga imposto e emenda (causalidade)"))
+    ipca = {2023: 4.62, 2024: 4.83, 2025: 4.26}
+    fat = {a: __import__('math').prod(1 + ipca[b] / 100 for b in range(a + 1, 2026)) for a in (2022, 2023, 2025)}
+    api = "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca"
+    trib, iss = {}, {}
+    for ano in (2022, 2023, 2025):
+        try:
+            itens = requests.get(api, params={"an_exercicio": ano, "no_anexo": "DCA-Anexo I-C", "id_ente": cod},
+                                 timeout=90).json()["items"]
+        except Exception as e:  # noqa: BLE001
+            return [("segurar", f"formato 2: Siconfi indisponível ({e})")]
+        sinal = lambda i: 1 if i["coluna"] == "Receitas Brutas Realizadas" else -1 if i["coluna"] in (  # noqa: E731
+            "Deduções - FUNDEB", "Outras Deduções da Receita") else 0
+        trib[ano] = sum(sinal(i) * float(i["valor"] or 0) for i in itens if i["cod_conta"] == "RO1.1.0.0.00.0.0")
+        cand = {}
+        for i in itens:
+            if i["cod_conta"].startswith("RO1.1.") and re.search(r"Impostos? sobre Servi[çc]os", i.get("conta") or "", re.I):
+                cand[i["cod_conta"]] = cand.get(i["cod_conta"], 0) + sinal(i) * float(i["valor"] or 0)
+        iss[ano] = cand[min(cand, key=lambda c: len(c.rstrip("0.")))] if cand else 0
+    base = lambda d: (d[2022] * fat[2022] + d[2023] * fat[2023]) / 2 / 1e6  # noqa: E731
+    from .emendas_portal import baixar, esfera
+    alvo = _n(post.get("formato2_nome") or "")
+    em = defaultdict(float)
+    for r in baixar():
+        if esfera(r.get("natureza")) != "municipal" or not r.get("pago"):
+            continue
+        am = str(r.get("ano") or "")
+        if am[:4] in ("2022", "2023", "2025") and _n(r.get("municipio")) == alvo and r.get("uf") == post.get("formato2_uf"):
+            em[int(am[:4])] += r["pago"]
+    esperado = {"Arrecadação própria": (base(trib), trib[2025] / 1e6), "Impostos": (base(trib), trib[2025] / 1e6),
+                "ISS": (base(iss), iss[2025] / 1e6),
+                "Emendas": ((em[2022] * fat[2022] + em[2023] * fat[2023]) / 2 / 1e6, em[2025] / 1e6)}
+    for rot, (b, a) in esperado.items():
+        vis = _f2_mi(rot, texto)
+        if vis and (abs(vis[0] - b) > 0.1 or abs(vis[1] - a) > 0.1):
+            out.append(("segurar", f"formato 2: {rot} no post {vis}, recalculado ({b:.2f}, {a:.2f})"))
+    t = _f2_mi("Arrecadação própria", texto) or _f2_mi("Impostos", texto)
+    if t and int(m.group(1)) != round(100 * (1 - t[1] / t[0])):
+        out.append(("segurar", "formato 2: % da manchete não bate com os números do post"))
+    e = _f2_mi("Emendas", texto)
+    if e and "VEZES" in m.group(2):
+        k = int(re.search(r"\d+", m.group(2)).group())
+        r = e[1] / e[0]
+        ok = (k - 0.5 <= r < k) if "QUASE" in m.group(2) else (k < r < k + 0.5) if "MAIS DE" in m.group(2) else abs(r - k) < 0.05
+        if not ok:
+            out.append(("segurar", f"formato 2: '{m.group(2)}' não bate com {e}"))
+    return out
+
+
 def conferir(post, acervo_shows=None):
     out = []
     if re.search(r"Â|â€|Ã[§£©¡³\xad\xba\xaa‡ƒ‰]", post.get("corpo_sem_link") or post.get("texto") or ""):
@@ -506,6 +577,7 @@ def conferir(post, acervo_shows=None):
     if _LINK.search(post.get("link") or ""):
         out += conferir_contrato(post, acervo_shows)
     out += conferir_pix(post)
+    out += conferir_formato2(post)
     return out
 
 

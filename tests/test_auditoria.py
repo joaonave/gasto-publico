@@ -83,3 +83,14 @@ def test_joias_em_servico_longo_segura(monkeypatch):
     post = {"corpo_sem_link": "CONTRATO DE R$ 60 MIL DA PREFEITURA DE SANTO ANTONIO DA PLATINA (PR) INCLUI JOIAS",
             "link": link}
     assert _segura(post)
+
+
+def test_formato2_auditor_bate_manchete_com_numeros(monkeypatch):
+    from robo import auditoria
+    txt = ("IGARAPÉ-AÇU (PA): IMPOSTO CAIU 24%, EMENDAS SUBIRAM QUASE 14 VEZES\n\n"
+           "Arrecadação própria: R$ 6,3 mi (média 22-23) → R$ 4,8 mi em 2025\nISS: R$ 3,0 mi → R$ 2,0 mi\n"
+           "Emendas: R$ 0,7 mi → R$ 9,7 mi\n\nCorrigido pelo IPCA. Siconfi e Portal da Transparência.\n#GastoPublico")
+    assert auditoria._f2_mi("Emendas", txt) == (0.7, 9.7)
+    assert auditoria._f2_mi("Arrecadação própria", txt) == (6.3, 4.8)
+    assert auditoria.conferir_formato2({"texto": txt, "formato2_cod": "4117305"})[0][0] == "segurar"  # fim de obra
+    assert auditoria.conferir_formato2({"texto": "outro post"}) == []

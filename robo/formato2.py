@@ -116,10 +116,13 @@ def vezes(base, agora):
 def post(c, nome, uf, show=None):
     """Lado a lado, sem ligar uma coisa à outra. Mesmo período (média 22-23 → 2025) e mesma correção nos dois."""
     m = IMPOSTOS[c["motor"]]
-    sobe = vezes(c["emendas_base"], c["emendas_2025"])
+    # porcentagem e "x vezes" saem dos números EXIBIDOS (arredondados): o leitor refaz a conta com eles
+    r1 = lambda v: round(v / 1e5) / 10  # noqa: E731
+    queda = round(100 * (1 - r1(c["trib_2025"]) / r1(c["trib_base"])))
+    sobe = vezes(r1(c["emendas_base"]), r1(c["emendas_2025"]))
     sobe = f"SUBIRAM {sobe}" if "VEZES" in sobe else f"SUBIRAM {sobe}"
     rotulo = "Impostos" if show else "Arrecadação própria"
-    t = (f"{nome.upper()} ({uf}): IMPOSTO CAIU {round(100 * c['queda'])}%, EMENDAS {sobe}\n\n"
+    t = (f"{nome.upper()} ({uf}): IMPOSTO CAIU {queda}%, EMENDAS {sobe}\n\n"
          f"{rotulo}: {_mi(c['trib_base'])} (média 22-23) → {_mi(c['trib_2025'])} em 2025\n"
          f"{m}: {_mi(c['motor_base'])} → {_mi(c['motor_2025'])}\n"
          f"Emendas: {_mi(c['emendas_base'])} → {_mi(c['emendas_2025'])}\n")
@@ -233,8 +236,14 @@ def rodar():
               f"e >= R$ 1 mi em 2025: {len(sobe)}",
               "- os dois lados: média 2022-23 → 2025, ambos corrigidos pelo IPCA", ""]
     aprovados, tabela, saida = [], [], {}
+    try:
+        from . import siconfi
+        acento = {str(e["cod_ibge"]): e["ente"] for e in siconfi._get("entes")}
+    except Exception:  # noqa: BLE001
+        acento = {}
     for c in sobe:
         nome, uf = nomes.get(c["cod"], ("?", "?"))
+        nome = acento.get(c["cod"], nome)
         contas = contas_imposto(c["cod"], c["motor"])
         rc = reclassificou(contas)
         shows = shows_da_cidade(c["cod"])
@@ -256,11 +265,12 @@ def rodar():
             dt = str(f.get("data_assinatura") or "")  # dd/mm/aaaa: data do CONTRATO, não do show
             show = {"artista": f["artista"], "valor_manchete": f["valor_manchete"],
                     "data_curta": f"contrato {dt[:6]}{dt[8:10]}" if len(dt) == 10 else "contrato 2026"}
-        t = montar_post(c, nome.title(), uf, show)
+        t = montar_post(c, nome, uf, None)  # show segurado (decisão do João, 06/12)
         erros = checar_post(t)
         linhas += ["", "```", t, "```", f"QA: {erros or 'ok'} ({len(t)} caracteres)", ""]
         if not erros:
-            aprovados.append({**c, "nome": nome, "uf": uf, "texto": t, "com_show": "Show:" in t})
+            aprovados.append({**c, "nome": nome, "uf": uf, "texto": t, "com_show": "Show:" in t,
+                              "contas": {str(a): d for a, d in contas.items()}})
             tabela.append((f"{nome.title()} ({uf})", round(100 * c["queda"]), IMPOSTOS[c["motor"]],
                            c["emendas_base"], c["emendas_2025"]))
     if tabela:
@@ -277,3 +287,28 @@ def rodar():
     (RAIZ / "dados" / "formato2.json").write_text(json.dumps(saida, ensure_ascii=False, indent=1), encoding="utf-8")
     (DIAG / "formato2.md").write_text("\n".join(linhas) + "\n", encoding="utf-8")
     print(f"Formato 2: {len(cs)} quedas; {len(sobe)} com emendas subindo; {len(aprovados)} aprovados", flush=True)
+
+
+def publicar(cod):
+    """Publica UMA cidade aprovada pelo João: só se o auditor independente bater os números agora."""
+    from . import auditoria, publicar as pub
+    d = json.loads((RAIZ / "dados" / "formato2.json").read_text(encoding="utf-8"))
+    fora = json.loads((RAIZ / "dados" / "formato2_fora.json").read_text(encoding="utf-8"))
+    feitos_arq = RAIZ / "dados" / "formato2_publicados.json"
+    feitos = json.loads(feitos_arq.read_text(encoding="utf-8")) if feitos_arq.exists() else {}
+    p = next((x for x in d["posts"] if x["cod"] == str(cod)), None)
+    if not p or str(cod) in fora or str(cod) in feitos:
+        print(f"Formato 2 {cod}: não publicado (não aprovado no QA, na lista de fim de obra ou já publicado)")
+        return
+    post = {"texto": p["texto"], "corpo_sem_link": p["texto"], "link": "https://portaldatransparencia.gov.br/emendas",
+            "variante_link": None, "card": None, "formato2_cod": str(cod),
+            "formato2_nome": p["nome"], "formato2_uf": p["uf"]}
+    prob = auditoria.conferir_formato2(post)
+    if prob:
+        print(f"Formato 2 {cod}: AUDITORIA SEGUROU: {prob}")
+        return
+    res = pub.agendar([post])
+    print(f"Formato 2 {cod}: {res}")
+    if res and res[0][1].startswith("agendado"):
+        feitos[str(cod)] = {"texto": p["texto"], "resultado": res[0][1]}
+        feitos_arq.write_text(json.dumps(feitos, ensure_ascii=False, indent=1), encoding="utf-8")
