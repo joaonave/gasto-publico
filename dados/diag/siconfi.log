@@ -1,15 +1,24 @@
 entes municipais: 5570
-Siconfi 2025: 5399 com dado, 53 sem DCA, 118 com erro
-  (757s)
-Siconfi 2024: 5315 com dado, 22 sem DCA, 233 com erro
-  (884s)
-Siconfi 2023: 5369 com dado, 15 sem DCA, 186 com erro
-  (885s)
-Siconfi 2022: 5368 com dado, 13 sem DCA, 189 com erro
-  (890s)
-Siconfi 2021: 5407 com dado, 7 sem DCA, 156 com erro
-  (846s)
-Siconfi 2020: 5425 com dado, 11 sem DCA, 134 com erro
-  (826s)
-Siconfi 2019: 5389 com dado, 16 sem DCA, 165 com erro
-  (869s)
+Siconfi 2025: 5287 com dado, 50 sem DCA, 233 com erro
+Siconfi 2025: refeitas 233 consultas com erro; ainda com erro: 1
+  (800s)
+Siconfi 2024: refeitas 233 consultas com erro; ainda com erro: 0
+  (317s)
+Siconfi 2023: refeitas 186 consultas com erro; ainda com erro: 0
+  (253s)
+Siconfi 2022: refeitas 189 consultas com erro; ainda com erro: 0
+  (256s)
+Siconfi 2021: 5289 com dado, 8 sem DCA, 273 com erro
+Siconfi 2021: refeitas 273 consultas com erro; ainda com erro: 2
+  (991s)
+Siconfi 2020: 5283 com dado, 11 sem DCA, 276 com erro
+Siconfi 2020: refeitas 276 consultas com erro; ainda com erro: 1
+  (904s)
+Siconfi 2019: 5273 com dado, 13 sem DCA, 284 com erro
+Siconfi 2019: refeitas 284 consultas com erro; ainda com erro: 1
+  (909s)
+error: The following untracked working tree files would be overwritten by checkout:
+	dados/diag/siconfi.log
+Please move or remove them before you switch branches.
+Aborting
+error: could not detach HEAD
