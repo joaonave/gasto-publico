@@ -1,9 +1,2 @@
-CEIS 20261204: carregado
-CNEP 20261204: carregado
-  convênios: EmendasParlamentares_Convenios.csv cód=Código da Emenda data=Data Publicação Convênio convenente=Convenente; colunas=['Código da Emenda', 'Código Função', 'Nome Função', 'Código Subfunção', 'Nome Subfunção', 'Localidade do gasto', 'Tipo de Emenda', 'Data Publicação Convênio', 'Convenente', 'Objeto Convênio', 'Número Convênio', 'Valor Convênio']
-  arquivos no zip: ['EmendasParlamentares.csv', 'EmendasParlamentares_Convenios.csv', 'EmendasParlamentares_Parcerias.csv', 'EmendasParlamentares_PlanodeTrabalhoParcerias.csv', 'EmendasParlamentares_PlanodeTrabalhoTransferenciasEspeciais.csv', 'EmendasParlamentares_PorFavorecido.csv']
-  usando: EmendasParlamentares_PorFavorecido.csv
-  colunas emendas: ['Código da Emenda', 'Código do Autor da Emenda', 'Nome do Autor da Emenda', 'Número da emenda', 'Tipo de Emenda', 'Ano/Mês', 'Código do Favorecido', 'Favorecido', 'Natureza Jurídica', 'Tipo Favorecido', 'UF Favorecido', 'Município Favorecido', 'Valor Recebido']
-  mapeamento: {'codigo': 'Código da Emenda', 'ano': 'Ano/Mês', 'tipo': 'Tipo de Emenda', 'autor': 'Nome do Autor da Emenda', 'municipio': 'Município Favorecido', 'uf': 'UF Favorecido', 'localidade': None, 'funcao': None, 'pago': 'Valor Recebido', 'favorecido': 'Favorecido', 'cod_favorecido': 'Código do Favorecido', 'empenhado': None, 'natureza': 'Natureza Jurídica', 'tipo_favorecido': 'Tipo Favorecido'}
-  emendas no arquivo: 840295
-Sanções: 16468 registros PJ; achados vigentes na data: 927
+Despesa 2025, rodada 1: 591 refeitas; restam 27 com erro
+Despesa 2025, rodada 2: 27 refeitas; restam 0 com erro
