@@ -15,7 +15,10 @@ CKAN = "https://www.tesourotransparente.gov.br/ckan/api/3/action/package_show?id
 def rodar():
     import openpyxl
     pkg = requests.get(CKAN, timeout=60).json()["result"]
-    recs = sorted(pkg["resources"], key=lambda r: r.get("last_modified") or r.get("created") or "", reverse=True)
+    def edicao(r):  # data da edição está no nome ("... - 01/09/2026"); last_modified engana (republicações)
+        m = re.search(r"(\d{2})/(\d{2})/(\d{4})", r.get("name") or "")
+        return f"{m.group(3)}{m.group(2)}{m.group(1)}" if m else "0"
+    recs = sorted(pkg["resources"], key=edicao, reverse=True)
     print("recursos:", [(r["name"], r.get("format"), r.get("last_modified") or r.get("created")) for r in recs][:10])
     r = next(x for x in recs if (x.get("format") or "").lower() in ("xlsx", "xls", "csv"))
     raw = requests.get(r["url"], timeout=300).content
@@ -27,8 +30,13 @@ def rodar():
     else:
         wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
         linhas = [list(l) for l in wb.worksheets[0].iter_rows(values_only=True)]
+    print("primeiras linhas:")
+    for ln in linhas[:8]:
+        print("  ", [str(c)[:25] for c in ln])
     for k, ln in enumerate(linhas):
         cab = [str(c or "").strip().upper() for c in ln]
+        if any(re.fullmatch(r"\d{7}", c) for c in cab):
+            break  # chegou nos dados sem achar cabeçalho
         if any("IBGE" in c or c.startswith("COD") for c in cab) and any("CAPAG" in c for c in cab):
             cab_txt, ini = cab, k + 1
             break
