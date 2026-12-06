@@ -122,3 +122,48 @@ def comentario(f, d, populacao=None, hom=None, anos_hom=""):
     if populacao:
         linhas.append(f"População: {populacao:,}".replace(",", ".") + " (IBGE)")
     return "\n".join(linhas) if len(linhas) > 1 else ""
+
+
+def _sidra_todos(caminho):
+    """Uma chamada para os 5.570 municípios (n6/all). Soma as categorias pedidas por município."""
+    r = requests.get(SIDRA + caminho.replace("/n6/{cod}", "/n6/all"), timeout=600)
+    r.raise_for_status()
+    linhas = r.json()[1:]
+    out = {}
+    for l in linhas:
+        v = _num(l["V"])
+        if v is not None:
+            out[l["D1C"]] = round(out.get(l["D1C"], 0) + v, 2)
+    return out
+
+
+def preencher_tudo(arq=None):
+    """Censo 2022 (água, esgoto, precário) e IDHM para TODAS as cidades, no mesmo cache que os posts usam.
+    QA: as cidades que já estavam no cache (buscadas uma a uma) têm de bater com a busca em lote."""
+    from pathlib import Path as _P
+    raiz = _P(__file__).resolve().parent.parent
+    arq = arq or raiz / "dados" / "municipios.json"
+    m = Municipios(arq)
+    lote = {k: _sidra_todos(c) for k, c in (("agua", AGUA), ("esgoto", ESGOTO), ("precario", PRECARIO))}
+    idhm = json.loads((raiz / "dados" / "indicadores" / "idhm.json").read_text(encoding="utf-8"))["idhm"]
+    diverg, novos = [], 0
+    for chave, d in lote.items():
+        for cod, v in d.items():
+            antigo = m.cache.get(cod, {}).get(chave)
+            if antigo is not None and abs(antigo - v) > 0.05:
+                diverg.append((cod, chave, antigo, v))
+    if diverg:
+        print(f"QA FALHOU: {len(diverg)} divergências entre busca individual e em lote, ex.: {diverg[:5]}. Nada gravado.")
+        return False
+    for cod in set().union(*lote.values()):
+        c = m.cache.setdefault(cod, {})
+        novos += "esgoto" not in c
+        for chave in lote:
+            if cod in lote[chave] and 0 <= lote[chave][cod] <= 100.5:
+                c[chave] = lote[chave][cod]
+        if "idhm" not in c and idhm.get(cod):
+            c["idhm"] = idhm[cod]
+    m.salvar()
+    print(f"Saneamento Censo 2022: {len(m.cache)} cidades no cache ({novos} novas); "
+          + ", ".join(f"{k}: {len(v)}" for k, v in lote.items()) + "; QA: 0 divergências", flush=True)
+    return True
