@@ -26,8 +26,8 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           mkdir -p dados/diag
           COD=$(grep -oP 'publicar \K\d{7}' dados/formato2.txt || true)
-          ISS=$(grep -oP 'iss \K\d{7}' dados/formato2.txt || true)
-          if [ -n "$ISS" ]; then python -u -c "from robo import formato2; formato2.iss_mensal('$ISS')" 2>&1 | tee dados/diag/formato2_iss.log; fi
+          ISS=$(grep -oP 'iss \K[\d,]+' dados/formato2.txt || true)
+          if [ -n "$ISS" ]; then python -u -c "from robo import formato2; formato2.iss_mensal_varios('$ISS')" 2>&1 | tee dados/diag/formato2_iss.log; fi
           [ -n "$ISS" ] && [ -z "$COD" ] || (python -u -c "from robo import formato2; formato2.rodar(); import sys; c='$COD'; c and formato2.publicar(c)" 2>&1 | tee dados/diag/formato2.log) || true
       - if: always()
         run: |

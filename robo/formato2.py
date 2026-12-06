@@ -314,6 +314,11 @@ def publicar(cod):
         feitos_arq.write_text(json.dumps(feitos, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def iss_mensal_varios(cods):
+    for c in cods.split(","):
+        iss_mensal(c)
+
+
 def iss_mensal(cod):
     """ISS mês a mês (RREO Anexo 3, 6º bimestre, 12 meses) de 2022 a 2025: degrau num mês = fim de obra;
     queda contínua = outra coisa. Saída em dados/diag/formato2_iss_{cod}.md."""
@@ -338,7 +343,8 @@ def iss_mensal(cod):
             col = i.get("coluna") or ""
             if re.search(r"<MR|MR-|\d{2}/\d{4}|Mês", col) or col.startswith("<"):
                 meses[col] = meses.get(col, 0) + float(i.get("valor") or 0)
-        linhas.append(f"- {ano}: " + "; ".join(f"{k} {v / 1e3:,.0f} mil" for k, v in meses.items())
+        linhas.append(f"- {ano} (contas: {sorted({i.get('conta') for i in iss})}; total {sum(meses.values()) / 1e6:.2f} mi): "
+                      + "; ".join(f"{k} {v / 1e3:,.0f} mil" for k, v in meses.items())
                       if meses else f"- {ano}: {len(itens)} itens; anexos/contas: "
                       f"{sorted({(i.get('anexo'), i.get('conta')) for i in itens})[:12]}; colunas ISS {sorted({i.get('coluna') for i in iss})[:15]}")
     (DIAG / f"formato2_iss_{cod}.md").write_text("\n".join(linhas) + "\n", encoding="utf-8")
