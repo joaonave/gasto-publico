@@ -6,14 +6,13 @@ Histórico do canal usado no rodízio: /home/runner/work/gasto-publico/historico
 Registros por motivo (a soma fecha com o total):
 - não é inidoneidade: 592
 - abaixo de R$ 50 mil: 40
-- contrato/convênio anterior à sanção ou PNCP indisponível: 11
-- não alcança a esfera federal (abrangência/fundamento/observação): 1
+- contrato/convênio anterior à sanção ou PNCP indisponível: 12
 - pagamento fora de 2026: 267
 - aprovados (registros): 6
 - TOTAL de registros: 917
 
 ## INSTITUTO CHRISTIANE ANDRADE 28930252000139 | Comissão do Esporte (—) | emenda 202550060001
-verificador: ['passa de 280 caracteres (362)'] | auditoria: ['sanção: órgão no post (Fundo Municipal de Assistência Social de Nova Iguaçu (RJ)) ≠ CEIS (INSTITUTO CHRISTIANE ANDRADE - CHRISAN)'] | 362 caracteres
+verificador: ['passa de 280 caracteres (362)'] | auditoria: ok | 362 caracteres
 ```
 EMENDA DE 2025 PAGOU R$ 5,4 MI A ENTIDADE COM SANÇÃO NO CEIS
 
