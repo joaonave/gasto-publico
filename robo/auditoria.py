@@ -693,7 +693,8 @@ def conferir_sancao(post):
     sancao = next((ln for ln in boas if col(ln, "DATA INÍCIO") == ini_p and col(ln, "DATA FINAL") == fim_p), None)
     if not sancao:
         return out + [("segurar", f"sanção: período no post ({ini_p}–{fim_p or 'sem prazo'}) não bate com o CEIS")]
-    org = col(sancao, "ÓRGÃO SANCIONADOR") or col(sancao, "ORGAO SANCIONADOR")
+    # coluna exata: há também "NOME INFORMADO PELO ÓRGÃO SANCIONADOR" (nome da empresa), que casava por trecho
+    org = (sancao.get("ÓRGÃO SANCIONADOR") or "").strip()
     siglas = {"CONTROLADORIA GERAL DA UNIAO": "CGU", "TRIBUNAL DE CONTAS DA UNIAO": "TCU",
               "MINISTERIO PUBLICO DA UNIAO": "MPU", "DEPARTAMENTO NACIONAL DE INFRAESTRUTURA DE TRANSPORTES": "DNIT"}
     aceitos = {_aud_norm(org), _aud_norm(siglas.get(_aud_norm(org), ""))}

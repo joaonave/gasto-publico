@@ -134,3 +134,9 @@ def test_vigencia_mes_inteiro_e_prazo_vazio():
     assert not vigente({**s, "fim": ""}, date(2026, 2, 1), date(2026, 2, 28))  # com prazo e fim vazio
     assert vigente({**s, "fim": "", "categoria": "Declaração de Inidoneidade sem prazo determinado"},
                    date(2026, 2, 1), date(2026, 2, 28))
+
+
+def test_auditor_orgao_coluna_exata():
+    import inspect
+    from robo import auditoria
+    assert 'sancao.get("ÓRGÃO SANCIONADOR")' in inspect.getsource(auditoria.conferir_sancao)
