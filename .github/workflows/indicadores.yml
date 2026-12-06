@@ -22,4 +22,4 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dados/indicadores dados/diag/indicadores.log 2>/dev/null; git commit -m "Séries de indicadores" && git pull --rebase --autostash -X theirs origin main && git push
+          git add dados/diag/indicadores.log; [ -d dados/indicadores ] && git add dados/indicadores; git commit -m "Séries de indicadores" && git pull --rebase --autostash -X theirs origin main && git push

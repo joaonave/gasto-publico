@@ -28,4 +28,4 @@ jobs:
           python -u -m robo.siconfi 2019 2025 --commit 2>&1 | tee dados/diag/siconfi.log || true
       - if: always()
         run: |
-          git add dados/diag/siconfi.log dados/siconfi 2>/dev/null; git commit -m "Siconfi: log" && git pull --rebase --autostash -X theirs origin main && git push || true
+          git add dados/diag/siconfi.log; [ -d dados/siconfi ] && git add dados/siconfi; git commit -m "Siconfi: log" && git pull --rebase --autostash -X theirs origin main && git push || true

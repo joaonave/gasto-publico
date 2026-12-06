@@ -11,7 +11,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 def _siconfi(out):
     out += ["## Siconfi (receitas das prefeituras)", ""]
     pasta = RAIZ / "dados" / "siconfi"
-    anos = sorted(p.stem for p in pasta.glob("*.json")) if pasta.exists() else []
+    anos = sorted(p.stem for p in pasta.glob("[0-9]*.json")) if pasta.exists() else []
     if not anos:
         out.append("- sem dados ainda")
         return
@@ -31,6 +31,37 @@ def _siconfi(out):
             out.append(f"  - receita total dobrou ou caiu à metade vs {int(ano) - 1} (nominal): {len(saltos)} prefeituras "
                        f"→ fora dos posts até conferir; ex.: {saltos[:5]}")
         prev = dados
+    ruins = siconfi_implausiveis()
+    (pasta / "implausiveis.json").write_text(json.dumps(ruins), encoding="utf-8")
+    out.append(f"- valores implausíveis (receita > 3x ou < 1/3 da própria mediana): {len(ruins)} prefeitura-ano, gravados "
+               f"em dados/siconfi/implausiveis.json e excluídos; ex.: {ruins[:6]}")
+    limpo = {}
+    for arq in sorted(pasta.glob("[0-9]*.json")):
+        d = json.loads(arq.read_text(encoding="utf-8"))["dados"]
+        fora = {c for c, a, _ in ruins if a == arq.stem}
+        limpo[arq.stem] = sum(v["total"] for c, v in d.items() if v and "erro" not in v and c not in fora)
+    out.append("- total Brasil sem implausíveis: " + ", ".join(f"{a}: R$ {v / 1e9:,.0f} bi".replace(",", ".")
+                                                             for a, v in limpo.items()))
+
+
+def siconfi_implausiveis():
+    """(cod, ano) cuja receita total é > 3x ou < 1/3 da mediana dos OUTROS anos da mesma prefeitura: erro de
+    declaração na fonte (ex.: São João de Meriti-RJ declarou R$ 365 bi em 2023). Fica fora de qualquer post."""
+    pasta = RAIZ / "dados" / "siconfi"
+    por = {}
+    for arq in sorted(pasta.glob("[0-9]*.json")):
+        for c, v in json.loads(arq.read_text(encoding="utf-8"))["dados"].items():
+            if v and "erro" not in v and v["total"] > 0:
+                por.setdefault(c, {})[arq.stem] = v["total"]
+    ruins = []
+    for c, anos in por.items():
+        for a, v in anos.items():
+            outros = [x for b, x in anos.items() if b != a]
+            if len(outros) >= 3:
+                med = statistics.median(outros)
+                if v > 3 * med or v < med / 3:
+                    ruins.append((c, a, round(v / med, 2)))
+    return ruins
 
 
 def _tse(out):

@@ -56,8 +56,15 @@ def homicidios(anos):
                     ftp.retrbinary(f"RETR {nome}", buf.write)
                 except ftplib.error_perm:
                     incompleto = True  # ano sem arquivo final de alguma UF: fica de fora inteiro
-                    print(f"  {nome}: não existe (ano não fechado)")
+                    print(f"  {nome}: não existe (ano não fechado)", flush=True)
                     break
+                except Exception as e:  # noqa: BLE001  conexão caiu: reconecta e tenta 1 vez
+                    print(f"  {nome}: {type(e).__name__} {e}; reconectando", flush=True)
+                    ftp = ftplib.FTP("ftp.datasus.gov.br", timeout=120)
+                    ftp.login()
+                    ftp.cwd("/dissemin/publicos/SIM/CID10/DORES")
+                    buf = io.BytesIO()
+                    ftp.retrbinary(f"RETR {nome}", buf.write)
                 dbc.write_bytes(buf.getvalue())
                 dbc2dbf(str(dbc), str(dbf))
                 for r in DBF(str(dbf), encoding="latin-1", load=False):
@@ -76,6 +83,8 @@ def homicidios(anos):
 
 
 if __name__ == "__main__":
+    import traceback
+    sys.excepthook = lambda *e: traceback.print_exception(*e, file=sys.stdout)
     a, b = (int(x) for x in (sys.argv[1:3] if len(sys.argv) > 2 else (2015, 2024)))
     anos = list(range(a, b + 1))
     serie, faltou = homicidios(anos)
