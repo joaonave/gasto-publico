@@ -448,6 +448,8 @@ def conferir_shows_consolidados(post):
 
 def conferir(post, acervo_shows=None):
     out = []
+    if re.search(r"Â|â€|Ã[§£©¡³\xad\xba\xaa‡ƒ‰]", post.get("corpo_sem_link") or post.get("texto") or ""):
+        out.append(("segurar", "texto com acento quebrado (encoding)"))
     out += conferir_shows_consolidados(post)
     out += conferir_consolidado(post)
     out += conferir_area(post)

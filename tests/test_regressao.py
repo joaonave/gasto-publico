@@ -540,3 +540,9 @@ def test_empresa_com_sede_na_cidade_nao_conta_como_prefeitura():
     fatos = {f["tipo"]: f for f in grok.fatos_emendas(linhas, cad, "2026")}
     assert fatos["emenda_municipio"]["valor"] == 1e6
     assert fatos["emenda_favorecido"]["valor"] == 34e6 and "MPM LTDA" in fatos["emenda_favorecido"]["texto"]
+
+
+# 06/12: objeto do PNCP com acento quebrado ("Ana Castelaâ€\x9d") virou "ANA CASTELAÂ" na manchete
+def test_artista_com_acento_quebrado():
+    assert shows.artista("Contratacao de apresentacao musical da cantora Ana Castelaâ€\x9d no dia 12 (doze) de "
+                         "setembro de 2026", "") == "Ana Castela"

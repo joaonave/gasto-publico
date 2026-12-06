@@ -105,14 +105,27 @@ def _limpar_nome(nome):
     nome = " ".join(out).strip(" -–'\"")
     if _sem_acento(nome.split()[0] if nome.split() else "") in ("BANDA", "GRUPO") and len(nome.split()) > 1:
         nome = nome.split(None, 1)[1]  # "BANDA REY VAQUEIRO" → "REY VAQUEIRO"
+    nome = re.sub(r"[^\w)]+$", "", nome).strip()  # sobra de pontuação/acento quebrado no fim
     return "" if _sem_acento(nome) in _NOME_GENERICO else nome
+
+
+_MOJIBAKE = (("â€\x9d", "”"), ("â€œ", "“"), ("â€™", "’"), ("â€˜", "‘"), ("â€“", "–"), ("â€”", "—"), ("â€", "”"),
+             ("Ã§", "ç"), ("Ã£", "ã"), ("Ã©", "é"), ("Ã¡", "á"), ("Ã³", "ó"), ("Ã­", "í"), ("Ãº", "ú"), ("Ãª", "ê"),
+             ("Ã‡", "Ç"), ("Ãƒ", "Ã"), ("Ã‰", "É"), ("Ã\xa0", "à"))
+
+
+def conserta_texto(t):
+    """Texto do PNCP às vezes chega com acento quebrado (UTF-8 lido como Windows-1252: “ vira â€\x9d)."""
+    for ruim, bom in _MOJIBAKE:
+        t = t.replace(ruim, bom)
+    return t
 
 
 def artista(objeto, fornecedor=""):
     """Nome do artista. Ordem: entre aspas logo depois de cantor/banda/artista/show; nomeado após
     "do artista/da banda/do cantor"; nome próprio do fornecedor que aparece inteiro no objeto.
     Vários artistas no mesmo contrato: "" (manchete sem nome)."""
-    obj = objeto or ""
+    obj = conserta_texto(objeto or "")
     if _VARIOS.search(obj):
         return ""
     m = _ASPAS_ARTISTA.search(obj)
