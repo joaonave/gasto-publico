@@ -17,7 +17,20 @@ MESES = "jan fev mar abr mai jun jul ago set out nov dez".split()
 MESES_CAPS = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO",
               "NOVEMBRO", "DEZEMBRO"]
 PROIBIDO = re.compile(r"\b(contratou|ilegal\w*|irregular\w*|fraud\w*|desvi\w*|corrup\w*|propina)\b", re.I)
-SIGLAS = {"Controladoria-Geral da União": "CGU", "Tribunal de Contas da União": "TCU"}
+SIGLAS = {"CONTROLADORIA-GERAL DA UNIAO": "CGU", "CONTROLADORIA-GERAL DA UNIÃO": "CGU",
+          "TRIBUNAL DE CONTAS DA UNIAO": "TCU", "TRIBUNAL DE CONTAS DA UNIÃO": "TCU"}
+ANO_MIN = "202601"  # só pagamento do ano corrente: notícia, não arquivo
+
+
+def _autor(a):
+    a = (a or "").strip()
+    if re.match(r"^COM\.", a, re.I):  # nome oficial da comissão varia ("do Esporte"): não inventar
+        return "comissão (" + re.sub(r"^COM\.\s*", "", a, flags=re.I).title() + ")"
+    a = re.sub(r"^BANCADA\s+DE\s+", "bancada de ", a, flags=re.I)
+    t = a.title()
+    for w in (" De ", " Da ", " Do ", " Das ", " Dos ", " E "):
+        t = t.replace(w, w.lower())
+    return t.replace("Comissão De ", "Comissão de ").replace("Bancada De ", "bancada de ")
 
 
 def cnpj_ok(pago, sancionado):
@@ -38,12 +51,12 @@ def _empresa(nome):
 
 def texto(a):
     s = a["sancao"]
-    orgao = SIGLAS.get(s["orgao"], s["orgao"])
+    orgao = SIGLAS.get((s["orgao"] or "").upper(), s["orgao"])
     am = a["ano_mes"]
     mes, ano = int(am[4:6]), am[:4]
     t = (f"EMPRESA INIDÔNEA RECEBEU {_valor(a['pago'])} DE EMENDA EM {MESES_CAPS[mes - 1]}\n\n"
          f"{_empresa(a['favorecido'])}: inidônea desde {s['inicio']} ({orgao}).\n"
-         f"Pago em {MESES[mes - 1]}/{ano}; emenda de {a['autor'].title()}.\n\n"
+         f"Pago em {MESES[mes - 1]}/{ano}; emenda de {_autor(a['autor'])}.\n\n"
          f"Sanção não anula contrato anterior. Quem paga é o órgão executor da emenda.\n"
          f"CEIS e Portal da Transparência.")
     return t
@@ -66,7 +79,7 @@ def candidatos():
     melhor = {}
     for a in achados:
         s = a["sancao"]
-        if "inidoneidade" not in (s.get("categoria") or "").lower() or a["pago"] < MIN_PAGO:
+        if "inidoneidade" not in (s.get("categoria") or "").lower() or a["pago"] < MIN_PAGO or a["ano_mes"][:6] < ANO_MIN:
             continue
         if not cnpj_ok(a["cnpj"], s["cnpj"]):
             continue

@@ -590,7 +590,7 @@ def conferir_sancao(post):
     import io as _io
     import zipfile
     from datetime import date as _d, timedelta as _td
-    achou = None
+    achou, linhas_ceis = None, []
     for k in range(10):
         dia = (_d.today() - _td(days=k)).strftime("%Y%m%d")
         try:
@@ -602,9 +602,11 @@ def conferir_sancao(post):
             for ln in csv.DictReader(_io.TextIOWrapper(z.open(z.namelist()[0]), encoding="latin-1"), delimiter=";"):
                 if re.sub(r"\D", "", ln.get("CPF OU CNPJ DO SANCIONADO") or "") == cnpj_s and \
                         "inidoneidade" in (ln.get("CATEGORIA DA SANÇÃO") or "").lower():
-                    achou = ln
-                    break
+                    linhas_ceis.append(ln)
             break
+    # a mesma empresa pode ter várias inidoneidades: vale a que o post cita (data "desde")
+    achou = next((ln for ln in linhas_ceis if f"desde {ln.get('DATA INÍCIO SANÇÃO')}" in texto), None) or \
+        (linhas_ceis[0] if linhas_ceis else None)
     if not achou:
         return out + [("segurar", "sanção: inidoneidade não está no CEIS de hoje (revogada, cumprida ou CEIS indisponível)")]
     ini = achou.get("DATA INÍCIO SANÇÃO") or ""
@@ -620,7 +622,7 @@ def conferir_sancao(post):
     _ = fim_mes
     from .emendas_portal import baixar
     pago = sum(x["pago"] for x in baixar() if re.sub(r"\D", "", x.get("cod_favorecido") or "") == cnpj
-               and (x.get("autor") or "") == autor and str(x.get("ano") or x.get("ano_mes") or "")[:6] == am)
+               and (x.get("autor") or "") == autor and re.sub(r"\D", "", str(x.get("ano_mes") or ""))[:6] == am)
     v = float(m.group(1).replace(".", "").replace(",", ".")) * (1e6 if m.group(2) == "MI" else 1e3)
     tol = 0.05e6 if m.group(2) == "MI" else 1e3
     if abs(pago - v) > tol:
