@@ -27,3 +27,28 @@ def test_imposto_zerado_em_algum_ano_nao_e_motor():
 
 def test_fator_ipca():
     assert round(fator(2022), 4) == round(1.0462 * 1.0483 * 1.0426, 4)
+
+
+def test_vezes_nunca_arredonda_para_cima_sem_quase():
+    from robo.formato2 import vezes
+    assert vezes(1.5, 16.4) == "QUASE 11 VEZES"
+    assert vezes(1, 3.2) == "MAIS DE 3 VEZES"
+    assert vezes(1, 1.45) == "45%"
+
+
+def test_post_sem_causalidade_e_ate_280():
+    from robo.formato2 import checar_post, montar_post
+    c = dict(motor="iss", queda=.226, trib_base=27.4e6, trib_2025=21.2e6, motor_base=14.9e6, motor_2025=5.7e6,
+             emendas_base=1.5e6, emendas_2025=16.4e6)
+    show = {"artista": "Artista Com Nome Bem Comprido Demais", "valor_manchete": "R$ 650 MIL", "data_curta": "contrato 12/10/26"}
+    t = montar_post(c, "Novo Repartimento", "PA", show)
+    assert checar_post(t) == [] and len(t) <= 280
+    assert "liga uma coisa à outra" in checar_post(t.replace("Emendas:", "Emendas compensaram:"))
+
+
+def test_reclassificacao_detectada():
+    from robo.formato2 import reclassificou
+    antes = {"RO1.1.1.8.02.3.0": ("ISS", 15e6)}
+    depois_troca = {"RO1.1.1.4.51.1.0": ("ISS", 5e6), "RO1.1.1.4.51.2.0": ("ISS - Dívida Ativa", 10e6)}
+    assert reclassificou({2022: antes, 2023: antes, 2024: antes, 2025: depois_troca}) is True
+    assert reclassificou({2022: antes, 2023: antes, 2024: antes, 2025: {"RO1.1.1.4.51.1.0": ("ISS", 5e6)}}) is False

@@ -26,4 +26,4 @@ jobs:
           (python -u -c "from robo import formato2; formato2.rodar()" 2>&1 | tee dados/diag/formato2.log) || true
       - if: always()
         run: |
-          git add dados/diag && git commit -m "Formato 2 - relatório" && git pull --rebase --autostash -X theirs origin main && git push || true
+          git add dados && git commit -m "Formato 2 - relatório" && git pull --rebase --autostash -X theirs origin main && git push || true

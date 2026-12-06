@@ -263,6 +263,12 @@ def aditivos():
         out[f["id"]] = termos
         acresc = sum(acrescimo_real(x, f.get("valor")) for x in termos)
         tipos = sorted({x.get("tipoTermoContratoNome") or "?" for x in termos})
+        for x in termos:
+            a = acrescimo_real(x, f.get("valor"))
+            if a:
+                orig = (f.get("valor") or 0) - a if (f.get("valor") or 0) > a else f.get("valor")
+                linhas.append(f"  - ACRÉSCIMO REAL termo nº {x.get('numeroTermoContrato')}: R$ {a:,.2f} sobre R$ {orig:,.2f} "
+                              f"(+{100 * a / orig:.1f}%); justificativa literal: \"{(x.get('objetoTermoContrato') or '').strip()}\"")
         linhas.append(f"- {f.get('orgao')} ({f.get('uf')}) {f.get('valor_manchete')}: {len(termos)} termo(s) {tipos}; acréscimo real "
                       f"R$ {acresc:,.2f}; objetos: {[str(x.get('objetoTermoContrato') or '')[:80] for x in termos][:3]} | {f.get('link')}")
     (RAIZ / "dados" / "aditivos.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")

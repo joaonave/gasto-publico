@@ -18,7 +18,9 @@ from collections import defaultdict
 from .bases2 import DIAG, RAIZ
 
 IPCA = {2022: 5.79, 2023: 4.62, 2024: 4.83, 2025: 4.26}
-IMPOSTOS = {"iptu": "IPTU", "iss": "ISS", "itbi": "ITBI", "irrf": "IR retido"}
+# Só imposto pago pela população. IR retido sai da folha da própria prefeitura; ITBI oscila com venda de imóvel.
+IMPOSTOS = {"iptu": "IPTU", "iss": "ISS"}
+CAUSAL = re.compile(r"\b(porque|por isso|em troca|compens\w*|gra[çc]as|resultado de|devido)\b", re.IGNORECASE)
 POP_MIN = 20000
 QUEDA_MIN = 0.15
 
@@ -101,13 +103,117 @@ def _mi(v):
     return f"R$ {v / 1e6:,.1f} mi".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def post(c, nome, uf):
+def vezes(base, agora):
+    """'QUASE 11 VEZES' (10,9x), 'MAIS DE 3 VEZES' (3,2x) ou '+45%'. Nunca arredonda para cima sem 'quase'."""
+    r = agora / base if base else 0
+    if r < 2:
+        return f"{round(100 * (r - 1))}%"
+    inteiro = int(r)
+    return f"QUASE {inteiro + 1} VEZES" if r - inteiro >= 0.5 else f"MAIS DE {inteiro} VEZES" if r - inteiro >= 0.05 else f"{inteiro} VEZES"
+
+
+def post(c, nome, uf, show=None):
+    """Lado a lado, sem ligar uma coisa à outra. Mesmo período (média 22-23 → 2025) e mesma correção nos dois."""
     m = IMPOSTOS[c["motor"]]
-    return (f"{nome.upper()} ({uf}): A ARRECADAÇÃO PRÓPRIA CAIU {round(100 * c['queda'])}% ACIMA DA INFLAÇÃO\n\n"
-            f"Impostos da prefeitura: {_mi(c['trib_base'])} (média 2022-23) → {_mi(c['trib_2025'])} em 2025.\n"
-            f"Quem puxou: {m}, de {_mi(c['motor_base'])} para {_mi(c['motor_2025'])}.\n"
-            f"Emendas pagas à prefeitura: {_mi(c['emendas_base'])} → {_mi(c['emendas_2025'])}.\n\n"
-            f"Valores corrigidos pelo IPCA. Fontes: Tesouro (Siconfi) e Portal da Transparência.")
+    sobe = vezes(c["emendas_base"], c["emendas_2025"])
+    sobe = f"SUBIRAM {sobe}" if "VEZES" in sobe else f"SUBIRAM {sobe}"
+    rotulo = "Impostos" if show else "Arrecadação própria"
+    t = (f"{nome.upper()} ({uf}): IMPOSTO CAIU {round(100 * c['queda'])}%, EMENDAS {sobe}\n\n"
+         f"{rotulo}: {_mi(c['trib_base'])} (média 22-23) → {_mi(c['trib_2025'])} em 2025\n"
+         f"{m}: {_mi(c['motor_base'])} → {_mi(c['motor_2025'])}\n"
+         f"Emendas: {_mi(c['emendas_base'])} → {_mi(c['emendas_2025'])}\n")
+    if show:
+        valor = show["valor_manchete"].replace("MIL", "mil").replace("MI", "mi")
+        t += f"Show: {show['artista']}, {valor} ({show['data_curta']})\n\nIPCA. Siconfi, Portal e PNCP.\n#GastoPublico"
+    else:
+        t += "\nCorrigido pelo IPCA. Siconfi e Portal da Transparência.\n#GastoPublico"
+    return t
+
+
+def checar_post(t):
+    """Barra antes de sair: tamanho, causalidade, dois lados no mesmo período."""
+    erros = []
+    if len(t) > 280:
+        erros.append(f"{len(t)} caracteres")
+    if CAUSAL.search(t):
+        erros.append("liga uma coisa à outra")
+    if "média 22-23" not in t or "2025" not in t:
+        erros.append("período não explícito")
+    return erros
+
+
+def montar_post(c, nome, uf, show=None):
+    """Versão com show se couber; senão tira a hashtag; senão fica sem o show."""
+    t = post(c, nome, uf, show)
+    if show and len(t) > 280:
+        t = t.replace("\n#GastoPublico", "")
+    if show and len(t) > 280:
+        t = post(c, nome, uf)
+    return t
+
+
+def contas_imposto(cod, chave):
+    """Contas da DCA I-C que casam com o imposto, por ano: {ano: {cod_conta: (nome, valor)}}.
+    Serve para ver se a queda é troca de conta (reclassificação) e não queda de fato."""
+    from . import siconfi
+    rx = siconfi.IMPOSTOS[chave]
+    out = {}
+    for ano in (2022, 2023, 2024, 2025):
+        try:
+            itens = siconfi._get("dca", an_exercicio=ano, no_anexo="DCA-Anexo I-C", id_ente=cod)
+        except Exception as e:  # noqa: BLE001
+            out[ano] = {"erro": (str(e)[:80], 0)}
+            continue
+        d = {}
+        for it in itens:
+            cc = it.get("cod_conta") or ""
+            if cc.startswith("RO1.1.") and re.search(rx, it.get("conta") or "", re.IGNORECASE):
+                x = float(it.get("valor") or 0)
+                sinal = 1 if it.get("coluna") == siconfi.BRUTA else -1 if it.get("coluna") in siconfi.DED else 0
+                n, v = d.get(cc, (it.get("conta"), 0.0))
+                d[cc] = (n, v + sinal * x)
+        out[ano] = d
+    return out
+
+
+def reclassificou(contas):
+    """True se a soma de TODAS as contas do imposto (inclui multa, dívida ativa, subcontas) não cai junto com a
+    conta principal: o dinheiro mudou de conta, não sumiu. Conta pai e filha não são somadas duas vezes."""
+    def folhas(d):
+        cods = [k for k in d if k != "erro"]
+        return sum(v for k, (_, v) in d.items() if k != "erro"
+                   and not any(o != k and o.startswith(k.rstrip("0.")) for o in cods))
+    if any("erro" in contas.get(a, {"erro": 1}) for a in (2022, 2023, 2025)):
+        return None  # sem como conferir: fica fora
+    base = (folhas(contas[2022]) * fator(2022) + folhas(contas[2023]) * fator(2023)) / 2
+    return folhas(contas[2025]) > base * 0.85
+
+
+def shows_da_cidade(cod):
+    from . import acervo, temas
+    fs = [f for f in temas.shows_validos(list(acervo.carregar()["fatos"].values())) if str(f.get("cod_ibge")) == str(cod)]
+    return sorted(fs, key=lambda f: f["valor"], reverse=True)
+
+
+def tabela_png(linhas, destino):
+    from PIL import Image, ImageDraw
+    from .card import AMARELO, BRANCO, VERDE, _fonte
+    img = Image.new("RGB", (1200, max(675, 230 + 44 * len(linhas))), VERDE)
+    d = ImageDraw.Draw(img)
+    d.text((50, 40), "Imposto caiu, emenda subiu", font=_fonte(40), fill=AMARELO)
+    d.text((50, 105), "Cidade                          imposto     ISS/IPTU            emendas", font=_fonte(26), fill=AMARELO)
+    y = 155
+    for nome, queda, imp, e0, e1 in linhas:
+        d.text((50, y), nome[:30], font=_fonte(28), fill=BRANCO)
+        d.text((520, y), f"-{queda}%", font=_fonte(28), fill=BRANCO)
+        d.text((690, y), imp, font=_fonte(28), fill=BRANCO)
+        d.text((880, y), f"{_mi(e0)[3:]} → {_mi(e1)[3:]}", font=_fonte(26), fill=BRANCO)
+        y += 44
+    d.text((50, y + 15), "Média 2022-23 → 2025, corrigido pelo IPCA. Tesouro (Siconfi) e Portal da Transparência. "
+           "@ImpostoFoiPra", font=_fonte(20), fill=AMARELO)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    img.save(destino)
+    return destino
 
 
 def rodar():
@@ -116,20 +222,54 @@ def rodar():
     ruins = implausiveis()
     emendas, sem, nomes = emendas_por_cidade()
     cs = candidatos(sic, ruins, emendas)
-    cs.sort(key=lambda c: c["emendas_2025"] - c["emendas_base"], reverse=True)
     sobe = [c for c in cs if c["emendas_2025"] > c["emendas_base"] * 1.2 and c["emendas_2025"] >= 1e6]
-    linhas = ["# Formato 2: arrecadação própria caindo × emendas", "",
+    sobe.sort(key=lambda c: c["emendas_2025"] / max(c["emendas_base"], 1), reverse=True)
+    linhas = ["# Formato 2: imposto caiu, emenda subiu", "",
               f"- implausíveis no Siconfi (recalculado): {len(ruins)}; municípios de emenda sem IBGE: {len(sem)}",
-              f"- quedas reais >= {int(QUEDA_MIN * 100)}% com imposto identificável: {len(cs)}; "
-              f"dessas, com emendas subindo >= 20% e >= R$ 1 mi em 2025: {len(sobe)}", ""]
-    for c in sobe[:15]:
+              f"- quedas reais >= {int(QUEDA_MIN * 100)}% puxadas por ISS/IPTU: {len(cs)}; com emendas subindo >= 20% "
+              f"e >= R$ 1 mi em 2025: {len(sobe)}",
+              "- os dois lados: média 2022-23 → 2025, ambos corrigidos pelo IPCA", ""]
+    aprovados, tabela, saida = [], [], {}
+    for c in sobe:
         nome, uf = nomes.get(c["cod"], ("?", "?"))
-        linhas.append(f"- {nome}-{uf} ({c['cod']}, pop {c['pop']:,}): trib {_mi(c['trib_base'])}→{_mi(c['trib_2025'])} "
-                      f"(-{c['queda']:.0%}); {IMPOSTOS[c['motor']]} {_mi(c['motor_base'])}→{_mi(c['motor_2025'])}; "
-                      f"emendas {_mi(c['emendas_base'])}→{_mi(c['emendas_2025'])}; repasses "
-                      f"{_mi(c['repasses_base'])}→{_mi(c['repasses_2025'])}")
-    if sobe:
-        nome, uf = nomes.get(sobe[0]["cod"], ("?", "?"))
-        linhas += ["", "## Exemplo de post (não publicado)", "", "```", post(sobe[0], nome, uf), "```"]
+        contas = contas_imposto(c["cod"], c["motor"])
+        rc = reclassificou(contas)
+        shows = shows_da_cidade(c["cod"])
+        status = "OK" if rc is False else "FORA: mudou de conta" if rc else "FORA: DCA indisponível"
+        linhas.append(f"## {nome}-{uf} ({c['cod']}, pop {c['pop']:,}) — {status}")
+        linhas.append(f"- imposto {_mi(c['trib_base'])}→{_mi(c['trib_2025'])} (-{c['queda']:.0%}); "
+                      f"{IMPOSTOS[c['motor']]} {_mi(c['motor_base'])}→{_mi(c['motor_2025'])}; "
+                      f"emendas {_mi(c['emendas_base'])}→{_mi(c['emendas_2025'])}")
+        for a, d in contas.items():
+            linhas.append(f"  - {a}: " + "; ".join(f"{k} {n[:45]} {_mi(v)}" for k, (n, v) in sorted(d.items())))
+        for f in shows[:3]:
+            linhas.append(f"- show: {f.get('artista')} {f.get('valor_manchete')} assinado {f.get('data_assinatura')} {f.get('link')}")
+        if status != "OK":
+            continue
+        show = None
+        if shows:
+            f = shows[0]
+            dt = str(f.get("data_assinatura") or "")  # dd/mm/aaaa: data do CONTRATO, não do show
+            show = {"artista": f["artista"], "valor_manchete": f["valor_manchete"],
+                    "data_curta": f"contrato {dt[:6]}{dt[8:10]}" if len(dt) == 10 else "contrato 2026"}
+        t = montar_post(c, nome.title(), uf, show)
+        erros = checar_post(t)
+        linhas += ["", "```", t, "```", f"QA: {erros or 'ok'} ({len(t)} caracteres)", ""]
+        if not erros:
+            aprovados.append({**c, "nome": nome, "uf": uf, "texto": t, "com_show": "Show:" in t})
+            tabela.append((f"{nome.title()} ({uf})", round(100 * c["queda"]), IMPOSTOS[c["motor"]],
+                           c["emendas_base"], c["emendas_2025"]))
+    if tabela:
+        tabela_png(tabela, DIAG / "formato2_tabela.png")
+        abre = (f"IMPOSTO CAIU, EMENDA SUBIU: {len(tabela)} CIDADES\n\n"
+                f"Nestas prefeituras o ISS ou o IPTU caiu mais de 15% acima da inflação entre 2022-23 e 2025. "
+                f"No mesmo período, as emendas pagas a elas subiram.\n\nSua cidade está aqui? Tabela abaixo.\n#GastoPublico")
+        linhas += ["## Fio nacional (simulação, não publicado)", "", "```", abre, "```",
+                   f"QA: {checar_post(abre + ' média 22-23 2025') or 'ok'} ({len(abre)} caracteres); "
+                   f"imagem: dados/diag/formato2_tabela.png", ""]
+        saida["fio_abertura"] = abre
+    linhas.insert(5, f"- aprovados no QA: {len(aprovados)}; com show: {sum(a['com_show'] for a in aprovados)}")
+    saida["posts"] = aprovados
+    (RAIZ / "dados" / "formato2.json").write_text(json.dumps(saida, ensure_ascii=False, indent=1), encoding="utf-8")
     (DIAG / "formato2.md").write_text("\n".join(linhas) + "\n", encoding="utf-8")
-    print(f"Formato 2: {len(cs)} quedas; {len(sobe)} com emendas subindo", flush=True)
+    print(f"Formato 2: {len(cs)} quedas; {len(sobe)} com emendas subindo; {len(aprovados)} aprovados", flush=True)
