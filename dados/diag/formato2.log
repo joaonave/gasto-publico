@@ -4,3 +4,11 @@
   mapeamento: {'codigo': 'Código da Emenda', 'ano': 'Ano/Mês', 'tipo': 'Tipo de Emenda', 'autor': 'Nome do Autor da Emenda', 'municipio': 'Município Favorecido', 'uf': 'UF Favorecido', 'localidade': None, 'funcao': None, 'pago': 'Valor Recebido', 'favorecido': 'Favorecido', 'cod_favorecido': 'Código do Favorecido', 'empenhado': None, 'natureza': 'Natureza Jurídica', 'tipo_favorecido': 'Tipo Favorecido'}
   emendas no arquivo: 840295
 Formato 2: 8 quedas; 7 com emendas subindo; 3 aprovados
+  arquivos no zip: ['EmendasParlamentares.csv', 'EmendasParlamentares_Convenios.csv', 'EmendasParlamentares_Parcerias.csv', 'EmendasParlamentares_PlanodeTrabalhoParcerias.csv', 'EmendasParlamentares_PlanodeTrabalhoTransferenciasEspeciais.csv', 'EmendasParlamentares_PorFavorecido.csv']
+  usando: EmendasParlamentares_PorFavorecido.csv
+  colunas emendas: ['Código da Emenda', 'Código do Autor da Emenda', 'Nome do Autor da Emenda', 'Número da emenda', 'Tipo de Emenda', 'Ano/Mês', 'Código do Favorecido', 'Favorecido', 'Natureza Jurídica', 'Tipo Favorecido', 'UF Favorecido', 'Município Favorecido', 'Valor Recebido']
+  mapeamento: {'codigo': 'Código da Emenda', 'ano': 'Ano/Mês', 'tipo': 'Tipo de Emenda', 'autor': 'Nome do Autor da Emenda', 'municipio': 'Município Favorecido', 'uf': 'UF Favorecido', 'localidade': None, 'funcao': None, 'pago': 'Valor Recebido', 'favorecido': 'Favorecido', 'cod_favorecido': 'Código do Favorecido', 'empenhado': None, 'natureza': 'Natureza Jurídica', 'tipo_favorecido': 'Tipo Favorecido'}
+  emendas no arquivo: 840295
+  Buffer: canal ImpostoFoiPra (twitter)
+  agendado 06/12 20:08 | imagem: não | link: post | 1º comentário: não
+Formato 2 1503200: [('IGARAPÉ-AÇU (PA): IMPOSTO CAIU 24%, EMENDAS SUBIRAM QUASE 14 VEZES\n\nArrecadação própria: R$ 6,3 mi (média 22-23) → R$ 4,8 mi em 2025\nISS: R$ 3,0 mi → R$ 2,0 mi\nEmendas: R$ 0,7 mi → R$ 9,7 mi\n\nCorrigido pelo IPCA. Siconfi e Portal da Transparência.\n#GastoPublico', 'agendado 06/12 20:08 | imagem: não | link: post | 1º comentário: não')]

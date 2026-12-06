@@ -3,9 +3,9 @@
 - implausíveis no Siconfi (recalculado): 114; municípios de emenda sem IBGE: 18
 - quedas reais >= 15% puxadas por ISS/IPTU: 8; com emendas subindo >= 20% e >= R$ 1 mi em 2025: 7
 - os dois lados: média 2022-23 → 2025, ambos corrigidos pelo IPCA
-- aprovados no QA: 3; com show: 1
+- aprovados no QA: 3; com show: 0
 
-## IGARAPE-ACU-PA (1503200, pop 35,788) — OK
+## Igarapé-Açu-PA (1503200, pop 35,788) — OK
 - imposto R$ 6,3 mi→R$ 4,8 mi (-23%); ISS R$ 3,0 mi→R$ 2,0 mi; emendas R$ 0,7 mi→R$ 9,7 mi
   - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 2,7 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 2,7 mi
   - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 2,6 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 2,6 mi
@@ -13,7 +13,7 @@
   - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 2,0 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 2,0 mi
 
 ```
-IGARAPE-ACU (PA): IMPOSTO CAIU 23%, EMENDAS SUBIRAM QUASE 15 VEZES
+IGARAPÉ-AÇU (PA): IMPOSTO CAIU 24%, EMENDAS SUBIRAM QUASE 14 VEZES
 
 Arrecadação própria: R$ 6,3 mi (média 22-23) → R$ 4,8 mi em 2025
 ISS: R$ 3,0 mi → R$ 2,0 mi
@@ -24,31 +24,31 @@ Corrigido pelo IPCA. Siconfi e Portal da Transparência.
 ```
 QA: ok (261 caracteres)
 
-## NOVO REPARTIMENTO-PA (1505064, pop 60,438) — FORA: fim de obra — linha de transmissão Novo Estado (Engie, 1.800 km) passou pela cidade e foi energizada
+## Novo Repartimento-PA (1505064, pop 60,438) — FORA: fim de obra — linha de transmissão Novo Estado (Engie, 1.800 km) passou pela cidade e foi energizada
 - imposto R$ 27,4 mi→R$ 21,2 mi (-23%); ISS R$ 14,9 mi→R$ 5,7 mi; emendas R$ 1,5 mi→R$ 16,4 mi
   - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 13,1 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 13,1 mi
   - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 13,5 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 13,5 mi
   - 2024: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 8,9 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 8,9 mi
   - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 5,7 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 5,7 mi
-## XIQUE-XIQUE-BA (2933604, pop 46,328) — FORA: fim de obra — fim da obra do complexo eólico Ventos de São Vitor (R$ 2,3 bi)
+## Xique-Xique-BA (2933604, pop 46,328) — FORA: fim de obra — fim da obra do complexo eólico Ventos de São Vitor (R$ 2,3 bi)
 - imposto R$ 22,4 mi→R$ 18,2 mi (-19%); ISS R$ 13,5 mi→R$ 6,5 mi; emendas R$ 2,3 mi→R$ 7,4 mi
   - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 11,4 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 11,4 mi
   - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 12,8 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 12,8 mi
   - 2024: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 8,1 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 8,1 mi
   - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 6,5 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 6,5 mi
-## JAIBA-MG (3135050, pop 36,945) — FORA: fim de obra — fim das obras das usinas solares Sol do Cerrado (Vale) e Sol de Jaíba (Auren)
+## Jaíba-MG (3135050, pop 36,945) — FORA: fim de obra — fim das obras das usinas solares Sol do Cerrado (Vale) e Sol de Jaíba (Auren)
 - imposto R$ 29,7 mi→R$ 19,3 mi (-35%); ISS R$ 23,8 mi→R$ 12,6 mi; emendas R$ 1,9 mi→R$ 3,8 mi
   - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 19,4 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 19,4 mi
   - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 23,3 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 23,3 mi
   - 2024: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 19,1 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 19,1 mi
   - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 12,6 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 12,6 mi
-## ORTIGUEIRA-PR (4117305, pop 26,078) — FORA: fim de obra — fim da obra da Klabin Puma II (R$ 12,9 bi, 2019-2023)
+## Ortigueira-PR (4117305, pop 26,078) — FORA: fim de obra — fim da obra da Klabin Puma II (R$ 12,9 bi, 2019-2023)
 - imposto R$ 58,7 mi→R$ 39,1 mi (-33%); ISS R$ 45,2 mi→R$ 22,6 mi; emendas R$ 0,8 mi→R$ 1,7 mi
   - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 40,3 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 40,3 mi
   - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 40,6 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 40,6 mi
   - 2024: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 25,5 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 25,5 mi
   - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 22,6 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 22,6 mi
-## PORTO FRANCO-MA (2109007, pop 23,565) — OK
+## Porto Franco-MA (2109007, pop 23,565) — OK
 - imposto R$ 6,2 mi→R$ 1,8 mi (-71%); ISS R$ 4,2 mi→R$ 1,0 mi; emendas R$ 1,4 mi→R$ 2,5 mi
   - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 3,6 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 3,6 mi
   - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 3,8 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 3,8 mi
@@ -57,19 +57,18 @@ QA: ok (261 caracteres)
 - show: Cavaleiros Do Forro R$ 300 MIL assinado 13/10/2026 https://pncp.gov.br/app/contratos/06208946000124/2026/67
 
 ```
-PORTO FRANCO (MA): IMPOSTO CAIU 71%, EMENDAS SUBIRAM 75%
+PORTO FRANCO (MA): IMPOSTO CAIU 71%, EMENDAS SUBIRAM 79%
 
-Impostos: R$ 6,2 mi (média 22-23) → R$ 1,8 mi em 2025
+Arrecadação própria: R$ 6,2 mi (média 22-23) → R$ 1,8 mi em 2025
 ISS: R$ 4,2 mi → R$ 1,0 mi
 Emendas: R$ 1,4 mi → R$ 2,5 mi
-Show: Cavaleiros Do Forro, R$ 300 mil (contrato 13/10/26)
 
-IPCA. Siconfi, Portal e PNCP.
+Corrigido pelo IPCA. Siconfi e Portal da Transparência.
 #GastoPublico
 ```
-QA: ok (272 caracteres)
+QA: ok (251 caracteres)
 
-## ANAJATUBA-MA (2100709, pop 23,968) — OK
+## Anajatuba-MA (2100709, pop 23,968) — OK
 - imposto R$ 5,9 mi→R$ 4,9 mi (-17%); ISS R$ 3,6 mi→R$ 2,7 mi; emendas R$ 3,5 mi→R$ 4,3 mi
   - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 3,4 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 3,4 mi
   - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 3,0 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 3,0 mi
@@ -77,7 +76,7 @@ QA: ok (272 caracteres)
   - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 2,7 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 2,7 mi
 
 ```
-ANAJATUBA (MA): IMPOSTO CAIU 17%, EMENDAS SUBIRAM 22%
+ANAJATUBA (MA): IMPOSTO CAIU 17%, EMENDAS SUBIRAM 23%
 
 Arrecadação própria: R$ 5,9 mi (média 22-23) → R$ 4,9 mi em 2025
 ISS: R$ 3,6 mi → R$ 2,7 mi
