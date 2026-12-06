@@ -45,6 +45,7 @@ class Base:
         self.san = _j("municipios.json")
         self.hom = _j("indicadores/homicidios_serie.json")
         self.fora = _j("formato2_fora.json")
+        self.capag = _j("indicadores/capag.json") if (D / "indicadores" / "capag.json").exists() else {"dados": {}}
         from . import acervo, temas
         self.shows = temas.shows_validos(list(acervo.carregar()["fatos"].values()))
 
@@ -68,6 +69,10 @@ class Base:
             if p["pop"]:
                 add("tributo_hab", f"Tributo próprio por morador em 2025: R$ {s['trib'] / p['pop']:,.0f}".replace(",", "."),
                     "Tesouro (Siconfi, DCA 2025) e IBGE")
+        cg = self.capag["dados"].get(cod)
+        if cg:
+            add("capag", f"Nota CAPAG do Tesouro: {cg['nota']} ({cg['origem'].replace('CAPAG ', '').lower()}; "
+                "C e D não podem tomar empréstimo com garantia da União)", "Tesouro Nacional, CAPAG (edição 01/09/2026)")
         b = self.bf["dados"].get(cod)
         if b:
             fam = f"{b['familias']:,}".replace(",", ".")
