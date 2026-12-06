@@ -12,6 +12,7 @@ Método (conferido na sonda de 05/12/2026, dados/diag/fontes.md):
 Uso: python -m robo.siconfi 2019 2025   (anos já baixados são pulados, menos o último)
 """
 import json
+import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -26,6 +27,10 @@ BCB_IPCA = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json
 CONTAS = {"trib": "RO1.1.0.0.00.0.0", "transf_corr": "RO1.7.0.0.00.0.0", "transf_cap": "RO2.4.0.0.00.0.0",
           "correntes": "RO1.0.0.0.00.0.0", "capital": "RO2.0.0.0.00.0.0"}
 BRUTA, DED = "Receitas Brutas Realizadas", ("Deduções - FUNDEB", "Outras Deduções da Receita")
+# Impostos um a um, PELO NOME: o código da conta mudou no ementário (2019: IPTU = 1.1.1.8.01.1.0, ISS = 1.1.1.8.02.3.0;
+# 2024: IPTU = 1.1.1.2.50.0.0, ISS = 1.1.1.4.51.x). Usa a conta de nível mais alto que casa com o nome.
+IMPOSTOS = {"iptu": r"Propriedade Predial e Territorial Urbana", "iss": r"Impostos? sobre Servi[çc]os",
+            "itbi": r"Transmiss\S{0,3}\s*\S?Inter Vivos", "irrf": r"Renda - Retido na Fonte\s*$"}
 
 
 def _get(path, tentativas=4, **params):
@@ -59,9 +64,22 @@ def resumo(itens):
                     v[k] -= x
     if "correntes" not in achou:
         return None
+    for nome, rx in IMPOSTOS.items():
+        cand = {}
+        for i in itens:
+            cc = i.get("cod_conta") or ""
+            if cc.startswith("RO1.1.") and re.search(rx, i.get("conta") or "", re.IGNORECASE):
+                cand.setdefault(cc, 0.0)
+                x = float(i.get("valor") or 0)
+                cand[cc] += x if i.get("coluna") == BRUTA else -x if i.get("coluna") in DED else 0
+        if cand:
+            topo = min(cand, key=lambda c: len(c.rstrip("0.")))  # conta mais agregada (pai) com esse nome
+            v[nome] = cand[topo]
     out = {"trib": v["trib"], "repasses": v["transf_corr"] + v["transf_cap"], "total": v["correntes"] + v["capital"],
-           "pop": itens[0].get("populacao")}
+           "pop": itens[0].get("populacao"), **{k: v[k] for k in IMPOSTOS if k in v}}
     out["alertas"] = conferir(out)
+    if sum(out.get(k, 0) for k in IMPOSTOS) > out["trib"] * 1.02:
+        out["alertas"].append("soma dos impostos maior que o tributo próprio")
     return {k: (round(x, 2) if isinstance(x, float) else x) for k, x in out.items()}
 
 
@@ -136,7 +154,7 @@ if __name__ == "__main__":
     for ano in range(b, a - 1, -1):  # do mais recente para trás: o que mais importa chega primeiro
         t = time.time()
         try:
-            if (PASTA / f"{ano}.json").exists() and ano != b:
+            if (PASTA / f"{ano}.json").exists() and ano != b and "--tudo" not in sys.argv:
                 refazer_erros(ano, entes)
             else:
                 coletar(ano, entes)

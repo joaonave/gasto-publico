@@ -25,7 +25,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p dados/diag
-          python -u -m robo.siconfi 2019 2025 --commit 2>&1 | tee dados/diag/siconfi.log || true
+          EXTRA=$(grep -q '^tudo' dados/siconfi.txt 2>/dev/null && echo --tudo)
+          python -u -m robo.siconfi 2019 2025 --commit $EXTRA 2>&1 | tee dados/diag/siconfi.log || true
       - if: always()
         run: |
           git add dados/diag/siconfi.log; [ -d dados/siconfi ] && git add dados/siconfi; git commit -m "Siconfi: log" && git pull --rebase --autostash -X theirs origin main && git push || true
