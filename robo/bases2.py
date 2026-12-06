@@ -1,0 +1,228 @@
+"""Bases seguintes (aprovadas em 06/12/2026): despesa das prefeituras, empresas punidas e aditivos.
+Só coleta e cruza; NADA vira post sem formato aprovado. Cada parte grava o próprio arquivo e um relatório de QA.
+
+1) Despesa (Siconfi DCA): I-E por função (coluna "Despesas Liquidadas", só nível de função "NN - Nome", sem
+   intraorçamentária) e I-D "Pessoal e Encargos Sociais". Pessoal aqui é o da DCA, NÃO o limite da LRF (que tem
+   regras próprias): o post nunca diz "estourou a LRF".
+2) CEIS/CNEP (CGU): só pessoa jurídica (CPF fica fora: dado pessoal). Cruzamento por CNPJ com fornecedores dos
+   contratos do acervo e com favorecidos de emenda. Só conta sanção VIGENTE NA DATA do contrato/pagamento, e o
+   relatório traz categoria, abrangência e órgão sancionador (sanção de um município pode não valer em outro).
+3) Aditivos (PNCP): termos de cada contrato do acervo; separa acréscimo de valor de prazo/reajuste.
+Uso: python -m robo.bases2 despesa|sancoes|aditivos
+"""
+import csv
+import io
+import json
+import re
+import sys
+import time
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+import requests
+
+RAIZ = Path(__file__).resolve().parent.parent
+DIAG = RAIZ / "dados" / "diag"
+SICONFI = "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/"
+LIQ = "Despesas Liquidadas"
+
+
+def _commit(msg):
+    if "--commit" in sys.argv:
+        import subprocess
+        subprocess.run(f"git add dados && git commit -qm '{msg}' && git pull -q --rebase --autostash -X theirs origin main "
+                       f"&& git push -q", shell=True)
+
+
+# ---------- 1) despesa ----------
+
+def _dca(ano, anexo, cod):
+    for t in range(6):
+        try:
+            r = requests.get(SICONFI + "dca", params={"an_exercicio": ano, "no_anexo": anexo, "id_ente": cod}, timeout=60)
+            if r.status_code == 429 or r.status_code >= 500:
+                raise requests.HTTPError(str(r.status_code))
+            r.raise_for_status()
+            return r.json().get("items", [])
+        except (requests.RequestException, ValueError):
+            time.sleep(3 * (t + 1))
+    raise RuntimeError("Siconfi indisponível")
+
+
+def despesa_resumo(ie, idd):
+    if not ie:
+        return None
+    out = {"funcoes": {}, "total": None, "pessoal": None}
+    for i in ie:
+        if i.get("coluna") != LIQ:
+            continue
+        if i.get("cod_conta") == "TotalDespesas":
+            out["total"] = float(i["valor"])
+        m = re.match(r"^(\d{2}) - (.+)$", (i.get("conta") or "").strip())
+        if m and not (i.get("cod_conta") or "").startswith(("FI", "FT")):  # só função, sem intra
+            out["funcoes"][m.group(2).strip()] = out["funcoes"].get(m.group(2).strip(), 0) + float(i["valor"])
+    cand = [(len(i.get("cod_conta") or ""), float(i["valor"])) for i in idd or []
+            if i.get("coluna") == LIQ and re.search(r"Pessoal e Encargos Sociais\s*$", i.get("conta") or "")
+            and not re.search(r"intra", i.get("conta") or "", re.I)]
+    if cand:
+        out["pessoal"] = min(cand)[1]  # conta mais agregada
+    alertas = []
+    if out["total"] and sum(out["funcoes"].values()) > out["total"] * 1.02:
+        alertas.append("soma das funções maior que o total")
+    if out["total"] and out["pessoal"] and out["pessoal"] > out["total"]:
+        alertas.append("pessoal maior que o total")
+    out["alertas"] = alertas
+    return out
+
+
+def despesa(anos):
+    entes = [e for e in requests.get(SICONFI + "entes", timeout=120).json()["items"] if e.get("esfera") == "M"]
+    pasta = RAIZ / "dados" / "siconfi_despesa"
+    pasta.mkdir(parents=True, exist_ok=True)
+    for ano in anos:
+        def um(e):
+            c = e["cod_ibge"]
+            try:
+                return str(c), despesa_resumo(_dca(ano, "DCA-Anexo I-E", c), _dca(ano, "DCA-Anexo I-D", c))
+            except Exception as ex:  # noqa: BLE001
+                return str(c), {"erro": str(ex)[:60]}
+        t = time.time()
+        with ThreadPoolExecutor(10) as ex:
+            d = dict(ex.map(um, entes))
+        ok = [v for v in d.values() if v and "erro" not in v]
+        (pasta / f"{ano}.json").write_text(json.dumps({"ano": ano, "dados": d}), encoding="utf-8")
+        exemplo = d.get("3106200")
+        print(f"Despesa {ano}: {len(ok)} com dado, {sum(1 for v in d.values() if v is None)} sem DCA, "
+              f"{sum(1 for v in d.values() if v and 'erro' in v)} erro, {sum(1 for v in ok if v['alertas'])} alerta "
+              f"({time.time() - t:.0f}s) | BH: {json.dumps(exemplo, ensure_ascii=False)[:500]}", flush=True)
+        _commit(f"Despesa das prefeituras {ano}")
+
+
+# ---------- 2) sanções ----------
+
+def _data(t):
+    try:
+        return datetime.strptime(t.strip(), "%d/%m/%Y").date()
+    except (ValueError, AttributeError):
+        return None
+
+
+def sancoes():
+    regs = []
+    for base in ("ceis", "cnep"):
+        for k in range(0, 10):
+            dia = (date.today() - timedelta(days=k)).strftime("%Y%m%d")
+            r = requests.get(f"https://portaldatransparencia.gov.br/download-de-dados/{base}/{dia}", timeout=300)
+            if r.status_code == 200 and r.content[:2] == b"PK":
+                z = zipfile.ZipFile(io.BytesIO(r.content))
+                for ln in csv.DictReader(io.TextIOWrapper(z.open(z.namelist()[0]), encoding="latin-1"), delimiter=";"):
+                    if ln.get("TIPO DE PESSOA") != "J":
+                        continue  # pessoa física: dado pessoal, fora
+                    regs.append({"base": base.upper(), "cnpj": re.sub(r"\D", "", ln["CPF OU CNPJ DO SANCIONADO"]),
+                                 "nome": ln.get("RAZÃO SOCIAL - CADASTRO RECEITA") or ln.get("NOME DO SANCIONADO"),
+                                 "categoria": ln.get("CATEGORIA DA SANÇÃO"), "inicio": ln.get("DATA INÍCIO SANÇÃO"),
+                                 "fim": ln.get("DATA FINAL SANÇÃO"), "abrangencia": ln.get("ABRAGÊNCIA DA SANÇÃO"),
+                                 "orgao": ln.get("ÓRGÃO SANCIONADOR"), "esfera": ln.get("ESFERA ÓRGÃO SANCIONADOR"),
+                                 "uf_orgao": ln.get("UF ÓRGÃO SANCIONADOR"), "processo": ln.get("NÚMERO DO PROCESSO"),
+                                 "data_base": dia})
+                print(f"{base.upper()} {dia}: carregado", flush=True)
+                break
+    pasta = RAIZ / "dados" / "sancoes"
+    pasta.mkdir(parents=True, exist_ok=True)
+    (pasta / "ceis_cnep_pj.json").write_text(json.dumps(regs, ensure_ascii=False), encoding="utf-8")
+    por_cnpj = {}
+    for s in regs:
+        por_cnpj.setdefault(s["cnpj"], []).append(s)
+
+    def vigente(s, quando):
+        i, f = _data(s["inicio"]), _data(s["fim"])
+        return quando and i and i <= quando and (f is None or quando <= f)
+
+    # cruzamento 1: fornecedores dos contratos do acervo (CNPJ do contrato no PNCP)
+    from . import acervo, auditoria
+    linhas, achados = ["# Cruzamento: empresas punidas (CEIS/CNEP) × contratos e emendas", "",
+                       f"Sanções de pessoa jurídica carregadas: {len(regs)} ({len(por_cnpj)} CNPJs)", ""], 0
+    for f in acervo.carregar()["fatos"].values():
+        c = auditoria.contrato(f.get("link"))
+        if not c:
+            continue
+        cnpj = re.sub(r"\D", "", c.get("niFornecedor") or "")
+        try:
+            quando = date.fromisoformat((c.get("dataAssinatura") or "")[:10])
+        except ValueError:
+            quando = None
+        for s in por_cnpj.get(cnpj, []) + por_cnpj.get(cnpj[:8], []):
+            if vigente(s, quando):
+                achados += 1
+                linhas.append(f"- CONTRATO {f.get('orgao')} ({f.get('uf')}) {f.get('valor_manchete')} assinado {quando} | "
+                              f"{s['nome']} {cnpj} | {s['base']}: {s['categoria']} de {s['inicio']} a {s['fim'] or 'sem fim'} | "
+                              f"abrangência: {s['abrangencia']} | órgão: {s['orgao']} ({s['esfera']}-{s['uf_orgao']}) | {f.get('link')}")
+    # cruzamento 2: favorecidos de emenda (pagamentos do ano)
+    from . import emendas_portal
+    for r in emendas_portal.baixar():
+        cnpj = re.sub(r"\D", "", r.get("cod_favorecido") or "")
+        if len(cnpj) != 14 or cnpj not in por_cnpj or not r.get("pago"):
+            continue
+        am = r.get("ano_mes") or ""
+        quando = date(int(am[:4]), int(am[4:6]), 1) if len(am) >= 6 and am[:6].isdigit() else None
+        for s in por_cnpj[cnpj]:
+            if vigente(s, quando):
+                achados += 1
+                linhas.append(f"- EMENDA {r.get('autor')} → {r.get('favorecido')} {cnpj} R$ {r['pago']:,.2f} em {am} | "
+                              f"{s['base']}: {s['categoria']} de {s['inicio']} a {s['fim'] or 'sem fim'} | "
+                              f"abrangência: {s['abrangencia']} | órgão: {s['orgao']} ({s['esfera']}-{s['uf_orgao']})")
+    linhas.insert(4, f"Achados (sanção vigente na data): {achados}")
+    (DIAG / "sancoes_cruzamento.md").write_text("\n".join(linhas) + "\n", encoding="utf-8")
+    print(f"Sanções: {len(regs)} registros PJ; achados vigentes na data: {achados}", flush=True)
+    _commit("Empresas punidas: base e cruzamento")
+
+
+# ---------- 3) aditivos ----------
+
+def aditivos():
+    from . import acervo
+    termos_url = "https://pncp.gov.br/api/pncp/v1/orgaos/{cnpj}/contratos/{ano}/{seq}/termos"
+    out, linhas = {}, ["# Aditivos dos contratos do acervo (PNCP)", ""]
+    fatos = list(acervo.carregar()["fatos"].values())
+    for f in fatos:
+        m = re.search(r"contratos/(\d{14})/(\d{4})/(\d+)", f.get("link") or "")
+        if not m:
+            continue
+        for t in range(3):
+            try:
+                r = requests.get(termos_url.format(cnpj=m.group(1), ano=m.group(2), seq=m.group(3)), timeout=40)
+                break
+            except requests.RequestException:
+                time.sleep(5)
+        else:
+            continue
+        if r.status_code == 204 or not r.content:
+            continue
+        try:
+            termos = r.json()
+        except ValueError:
+            continue
+        if not termos:
+            continue
+        out[f["id"]] = termos
+        acresc = sum(float(x.get("valorAcrescido") or 0) for x in termos)
+        linhas.append(f"- {f.get('orgao')} ({f.get('uf')}) {f.get('valor_manchete')}: {len(termos)} termo(s); valor acrescido "
+                      f"R$ {acresc:,.2f}; tipos/objetos: {[str(x.get('objetoTermoContrato') or x.get('tipoTermoContrato'))[:80] for x in termos][:3]}")
+    (RAIZ / "dados" / "aditivos.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    linhas.insert(2, f"Contratos com termo aditivo: {len(out)} de {len(fatos)}")
+    linhas.insert(3, f"Campos de um termo: {list(next(iter(out.values()))[0].keys()) if out else '-'}")
+    (DIAG / "aditivos.md").write_text("\n".join(linhas) + "\n", encoding="utf-8")
+    print(f"Aditivos: {len(out)} contratos com termo", flush=True)
+    _commit("Aditivos dos contratos")
+
+
+if __name__ == "__main__":
+    DIAG.mkdir(parents=True, exist_ok=True)
+    if "sancoes" in sys.argv:
+        sancoes()
+    if "aditivos" in sys.argv:
+        aditivos()
+    if "despesa" in sys.argv:
+        despesa(range(2025, 2020, -1))
