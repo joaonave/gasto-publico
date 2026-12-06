@@ -209,6 +209,7 @@ def sancoes():
                               f"abrangência: {s['abrangencia']} | órgão: {s['orgao']} ({s['esfera']}-{s['uf_orgao']}) | {f.get('link')}")
     # cruzamento 2: favorecidos de emenda (pagamentos do ano)
     from . import emendas_portal
+    estrut = {}
     for r in emendas_portal.baixar():
         cnpj = re.sub(r"\D", "", r.get("cod_favorecido") or "")
         if len(cnpj) != 14 or cnpj[:8] not in por_cnpj or not r.get("pago"):
@@ -219,9 +220,15 @@ def sancoes():
             # pagamento direto de emenda ao favorecido sai da União
             if vigente(s, quando) and alcanca(s, {"esfera": "FEDERAL", "uf": None, "cidade": None}):
                 achados += 1
+                k = (cnpj, r.get("autor"), am, s["cnpj"], s["categoria"], s["inicio"], s["orgao"])
+                e = estrut.setdefault(k, {"cnpj": cnpj, "favorecido": r.get("favorecido"), "autor": r.get("autor"),
+                                          "ano_mes": am, "pago": 0.0, "sancao": s})
+                e["pago"] += r["pago"]
                 linhas.append(f"- EMENDA {r.get('autor')} → {r.get('favorecido')} {cnpj} R$ {r['pago']:,.2f} em {am} | "
                               f"{s['base']}: {s['categoria']} de {s['inicio']} a {s['fim'] or 'sem fim'} | "
                               f"abrangência: {s['abrangencia']} | órgão: {s['orgao']} ({s['esfera']}-{s['uf_orgao']})")
+    (pasta / "achados_emendas.json").write_text(json.dumps(list(estrut.values()), ensure_ascii=False, indent=1),
+                                                encoding="utf-8")
     linhas.insert(4, f"Achados (sanção vigente na data e que alcança quem contratou/pagou): {achados}")
     (DIAG / "sancoes_cruzamento.md").write_text("\n".join(linhas) + "\n", encoding="utf-8")
     print(f"Sanções: {len(regs)} registros PJ; achados vigentes na data: {achados}", flush=True)
@@ -299,6 +306,10 @@ if __name__ == "__main__":
         from . import formato2
         formato2.rodar()
         _commit("Formato 2: candidatos")
+    if "sancoes_posts" in sys.argv:
+        from . import sancoes_posts
+        sancoes_posts.rodar(auditar=True)
+        _commit("Sanções: simulação de posts")
     if "despesa2025" in sys.argv:
         despesa([2025])  # só o ano dos posts; o histórico roda no cron
     elif "despesa" in sys.argv:

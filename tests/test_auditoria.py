@@ -94,3 +94,14 @@ def test_formato2_auditor_bate_manchete_com_numeros(monkeypatch):
     assert auditoria._f2_mi("Arrecadação própria", txt) == (6.3, 4.8)
     assert auditoria.conferir_formato2({"texto": txt, "formato2_cod": "4117305"})[0][0] == "segurar"  # fim de obra
     assert auditoria.conferir_formato2({"texto": "outro post"}) == []
+
+
+def test_sancao_texto_e_cnpj():
+    from robo import auditoria
+    from robo.sancoes_posts import checar, cnpj_ok
+    assert cnpj_ok("40376139000159", "40376139000159")
+    assert cnpj_ok("40376139000240", "40376139000159")  # sanção na matriz vale para a filial
+    assert not cnpj_ok("40376139000159", "40376139000240")  # sanção só na filial: conferir à mão
+    assert "palavra proibida" in checar("EMPRESA INIDÔNEA ... contratou ... não anula contrato anterior")
+    p = {"texto": "EMPRESA INIDÔNEA RECEBEU R$ 396 MIL DE EMENDA EM NOVEMBRO\nSanção não anula contrato anterior."}
+    assert auditoria.conferir_sancao(p) == [("segurar", "sanção: post sem CNPJ, autor ou mês")]
