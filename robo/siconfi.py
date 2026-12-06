@@ -94,6 +94,26 @@ def coletar(ano, entes):
     print(f"Siconfi {ano}: {ok} com dado, {sem} sem DCA, {len(entes) - ok - sem} com erro")
 
 
+def refazer_erros(ano, entes):
+    """Prefeituras que deram erro de consulta (429 = limite da API) são consultadas de novo, devagar."""
+    arq = PASTA / f"{ano}.json"
+    d = json.loads(arq.read_text(encoding="utf-8"))
+    por_cod = {str(e["cod_ibge"]): e for e in entes}
+    erros = [c for c, v in d["dados"].items() if v and "erro" in v]
+    for c in erros:
+        try:
+            d["dados"][c] = resumo(_get("dca", tentativas=6, an_exercicio=ano, no_anexo="DCA-Anexo I-C",
+                                        id_ente=por_cod[c]["cod_ibge"]))
+        except Exception as ex:  # noqa: BLE001
+            d["dados"][c] = {"erro": str(ex)[:80]}
+        time.sleep(0.5)
+    d["com_dado"] = sum(1 for v in d["dados"].values() if v and "erro" not in v)
+    d["sem_dca"] = sum(1 for v in d["dados"].values() if v is None)
+    arq.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    resto = sum(1 for v in d["dados"].values() if v and "erro" in v)
+    print(f"Siconfi {ano}: refeitas {len(erros)} consultas com erro; ainda com erro: {resto}", flush=True)
+
+
 def ipca_fatores(ate):
     """Fator para levar valor de cada ano a preços de `ate` (IPCA acumulado no ano, BCB série 433)."""
     serie = requests.get(BCB_IPCA.format(a=2015, b=ate), timeout=60).json()
@@ -114,12 +134,13 @@ if __name__ == "__main__":
     entes = [e for e in _get("entes", tentativas=8) if e.get("esfera") == "M"]
     print(f"entes municipais: {len(entes)}", flush=True)
     for ano in range(b, a - 1, -1):  # do mais recente para trás: o que mais importa chega primeiro
-        if (PASTA / f"{ano}.json").exists() and ano != b:
-            print(f"Siconfi {ano}: já baixado")
-            continue
         t = time.time()
         try:
-            coletar(ano, entes)
+            if (PASTA / f"{ano}.json").exists() and ano != b:
+                refazer_erros(ano, entes)
+            else:
+                coletar(ano, entes)
+                refazer_erros(ano, entes)
         except Exception as e:  # noqa: BLE001
             print(f"Siconfi {ano}: FALHOU ({e})", flush=True)
             continue

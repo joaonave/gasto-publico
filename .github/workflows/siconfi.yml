@@ -6,6 +6,9 @@ on:
   push:
     paths: ["dados/siconfi.txt"]
   workflow_dispatch:
+concurrency:
+  group: siconfi
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
