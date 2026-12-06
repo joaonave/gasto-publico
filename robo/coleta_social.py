@@ -101,9 +101,68 @@ def bolsa_familia():
     print(f"Bolsa Família {mes}: {sum(1 for v in d.values() if v and 'erro' not in v)} com dado", flush=True)
 
 
+BF_ZIP = "https://portaldatransparencia.gov.br/download-de-dados/novo-bolsa-familia/{mes}"
+
+
+def bolsa_familia_arquivo():
+    """Sem chave da API: arquivo mensal do Portal (uma linha por família paga). Só a soma por município é
+    guardada — nada de nome, CPF ou NIS. Código do município no arquivo é do SIAFI: casa por nome + UF (IBGE)."""
+    import csv
+    import io
+    import re
+    import tempfile
+    import unicodedata
+    import zipfile
+
+    def n(t):
+        t = unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode()
+        return " ".join(re.sub(r"[-']", " ", t.upper()).split())
+    por_nome = json.loads((RAIZ / "dados" / "populacao.json").read_text(encoding="utf-8"))["por_nome"]
+    ibge = {(n(k.split("|")[0]), k.split("|")[1]): c for k, c in por_nome.items()}
+    from .tse import ALIAS
+    hoje = date.today()
+    for k in range(1, 6):
+        m = hoje.year * 12 + hoje.month - 1 - k
+        mes = f"{m // 12}{m % 12 + 1:02d}"
+        with tempfile.NamedTemporaryFile(suffix=".zip") as tmp:
+            r = requests.get(BF_ZIP.format(mes=mes), stream=True, timeout=600)
+            if r.status_code != 200:
+                print(f"Bolsa Família {mes}: HTTP {r.status_code}", flush=True)
+                continue
+            for bloco in r.iter_content(1 << 20):
+                tmp.write(bloco)
+            tmp.flush()
+            z = zipfile.ZipFile(tmp.name)
+            nome = next(i.filename for i in z.infolist() if i.filename.lower().endswith(".csv"))
+            leitor = csv.reader(io.TextIOWrapper(z.open(nome), encoding="latin-1"), delimiter=";")
+            cab = [n(c) for c in next(leitor)]
+            print(f"Bolsa Família {mes}: colunas {cab}", flush=True)
+            iu, im, iv = cab.index("UF"), cab.index("NOME MUNICIPIO"), cab.index("VALOR PARCELA")
+            d, sem = {}, {}
+            for ln in leitor:
+                nm, uf = n(ln[im]), ln[iu]
+                cod = ibge.get((ALIAS.get((nm, uf), nm), uf))
+                if not cod:
+                    sem[f"{nm}-{uf}"] = sem.get(f"{nm}-{uf}", 0) + 1
+                    continue
+                x = d.setdefault(cod, {"familias": 0, "valor": 0.0})
+                x["familias"] += 1
+                x["valor"] += float(ln[iv].replace(".", "").replace(",", ".") or 0)
+            PASTA.mkdir(parents=True, exist_ok=True)
+            (PASTA / "bolsa_familia.json").write_text(json.dumps(
+                {"fonte": f"Portal da Transparência, Novo Bolsa Família, arquivo {mes}", "mes": mes, "dados": d,
+                 "qa": {"municipios_sem_ibge": sem}}), encoding="utf-8")
+            print(f"Bolsa Família {mes}: {len(d)} municípios, {sum(x['familias'] for x in d.values())} famílias, "
+                  f"R$ {sum(x['valor'] for x in d.values()) / 1e9:.2f} bi; sem IBGE: {len(sem)} {list(sem)[:8]}", flush=True)
+            return
+
+
 if __name__ == "__main__":
     import sys
     if "bf" not in sys.argv:
         idhm()
     if "idhm" not in sys.argv:
-        bolsa_familia()
+        if os.environ.get("PORTAL_KEY"):
+            bolsa_familia()
+        else:
+            bolsa_familia_arquivo()
