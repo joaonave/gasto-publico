@@ -11,6 +11,8 @@ C3 a emenda é posterior à sanção: ano da emenda > ano do início; ou todos o
 CNPJ igual ao sancionado, ou sanção na matriz (/0001); pagamento do ano corrente, >= R$ 50 mil;
 autor identificado: parlamentar da base (partido atual), comissão ou bancada de tabela fixa. Desconhecido = fora.
 Texto: "EMPRESA" ou "ENTIDADE" pela natureza jurídica; tipo, órgão e período da sanção; ano da emenda; ressalva.
+Decisão do João (06/12/2026): caso isolado ou polêmico fica fora. Sem texto manual, sem exceção: o que não passa
+nas regras e no verificador com o texto padrão não vai ao ar.
 Publicação: verificador do canal (fato na base, #GastoPublico, equilíbrio semanal de partidos) → auditoria
 independente → Buffer → histórico. Desligada até aprovação do João.
 """
