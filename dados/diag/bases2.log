@@ -1,1 +1,9 @@
-Despesa 2025: 4930 com dado, 49 sem DCA, 591 erro, 0 alerta (4489s) | BH: {"funcoes": {"Legislativa": 287025675.82, "Administração": 725790392.34, "Segurança Pública": 399686610.05, "Assistência Social": 413513749.69, "Previdência Social": 2175357048.01, "Saúde": 6164530838.18, "Trabalho": 4286488.54, "Educação": 3592502237.44, "Cultura": 125508210.92, "Direitos da Cidadania": 78818922.59, "Urbanismo": 702075412.78, "Habitação": 192733388.72, "Saneamento": 658075106.92, "Gestão Ambiental": 180640484.16, "Ciência e Tecnologia": 159134572.54, "Agricultura": 27731508.83,
+CEIS 20261204: carregado
+CNEP 20261204: carregado
+  convênios: EmendasParlamentares_Convenios.csv cód=Código da Emenda data=Data Publicação Convênio
+  arquivos no zip: ['EmendasParlamentares.csv', 'EmendasParlamentares_Convenios.csv', 'EmendasParlamentares_Parcerias.csv', 'EmendasParlamentares_PlanodeTrabalhoParcerias.csv', 'EmendasParlamentares_PlanodeTrabalhoTransferenciasEspeciais.csv', 'EmendasParlamentares_PorFavorecido.csv']
+  usando: EmendasParlamentares_PorFavorecido.csv
+  colunas emendas: ['Código da Emenda', 'Código do Autor da Emenda', 'Nome do Autor da Emenda', 'Número da emenda', 'Tipo de Emenda', 'Ano/Mês', 'Código do Favorecido', 'Favorecido', 'Natureza Jurídica', 'Tipo Favorecido', 'UF Favorecido', 'Município Favorecido', 'Valor Recebido']
+  mapeamento: {'codigo': 'Código da Emenda', 'ano': 'Ano/Mês', 'tipo': 'Tipo de Emenda', 'autor': 'Nome do Autor da Emenda', 'municipio': 'Município Favorecido', 'uf': 'UF Favorecido', 'localidade': None, 'funcao': None, 'pago': 'Valor Recebido', 'favorecido': 'Favorecido', 'cod_favorecido': 'Código do Favorecido', 'empenhado': None, 'natureza': 'Natureza Jurídica', 'tipo_favorecido': 'Tipo Favorecido'}
+  emendas no arquivo: 840295
+Sanções: 16468 registros PJ; achados vigentes na data: 927
