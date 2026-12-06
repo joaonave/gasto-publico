@@ -279,5 +279,9 @@ if __name__ == "__main__":
         sancoes()
     if "aditivos" in sys.argv:
         aditivos()
+    if "formato2" in sys.argv:
+        from . import formato2
+        formato2.rodar()
+        _commit("Formato 2: candidatos")
     if "despesa" in sys.argv:
         despesa(range(2025, 2020, -1))
