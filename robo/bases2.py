@@ -54,12 +54,18 @@ def _dca(ano, anexo, cod):
 def despesa_resumo(ie, idd):
     if not ie:
         return None
-    out = {"funcoes": {}, "total": None, "pessoal": None}
+    # subfunção também: publicidade é a 04.131 "Comunicação Social" (dentro de Administração); a função 24
+    # "Comunicações" é telecom/correio. Nunca chamar a função 24 de publicidade.
+    out = {"funcoes": {}, "subfuncoes": {}, "total": None, "pessoal": None}
     for i in ie:
         if i.get("coluna") != LIQ:
             continue
         if i.get("cod_conta") == "TotalDespesas":
             out["total"] = float(i["valor"])
+        sm = re.match(r"^(\d{2}\.\d{3}) - (.+)$", (i.get("conta") or "").strip())
+        if sm and not (i.get("cod_conta") or "").startswith(("FI", "FT")):
+            k = f"{sm.group(1)} {sm.group(2).strip()}"
+            out["subfuncoes"][k] = out["subfuncoes"].get(k, 0) + float(i["valor"])
         m = re.match(r"^(\d{2}) - (.+)$", (i.get("conta") or "").strip())
         if m and not (i.get("cod_conta") or "").startswith(("FI", "FT")):  # só função, sem intra
             out["funcoes"][m.group(2).strip()] = out["funcoes"].get(m.group(2).strip(), 0) + float(i["valor"])
