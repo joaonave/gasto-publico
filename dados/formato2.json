@@ -1,5 +1,5 @@
 {
- "fio_abertura": "IMPOSTO CAIU, EMENDA SUBIU: 3 CIDADES\n\nNestas prefeituras o ISS ou o IPTU caiu mais de 15% acima da inflação entre 2022-23 e 2025. No mesmo período, as emendas pagas a elas subiram.\n\nSua cidade está aqui? Tabela abaixo.\n#GastoPublico",
+ "fio_abertura": "IMPOSTO CAIU, EMENDA SUBIU: 2 CIDADES\n\nNestas prefeituras o ISS ou o IPTU caiu mais de 15% acima da inflação entre 2022-23 e 2025. No mesmo período, as emendas pagas a elas subiram.\n\nSua cidade está aqui? Tabela abaixo.\n#GastoPublico",
  "posts": [
   {
    "cod": "1503200",
@@ -57,66 +57,6 @@
      "RO1.1.1.4.51.1.0": [
       "1.1.1.4.51.1.0 - Imposto sobre Serviços de Qualquer Natureza - ISSQN",
       1973532.6
-     ]
-    }
-   }
-  },
-  {
-   "cod": "2109007",
-   "pop": 23565,
-   "trib_base": 6232284.475758815,
-   "trib_2025": 1806610.44,
-   "queda": 0.7101206713161092,
-   "motor": "iss",
-   "motor_base": 4167461.2731954753,
-   "motor_2025": 951632.62,
-   "emendas_base": 1426955.13718196,
-   "emendas_2025": 2501410.7199999997,
-   "repasses_base": 138618506.29626238,
-   "repasses_2025": 186594543.31,
-   "nome": "Porto Franco",
-   "uf": "MA",
-   "texto": "PORTO FRANCO (MA): IMPOSTO CAIU 71%, EMENDAS SUBIRAM 79%\n\nArrecadação própria: R$ 6,2 mi (média 22-23) → R$ 1,8 mi em 2025\nISS: R$ 4,2 mi → R$ 1,0 mi\nEmendas: R$ 1,4 mi → R$ 2,5 mi\n\nCorrigido pelo IPCA. Siconfi e Portal da Transparência.\n#GastoPublico",
-   "com_show": false,
-   "contas": {
-    "2022": {
-     "RO1.1.1.4.51.0.0": [
-      "1.1.1.4.51.0.0 - Impostos sobre Serviços",
-      3616781.09
-     ],
-     "RO1.1.1.4.51.1.0": [
-      "1.1.1.4.51.1.0 - Imposto sobre Serviços de Qualquer Natureza - ISSQN",
-      3616781.09
-     ]
-    },
-    "2023": {
-     "RO1.1.1.4.51.0.0": [
-      "1.1.1.4.51.0.0 - Impostos sobre Serviços",
-      3842149.28
-     ],
-     "RO1.1.1.4.51.1.0": [
-      "1.1.1.4.51.1.0 - Imposto sobre Serviços de Qualquer Natureza - ISSQN",
-      3842149.28
-     ]
-    },
-    "2024": {
-     "RO1.1.1.4.51.0.0": [
-      "1.1.1.4.51.0.0 - Impostos sobre Serviços",
-      1917502.99
-     ],
-     "RO1.1.1.4.51.1.0": [
-      "1.1.1.4.51.1.0 - Imposto sobre Serviços de Qualquer Natureza - ISSQN",
-      1917502.99
-     ]
-    },
-    "2025": {
-     "RO1.1.1.4.51.0.0": [
-      "1.1.1.4.51.0.0 - Impostos sobre Serviços",
-      951632.62
-     ],
-     "RO1.1.1.4.51.1.0": [
-      "1.1.1.4.51.1.0 - Imposto sobre Serviços de Qualquer Natureza - ISSQN",
-      951632.62
      ]
     }
    }

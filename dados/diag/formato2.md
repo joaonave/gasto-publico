@@ -3,7 +3,7 @@
 - implausíveis no Siconfi (recalculado): 114; municípios de emenda sem IBGE: 18
 - quedas reais >= 15% puxadas por ISS/IPTU: 8; com emendas subindo >= 20% e >= R$ 1 mi em 2025: 7
 - os dois lados: média 2022-23 → 2025, ambos corrigidos pelo IPCA
-- aprovados no QA: 3; com show: 0
+- aprovados no QA: 2; com show: 0
 
 ## Igarapé-Açu-PA (1503200, pop 35,788) — OK
 - imposto R$ 6,3 mi→R$ 4,8 mi (-23%); ISS R$ 3,0 mi→R$ 2,0 mi; emendas R$ 0,7 mi→R$ 9,7 mi
@@ -48,26 +48,13 @@ QA: ok (261 caracteres)
   - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 40,6 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 40,6 mi
   - 2024: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 25,5 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 25,5 mi
   - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 22,6 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 22,6 mi
-## Porto Franco-MA (2109007, pop 23,565) — OK
+## Porto Franco-MA (2109007, pop 23,565) — FORA: fim de obra — não é fim de obra: no RREO o ISS caiu (3,8 → 0,8 mi) enquanto 'Receita de Serviços' saiu de zero para ~4 mi a partir de 2023; ISS + serviços ficou estável. Indício de troca de conta, não queda
 - imposto R$ 6,2 mi→R$ 1,8 mi (-71%); ISS R$ 4,2 mi→R$ 1,0 mi; emendas R$ 1,4 mi→R$ 2,5 mi
   - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 3,6 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 3,6 mi
   - 2023: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 3,8 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 3,8 mi
   - 2024: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 1,9 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 1,9 mi
   - 2025: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 1,0 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 1,0 mi
 - show: Cavaleiros Do Forro R$ 300 MIL assinado 13/10/2026 https://pncp.gov.br/app/contratos/06208946000124/2026/67
-
-```
-PORTO FRANCO (MA): IMPOSTO CAIU 71%, EMENDAS SUBIRAM 79%
-
-Arrecadação própria: R$ 6,2 mi (média 22-23) → R$ 1,8 mi em 2025
-ISS: R$ 4,2 mi → R$ 1,0 mi
-Emendas: R$ 1,4 mi → R$ 2,5 mi
-
-Corrigido pelo IPCA. Siconfi e Portal da Transparência.
-#GastoPublico
-```
-QA: ok (251 caracteres)
-
 ## Anajatuba-MA (2100709, pop 23,968) — OK
 - imposto R$ 5,9 mi→R$ 4,9 mi (-17%); ISS R$ 3,6 mi→R$ 2,7 mi; emendas R$ 3,5 mi→R$ 4,3 mi
   - 2022: RO1.1.1.4.51.0.0 1.1.1.4.51.0.0 - Impostos sobre Serviços R$ 3,4 mi; RO1.1.1.4.51.1.0 1.1.1.4.51.1.0 - Imposto sobre Serviços de Qu R$ 3,4 mi
@@ -90,7 +77,7 @@ QA: ok (248 caracteres)
 ## Fio nacional (simulação, não publicado)
 
 ```
-IMPOSTO CAIU, EMENDA SUBIU: 3 CIDADES
+IMPOSTO CAIU, EMENDA SUBIU: 2 CIDADES
 
 Nestas prefeituras o ISS ou o IPTU caiu mais de 15% acima da inflação entre 2022-23 e 2025. No mesmo período, as emendas pagas a elas subiram.
 
