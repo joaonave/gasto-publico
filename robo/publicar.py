@@ -183,3 +183,28 @@ def agendar(posts, dia=None):
         print(f"  {res}")
         saida.append((post["texto"], res))
     return saida
+
+
+def criar_fio(textos, card, due):
+    """Fio de até 5 posts no Buffer (imagem só no 1º item: limite do Buffer). Devolve o id do post no Buffer."""
+    if len(textos) > 5:
+        raise ValueError("fio com mais de 5 posts")
+    for t in textos:
+        if _tam_x(t) > 280:
+            raise ValueError(f"post do fio com mais de 280: {t[:60]}")
+    canal = canal_x()["id"]
+    img = ("assets: [{ image: { url: %s } }]" % json.dumps(REPO_RAW + card)) if card else ""
+    itens = ["{ text: %s%s }" % (json.dumps(t, ensure_ascii=False), (", " + img) if (img and i == 0) else "")
+             for i, t in enumerate(textos)]
+    partes = [f"text: {json.dumps(textos[0], ensure_ascii=False)}", f"channelId: {json.dumps(canal)}",
+              "schedulingType: automatic", "mode: customScheduled", f"dueAt: {json.dumps(due)}"]
+    if img:
+        partes.append(img)
+    if len(itens) > 1:
+        partes.append("metadata: { twitter: { thread: [%s] } }" % ", ".join(itens))
+    q = ("mutation { createPost(input: { %s }) { ... on PostActionSuccess { post { id dueAt } } "
+         "... on MutationError { message } } }" % ", ".join(partes))
+    r = _gql(q)["createPost"]
+    if "post" not in r:
+        raise RuntimeError(f"Buffer recusou o fio: {r}")
+    return r["post"]["id"]

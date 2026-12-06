@@ -446,6 +446,53 @@ def conferir_shows_consolidados(post):
     return out
 
 
+def _tam_ok(texto):
+    import re as _re
+    t = _re.sub(r"https?://\S+", lambda m: "x" * max(23, len(m.group(0))), texto)
+    return len(t) + sum(1 for c in t if ord(c) > 0xFFFF) <= 280
+
+
+def conferir_fio(texto, uf):
+    """Fio por estado: total do estado (abertura) ou linha da cidade, recalculados com regra própria."""
+    corpo = _n(texto.split("\n")[0])
+    ok = _shows_auditoria()
+    try:
+        dep = _dep2025()
+    except FileNotFoundError:
+        return [("segurar", "Siconfi 2025 ausente")]
+    fora = {"BA", "MA", "CE", "RN", "PE", "PA", "PB", "MG"}
+    sel = [f for f in ok if dep.get(f.get("cod_ibge"), 0) >= 0.9 and
+           ((uf == "OUTROS" and f["uf"] not in fora) or f["uf"] == uf)]
+    out = []
+    m = re.search(r"(\d+) CIDADES? QUE VIVEM? DE REPASSE ASSINARAM? (\d+) CONTRATOS DE SHOW: (R\$ .+)$", corpo)
+    if m:
+        real = (len({f["cod_ibge"] for f in sel}), len(sel), _n(valor_manchete(sum(f["valor"] for f in sel))))
+        if (int(m.group(1)), int(m.group(2)), m.group(3)) != real:
+            out.append(("segurar", f"fio {uf}: recálculo dá {real}"))
+        return out
+    m = re.match(r"(.+) \((\w\w)\): (\d+)% DA RECEITA DE 2025 VEIO DE REPASSE\. (\d+) SHOWS? DESDE JUNHO: (R\$ .+)$", corpo)
+    if not m:
+        return [("segurar", "post do fio fora do formato")]
+    mun, uf_c, pct, n, vtxt = m.groups()
+    fs = [f for f in sel if _n(f["municipio"]) == mun and f["uf"] == uf_c]
+    if not fs:
+        return [("segurar", f"{mun}-{uf_c}: cidade sem show válido ou sem receita confiável")]
+    real = (round(100 * dep[fs[0]["cod_ibge"]]), len(fs), _n(valor_manchete(sum(f["valor"] for f in fs))))
+    if (int(pct), int(n), vtxt) != real:
+        out.append(("segurar", f"{mun}-{uf_c}: recálculo dá {real}"))
+    def curto(v):
+        return (valor_manchete(v).replace("BILHÕES", "bi").replace("BILHÃO", "bi").replace("MILHÕES", "mi")
+                .replace("MILHÃO", "mi").replace("MIL", "mil"))
+    linha = texto.split("\n\n", 1)[1].split("\n")[0] if "\n\n" in texto else ""
+    for nome, vtxt in re.findall(r"([^,(]+?) \((R\$ [^)]+)\)", linha):  # cada artista citado = contrato da cidade
+        nome = re.sub(r"^e mais.*", "", nome.strip())
+        if not any(_n(f["artista"]) == _n(nome) and curto(f["valor"]) == vtxt for f in fs):
+            out.append(("segurar", f"{mun}: '{nome} ({vtxt})' não bate com contrato da cidade"))
+    if "receita de 2025" not in texto or "PNCP" not in texto:
+        out.append(("segurar", "post sem 'receita de 2025' e fonte"))
+    return out
+
+
 def conferir(post, acervo_shows=None):
     out = []
     if re.search(r"Â|â€|Ã[§£©¡³\xad\xba\xaa‡ƒ‰]", post.get("corpo_sem_link") or post.get("texto") or ""):

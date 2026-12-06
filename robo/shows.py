@@ -88,7 +88,7 @@ _VARIOS = re.compile(r"(?i:\b(?:d[oa]s|pel[oa]s)\s+(?:artistas|bandas|cantor(?:e
                      r"(?i:\b(?:cantor(?:a)?|banda|artista|dupla)\b[^.;]{3,60}\be\s+(?:d[oa]|[oa])\s+(?:cantor(?:a)?|banda|artista|dupla)\b)")
 
 
-def _limpar_nome(nome):
+def _limpar_nome(nome, aspas=False):
     # "DUPLA DE RENOME NACIONAL - DIEGO & ARNALDO" → "DIEGO & ARNALDO"
     nome = re.sub(r"(?i)^(?:de\s+)?renome\s+(?:nacional|regional|internacional)\s*[-–:,]?\s*", "", nome)
     while nome.split() and _sem_acento(nome.split()[0]) in _CONECT_FIM:
@@ -97,7 +97,8 @@ def _limpar_nome(nome):
     toks = nome.replace(",", " , ").split()
     out = []
     for t in toks:
-        if t == "," or _sem_acento(t) in _PARA:
+        # entre aspas o nome é o que está escrito ("LIMÃO COM MEL"): só corta na vírgula
+        if t == "," or (not aspas and _sem_acento(t) in _PARA):
             break
         out.append(t)
     while out and _sem_acento(out[-1]) in _CONECT_FIM:
@@ -122,6 +123,20 @@ def conserta_texto(t):
 
 
 def artista(objeto, fornecedor=""):
+    nome = _artista(objeto, fornecedor)
+    # nome civil seguido do nome artístico entre aspas: 'cantor José Jacson de Siqueira dos Santos Júnior "Zé Vaqueiro"'
+    obj = re.sub(r"\s+", " ", conserta_texto(objeto or ""))
+    m = re.search(r"(?i:cantor(?:a)?|artista)\s+([A-ZÀ-Ü][\wÀ-ü]+(?:\s+[\wÀ-ü]+){1,8})\s*[“\"]([^”\"]{3,40})[”\"]", obj)
+    if m and nome and _sem_acento(nome.split()[0]) == _sem_acento(m.group(1).split()[0]) and \
+            all(t[0].isupper() or t.lower() in ("de", "da", "do", "dos", "das", "e") for t in m.group(1).split()) and \
+            not any(_sem_acento(t) in ("NO", "NA", "NOS", "NAS", "EVENTO", "PARA", "DIA", "EM", "SHOW", "COM", "O", "A",
+                                       "NOITE", "DURANTE", "FESTA", "SE", "AO") for t in m.group(1).split()) and \
+            len(m.group(1).split()) >= 3:
+        nome = m.group(2).strip()  # só nome civil completo (3+ palavras de nome próprio) colado nas aspas
+    return nome
+
+
+def _artista(objeto, fornecedor=""):
     """Nome do artista. Ordem: entre aspas logo depois de cantor/banda/artista/show; nomeado após
     "do artista/da banda/do cantor"; nome próprio do fornecedor que aparece inteiro no objeto.
     Vários artistas no mesmo contrato: "" (manchete sem nome)."""
@@ -130,7 +145,11 @@ def artista(objeto, fornecedor=""):
         return ""
     m = _ASPAS_ARTISTA.search(obj)
     if m:
-        nome = _limpar_nome(m.group(1).strip())
+        # nome inteiro entre aspas só quando as aspas vêm logo depois de banda/dupla/grupo/cantor(a)/artista
+        prefixo = m.group(0)[:m.start(1) - m.start(0)]
+        inteiro = bool(re.search(r"(?i)(banda|dupla|grupo|cantor|cantora|artista)\s*(musical|sertaneja)?\s*[:\-]?\s*[“\"«]$",
+                                 prefixo.strip()))
+        nome = _limpar_nome(m.group(1).strip(), aspas=inteiro)
         if len(nome) >= 3:
             return nome
     m = _NOMEADO.search(obj)

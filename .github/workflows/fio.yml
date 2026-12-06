@@ -1,0 +1,39 @@
+name: Fio semanal (quarta 19h40)
+# Quarta 17h07: monta o fio da semana (âncora na 1ª semana, depois um estado), audita e agenda no Buffer para 19h40.
+# Simulação: alterar dados/fio.txt com "simular UF" (não publica).
+on:
+  schedule:
+    - cron: "7 20 * * 3"
+  push:
+    paths: ["dados/fio.txt"]
+  workflow_dispatch:
+concurrency:
+  group: fio
+permissions:
+  contents: write
+  issues: write
+jobs:
+  fio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - env:
+          BUFFER_KEY: ${{ secrets.BUFFER_KEY }}
+        run: |
+          mkdir -p dados/diag
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python -u -m robo.fios --publicar
+          else
+            UF=$(grep -o 'simular [A-Z]*' dados/fio.txt | cut -d' ' -f2)
+            python -u -m robo.fios ${UF:+--simular $UF}
+          fi
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados cards && git commit -m "Fio semanal" && git pull --rebase --autostash -X theirs origin main && git push || true

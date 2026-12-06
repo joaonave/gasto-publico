@@ -90,7 +90,8 @@ def _emendas(estado, dia, log):
         fav = [x for x in temas.favorecidos(linhas, funcoes, cadastro) if x["id"] not in vistos]
         ar = [x for x in temas.areas(funcoes) if x["id"] not in vistos]
         cons = [x for x in temas.consolidados() + temas.shows_consolidados(list(acervo.carregar()["fatos"].values()))
-                if x["id"] not in vistos and not _recente(x, vistos)]
+                if x["id"] not in vistos and not _recente(x, vistos)
+                and x.get("subtipo") != "show_repasse"]  # esse vira o post-âncora do fio semanal
         extra = fav[:2] + ar[:1] + cons[:1]
         log.append(f"Temas: {len(fav)} 'quem recebe', {len(ar)} 'área' e {len(cons)} consolidado(s) ainda não publicados")
     except Exception as e:  # noqa: BLE001

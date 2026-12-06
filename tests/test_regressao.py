@@ -546,3 +546,16 @@ def test_empresa_com_sede_na_cidade_nao_conta_como_prefeitura():
 def test_artista_com_acento_quebrado():
     assert shows.artista("Contratacao de apresentacao musical da cantora Ana Castelaâ€\x9d no dia 12 (doze) de "
                          "setembro de 2026", "") == "Ana Castela"
+
+
+# 06/12: nome civil do cantor ia para o post ("José Jacson de Siqueira") em vez do nome artístico
+def test_artista_prefere_nome_artistico_entre_aspas():
+    assert shows.artista('Contratação de serviços artísticos destinados à apresentação do cantor José Jacson de\r\n'
+                         'Siqueira dos Santos Júnior "Zé Vaqueiro", no dia 07/09/2026',
+                         "ZE VAQUEIRO ORIGINAL MUSIC LTDA") == "Zé Vaqueiro"
+
+
+# 06/12: "LIMÃO COM MEL" entre aspas virava "LIMÃO" (cortava no "COM")
+def test_artista_entre_aspas_nao_corta_no_com():
+    assert shows.artista("Contratação do Show Artístico da banda “LIMÃO COM MEL” a se realizar no evento",
+                         "DAE GRAVAÇÕES E EDIÇÕES MUSICAIS LTDA") == "LIMÃO COM MEL"
