@@ -1,34 +1,24 @@
 # Simulação: emenda pagou entidade com inidoneidade no CEIS (não publicado)
 
-Aprovados nas regras de seleção: 2
+Entidades aprovadas nas regras de seleção: 1
+Histórico do canal usado no rodízio: /home/runner/work/gasto-publico/historico.jsonl (NÃO EXISTE: publicação bloqueada)
 
-Fora, por motivo (entidades distintas):
-- não é inidoneidade: 106
-- pagamento fora de 2026: 36
-- abaixo de R$ 50 mil: 17
-- emenda anterior à sanção: 6
-- não alcança a esfera federal (abrangência/fundamento/observação): 2
+Registros por motivo (a soma fecha com o total):
+- não é inidoneidade: 592
+- abaixo de R$ 50 mil: 40
+- contrato/convênio anterior à sanção ou PNCP indisponível: 11
+- não alcança a esfera federal (abrangência/fundamento/observação): 1
+- pagamento fora de 2026: 267
+- aprovados (registros): 6
+- TOTAL de registros: 917
 
-## INSTITUTO CHRISTIANE ANDRADE 28930252000139 | Carlos Portinho (PL) | emenda 202542100018
-verificador: ['passa de 280 caracteres (324)'] | auditoria: ok | 324 caracteres
+## INSTITUTO CHRISTIANE ANDRADE 28930252000139 | Comissão do Esporte (—) | emenda 202550060001
+verificador: ['passa de 280 caracteres (362)'] | auditoria: ['sanção: órgão no post (Fundo Municipal de Assistência Social de Nova Iguaçu (RJ)) ≠ CEIS (INSTITUTO CHRISTIANE ANDRADE - CHRISAN)'] | 362 caracteres
 ```
-EMENDA DE 2025 PAGOU R$ 5,0 MI A ENTIDADE COM SANÇÃO NO CEIS
+EMENDA DE 2025 PAGOU R$ 5,4 MI A ENTIDADE COM SANÇÃO NO CEIS
 
 Instituto Christiane Andrade: inidoneidade (Fundo Municipal de Assistência Social de Nova Iguaçu (RJ), desde 18/11/2025, sem prazo).
-Pago em mar/2026; emenda de Carlos Portinho.
-
-A sanção não anula contrato anterior.
-CEIS e Portal da Transparência.
-#GastoPublico
-```
-
-## LAFAENG SOLUCOES CORPORATIVAS LTDA 28786102000101 | Duda Salabert (PSOL) | emenda 202643660010
-verificador: ok | auditoria: ok | 265 caracteres
-```
-EMENDA DE 2026 PAGOU R$ 242 MIL A EMPRESA COM SANÇÃO NO CEIS
-
-Lafaeng Solucoes Corporativas: inidoneidade (MPU, 06/06/2025 a 05/06/2027).
-Pago em mai/2026; emenda de Duda Salabert.
+Pago em abr/2026; emenda de Comissão do Esporte; convênio publicado em 26/12/2025.
 
 A sanção não anula contrato anterior.
 CEIS e Portal da Transparência.
