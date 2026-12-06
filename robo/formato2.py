@@ -312,3 +312,26 @@ def publicar(cod):
     if res and res[0][1].startswith("agendado"):
         feitos[str(cod)] = {"texto": p["texto"], "resultado": res[0][1]}
         feitos_arq.write_text(json.dumps(feitos, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def iss_mensal(cod):
+    """ISS mês a mês (RREO Anexo 3, 6º bimestre, 12 meses) de 2022 a 2025: degrau num mês = fim de obra;
+    queda contínua = outra coisa. Saída em dados/diag/formato2_iss_{cod}.md."""
+    from . import siconfi
+    linhas = [f"# ISS mensal — {cod} (RREO Anexo 3, 6º bimestre)", ""]
+    for ano in (2022, 2023, 2024, 2025):
+        try:
+            itens = siconfi._get("rreo", an_exercicio=ano, nr_periodo=6, co_tipo_demonstrativo="RREO",
+                                 no_anexo="RREO-Anexo 03", id_ente=cod)
+        except Exception as e:  # noqa: BLE001
+            linhas.append(f"- {ano}: erro {e}")
+            continue
+        iss = [i for i in itens if re.search(r"\bISS\b|Servi[çc]os", i.get("conta") or "", re.I)]
+        meses = {}
+        for i in iss:
+            col = i.get("coluna") or ""
+            if re.search(r"<MR|MR-|\d{2}/\d{4}|Mês", col) or col.startswith("<"):
+                meses[col] = meses.get(col, 0) + float(i.get("valor") or 0)
+        linhas.append(f"- {ano}: " + "; ".join(f"{k} {v / 1e3:,.0f} mil" for k, v in meses.items())
+                      if meses else f"- {ano}: colunas achadas {sorted({i.get('coluna') for i in iss})[:15]}")
+    (DIAG / f"formato2_iss_{cod}.md").write_text("\n".join(linhas) + "\n", encoding="utf-8")
