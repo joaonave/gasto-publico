@@ -1,4 +1,4 @@
-# Teste integrado – dados de 20261205 – publicação em 2026-12-06 – 06/12 08:21
+# Teste integrado – dados de 20261205 – publicação em 2026-12-06 – 06/12 09:04
 
 **9 posts prontos | 0 com problema | 1 segurados**
 Buffer: conectado, canal X = ImpostoFoiPra
@@ -198,11 +198,11 @@ Objeto: CONTRATAÇÃO DE SERVIÇOS DE PUBLICIDADE, PRESTADOR POR INTERMÉDIO DE 
 
 ## Log da rodada
 
-# Robô – dados de 05/12/2026 – publicação em 2026-12-06 – execução 06/12 08:20
+# Robô – dados de 05/12/2026 – publicação em 2026-12-06 – execução 06/12 09:03
 
 PNCP 20261205: 227 contratos | shows 1 (1 sem artista, descartados) | candidatos: 1
 Emendas: 840295 linhas | ranking do dia: uf
-Temas: 13 'quem recebe', 13 'área' e 2 consolidado(s) ainda não publicados
+Temas: 13 'quem recebe', 13 'área' e 5 consolidado(s) ainda não publicados
 Acervo (6 meses): 874 candidatos ainda não publicados
 Emenda Pix: 3850 cidades com Pix em 12 meses | 160 contratos de prefeitura que recebeu Pix
 
