@@ -1,0 +1,407 @@
+# DCA I-E 1302603 2025: 405 itens; colunas: ['Despesas Empenhadas', 'Despesas Liquidadas', 'Despesas Pagas', 'Inscrição de Restos a Pagar Não Processados', 'Inscrição de Restos a Pagar Processados']
+
+- TotalDespesas | Despesas Exceto Intraorçamentárias | Despesas Empenhadas | 10,706,228,385
+- TotalDespesas | 01 - Legislativa | Despesas Empenhadas | 303,949,584
+- TotalDespesas | 01.031 - Ação Legislativa | Despesas Empenhadas | 15,502,805
+- TotalDespesas | 01.122 - Administração Geral | Despesas Empenhadas | 237,134,952
+- TotalDespesas | FU01 - Demais Subfunções | Despesas Empenhadas | 51,311,827
+- TotalDespesas | 03 - Essencial à Justiça | Despesas Empenhadas | 45,223,918
+- TotalDespesas | 03.122 - Administração Geral | Despesas Empenhadas | 43,473,065
+- TotalDespesas | FU03 - Demais Subfunções | Despesas Empenhadas | 1,750,854
+- TotalDespesas | 04 - Administração | Despesas Empenhadas | 634,534,162
+- TotalDespesas | 04.122 - Administração Geral | Despesas Empenhadas | 420,066,586
+- TotalDespesas | 04.124 - Controle Interno | Despesas Empenhadas | 367,280
+- TotalDespesas | 04.126 - Tecnologia da Informação | Despesas Empenhadas | 23,910,162
+- TotalDespesas | 04.128 - Formação de Recursos Humanos | Despesas Empenhadas | 408,915
+- TotalDespesas | 04.129 - Administração de Receitas | Despesas Empenhadas | 11,221,315
+- TotalDespesas | 04.130 - Administração de Concessões | Despesas Empenhadas | 3,680,550
+- TotalDespesas | 04.131 - Comunicação Social | Despesas Empenhadas | 174,854,421
+- TotalDespesas | FU04 - Demais Subfunções | Despesas Empenhadas | 24,934
+- TotalDespesas | 05 - Defesa Nacional | Despesas Empenhadas | 11,804
+- TotalDespesas | 05.153 - Defesa Terrestre | Despesas Empenhadas | 11,804
+- TotalDespesas | 06 - Segurança Pública | Despesas Empenhadas | 60,766,190
+- TotalDespesas | 06.181 - Policiamento | Despesas Empenhadas | 6,881,247
+- TotalDespesas | 06.182 - Defesa Civil | Despesas Empenhadas | 4,163,808
+- TotalDespesas | 06.122 - Administração Geral | Despesas Empenhadas | 48,035,528
+- TotalDespesas | FU06 - Demais Subfunções | Despesas Empenhadas | 1,685,608
+- TotalDespesas | 08 - Assistência Social | Despesas Empenhadas | 228,942,983
+- TotalDespesas | 08.241 - Assistência à Pessoa Idosa | Despesas Empenhadas | 8,082,427
+- TotalDespesas | 08.243 - Assistência à Criança e ao Adolescente | Despesas Empenhadas | 2,479,354
+- TotalDespesas | 08.244 - Assistência Comunitária | Despesas Empenhadas | 39,482,970
+- TotalDespesas | 08.245 - Serviços Socioassistenciais | Despesas Empenhadas | 16,191,875
+- TotalDespesas | 08.122 - Administração Geral | Despesas Empenhadas | 138,157,834
+- TotalDespesas | FU08 - Demais Subfunções | Despesas Empenhadas | 24,548,523
+- TotalDespesas | 09 - Previdência Social | Despesas Empenhadas | 650,985,794
+- TotalDespesas | 09.272 - Previdência do Regime Estatutário | Despesas Empenhadas | 621,177,025
+- TotalDespesas | 09.122 - Administração Geral | Despesas Empenhadas | 18,495,305
+- TotalDespesas | FU09 - Demais Subfunções | Despesas Empenhadas | 11,313,465
+- TotalDespesas | 10 - Saúde | Despesas Empenhadas | 1,809,366,689
+- TotalDespesas | 10.301 - Atenção Básica | Despesas Empenhadas | 811,792,895
+- TotalDespesas | 10.302 - Assistência Hospitalar e Ambulatorial | Despesas Empenhadas | 619,458,725
+- TotalDespesas | 10.303 - Suporte Profilático e Terapêutico | Despesas Empenhadas | 42,122,986
+- TotalDespesas | 10.304 - Vigilância Sanitária | Despesas Empenhadas | 28,017,514
+- TotalDespesas | 10.305 - Vigilância Epidemiológica | Despesas Empenhadas | 71,845,763
+- TotalDespesas | 10.122 - Administração Geral | Despesas Empenhadas | 224,976,807
+- TotalDespesas | FU10 - Demais Subfunções | Despesas Empenhadas | 11,152,000
+- TotalDespesas | 11 - Trabalho | Despesas Empenhadas | 57,579,152
+- TotalDespesas | 11.334 - Fomento ao Trabalho | Despesas Empenhadas | 47,456,757
+- TotalDespesas | 11.122 - Administração Geral | Despesas Empenhadas | 10,117,595
+- TotalDespesas | FU11 - Demais Subfunções | Despesas Empenhadas | 4,800
+- TotalDespesas | 12 - Educação | Despesas Empenhadas | 2,875,309,587
+- TotalDespesas | 12.361 - Ensino Fundamental | Despesas Empenhadas | 2,123,425,107
+- TotalDespesas | 12.364 - Ensino Superior | Despesas Empenhadas | 378,700
+- TotalDespesas | 12.365 - Educação Infantil | Despesas Empenhadas | 541,445,257
+- TotalDespesas | 12.366 - Educação de Jovens e Adultos | Despesas Empenhadas | 28,049,467
+- TotalDespesas | 12.367 - Educação Especial | Despesas Empenhadas | 69,459,779
+- TotalDespesas | FU12 - Demais Subfunções | Despesas Empenhadas | 112,551,277
+- TotalDespesas | 13 - Cultura | Despesas Empenhadas | 169,863,887
+- TotalDespesas | 13.392 - Difusão Cultural | Despesas Empenhadas | 153,650,262
+- TotalDespesas | 13.122 - Administração Geral | Despesas Empenhadas | 16,213,625
+- TotalDespesas | 14 - Direitos da Cidadania | Despesas Empenhadas | 25,501,969
+- TotalDespesas | 14.422 - Direitos Individuais, Coletivos e Difusos | Despesas Empenhadas | 21,646,969
+- TotalDespesas | FU14 - Demais Subfunções | Despesas Empenhadas | 3,855,000
+- TotalDespesas | 15 - Urbanismo | Despesas Empenhadas | 2,137,708,608
+- TotalDespesas | 15.451 - Infraestrutura Urbana | Despesas Empenhadas | 1,024,236,033
+- TotalDespesas | 15.452 - Serviços Urbanos | Despesas Empenhadas | 772,182,883
+- TotalDespesas | 15.453 - Transportes Coletivos Urbanos | Despesas Empenhadas | 6,424,332
+- TotalDespesas | 15.122 - Administração Geral | Despesas Empenhadas | 328,157,708
+- TotalDespesas | FU15 - Demais Subfunções | Despesas Empenhadas | 6,707,652
+- TotalDespesas | 16 - Habitação | Despesas Empenhadas | 19,613,416
+- TotalDespesas | 16.482 - Habitação Urbana | Despesas Empenhadas | 3,414,063
+- TotalDespesas | 16.122 - Administração Geral | Despesas Empenhadas | 7,113,907
+- TotalDespesas | FU16 - Demais Subfunções | Despesas Empenhadas | 9,085,446
+- TotalDespesas | 17 - Saneamento | Despesas Empenhadas | 27,604,666
+- TotalDespesas | 17.512 - Saneamento Básico Urbano | Despesas Empenhadas | 27,604,666
+- TotalDespesas | 18 - Gestão Ambiental | Despesas Empenhadas | 41,056,724
+- TotalDespesas | 18.541 - Preservação e Conservação Ambiental | Despesas Empenhadas | 7,167,006
+- TotalDespesas | 18.542 - Controle Ambiental | Despesas Empenhadas | 15,036,743
+- TotalDespesas | 18.122 - Administração Geral | Despesas Empenhadas | 18,852,975
+- TotalDespesas | 20 - Agricultura | Despesas Empenhadas | 3,534,364
+- TotalDespesas | 20.606 - Extensão Rural | Despesas Empenhadas | 3,534,364
+- TotalDespesas | 23 - Comércio e Serviços | Despesas Empenhadas | 26,129,148
+- TotalDespesas | 23.692 - Comercialização | Despesas Empenhadas | 139,890
+- TotalDespesas | 23.695 - Turismo | Despesas Empenhadas | 977,157
+- TotalDespesas | 23.122 - Administração Geral | Despesas Empenhadas | 18,507,895
+- TotalDespesas | FU23 - Demais Subfunções | Despesas Empenhadas | 6,504,206
+- TotalDespesas | 26 - Transporte | Despesas Empenhadas | 444,074,262
+- TotalDespesas | FU26 - Demais Subfunções | Despesas Empenhadas | 444,074,262
+- TotalDespesas | 27 - Desporto e Lazer | Despesas Empenhadas | 17,602,699
+- TotalDespesas | 27.812 - Desporto Comunitário | Despesas Empenhadas | 9,867,897
+- TotalDespesas | 27.122 - Administração Geral | Despesas Empenhadas | 7,734,802
+- TotalDespesas | 28 - Encargos Especiais | Despesas Empenhadas | 1,126,868,780
+- TotalDespesas | 28.843 - Serviço da Dívida Interna | Despesas Empenhadas | 760,774,256
+- TotalDespesas | 28.844 - Serviço da Dívida Externa | Despesas Empenhadas | 142,911,523
+- TotalDespesas | 28.846 - Outros Encargos Especiais | Despesas Empenhadas | 223,084,148
+- TotalDespesas | FU28 - Demais Subfunções | Despesas Empenhadas | 98,853
+- TotalDespesas | Despesas Intraorçamentárias | Despesas Empenhadas | 464,228,889
+- TotalDespesas | Despesas Exceto Intraorçamentárias | Despesas Liquidadas | 10,612,585,653
+- TotalDespesas | 01 - Legislativa | Despesas Liquidadas | 303,343,369
+- TotalDespesas | 01.031 - Ação Legislativa | Despesas Liquidadas | 15,502,805
+- TotalDespesas | 01.122 - Administração Geral | Despesas Liquidadas | 236,528,737
+- TotalDespesas | FU01 - Demais Subfunções | Despesas Liquidadas | 51,311,827
+- TotalDespesas | 03 - Essencial à Justiça | Despesas Liquidadas | 45,097,055
+- TotalDespesas | 03.122 - Administração Geral | Despesas Liquidadas | 43,355,201
+- TotalDespesas | FU03 - Demais Subfunções | Despesas Liquidadas | 1,741,854
+- TotalDespesas | 04 - Administração | Despesas Liquidadas | 633,745,551
+- TotalDespesas | 04.122 - Administração Geral | Despesas Liquidadas | 419,313,469
+- TotalDespesas | 04.124 - Controle Interno | Despesas Liquidadas | 367,280
+- TotalDespesas | 04.126 - Tecnologia da Informação | Despesas Liquidadas | 23,901,248
+- TotalDespesas | 04.128 - Formação de Recursos Humanos | Despesas Liquidadas | 408,915
+- TotalDespesas | 04.129 - Administração de Receitas | Despesas Liquidadas | 11,220,895
+- TotalDespesas | 04.130 - Administração de Concessões | Despesas Liquidadas | 3,654,389
+- TotalDespesas | 04.131 - Comunicação Social | Despesas Liquidadas | 174,854,421
+- TotalDespesas | FU04 - Demais Subfunções | Despesas Liquidadas | 24,934
+- TotalDespesas | 05 - Defesa Nacional | Despesas Liquidadas | 11,804
+- TotalDespesas | 05.153 - Defesa Terrestre | Despesas Liquidadas | 11,804
+- TotalDespesas | 06 - Segurança Pública | Despesas Liquidadas | 60,701,300
+- TotalDespesas | 06.181 - Policiamento | Despesas Liquidadas | 6,856,687
+- TotalDespesas | 06.182 - Defesa Civil | Despesas Liquidadas | 4,163,808
+- TotalDespesas | 06.122 - Administração Geral | Despesas Liquidadas | 48,035,528
+- TotalDespesas | FU06 - Demais Subfunções | Despesas Liquidadas | 1,645,277
+- TotalDespesas | 08 - Assistência Social | Despesas Liquidadas | 225,499,551
+- TotalDespesas | 08.241 - Assistência à Pessoa Idosa | Despesas Liquidadas | 7,721,813
+- TotalDespesas | 08.243 - Assistência à Criança e ao Adolescente | Despesas Liquidadas | 2,479,354
+- TotalDespesas | 08.244 - Assistência Comunitária | Despesas Liquidadas | 39,227,549
+- TotalDespesas | 08.245 - Serviços Socioassistenciais | Despesas Liquidadas | 15,089,389
+- TotalDespesas | 08.122 - Administração Geral | Despesas Liquidadas | 137,383,238
+- TotalDespesas | FU08 - Demais Subfunções | Despesas Liquidadas | 23,598,208
+- TotalDespesas | 09 - Previdência Social | Despesas Liquidadas | 648,963,427
+- TotalDespesas | 09.272 - Previdência do Regime Estatutário | Despesas Liquidadas | 621,136,600
+- TotalDespesas | 09.122 - Administração Geral | Despesas Liquidadas | 17,870,722
+- TotalDespesas | FU09 - Demais Subfunções | Despesas Liquidadas | 9,956,105
+- TotalDespesas | 10 - Saúde | Despesas Liquidadas | 1,757,677,832
+- TotalDespesas | 10.301 - Atenção Básica | Despesas Liquidadas | 790,733,473
+- TotalDespesas | 10.302 - Assistência Hospitalar e Ambulatorial | Despesas Liquidadas | 601,933,159
+- TotalDespesas | 10.303 - Suporte Profilático e Terapêutico | Despesas Liquidadas | 35,620,241
+- TotalDespesas | 10.304 - Vigilância Sanitária | Despesas Liquidadas | 27,821,845
+- TotalDespesas | 10.305 - Vigilância Epidemiológica | Despesas Liquidadas | 66,691,011
+- TotalDespesas | 10.122 - Administração Geral | Despesas Liquidadas | 223,726,103
+- TotalDespesas | FU10 - Demais Subfunções | Despesas Liquidadas | 11,152,000
+- TotalDespesas | 11 - Trabalho | Despesas Liquidadas | 55,358,884
+- TotalDespesas | 11.334 - Fomento ao Trabalho | Despesas Liquidadas | 45,275,061
+- TotalDespesas | 11.122 - Administração Geral | Despesas Liquidadas | 10,079,023
+- TotalDespesas | FU11 - Demais Subfunções | Despesas Liquidadas | 4,800
+- TotalDespesas | 12 - Educação | Despesas Liquidadas | 2,854,797,327
+- TotalDespesas | 12.361 - Ensino Fundamental | Despesas Liquidadas | 2,110,180,165
+- TotalDespesas | 12.364 - Ensino Superior | Despesas Liquidadas | 378,700
+- TotalDespesas | 12.365 - Educação Infantil | Despesas Liquidadas | 537,819,746
+- TotalDespesas | 12.366 - Educação de Jovens e Adultos | Despesas Liquidadas | 28,049,467
+- TotalDespesas | 12.367 - Educação Especial | Despesas Liquidadas | 68,487,232
+- TotalDespesas | FU12 - Demais Subfunções | Despesas Liquidadas | 109,882,017
+- TotalDespesas | 13 - Cultura | Despesas Liquidadas | 166,098,604
+- TotalDespesas | 13.392 - Difusão Cultural | Despesas Liquidadas | 149,922,958
+- TotalDespesas | 13.122 - Administração Geral | Despesas Liquidadas | 16,175,647
+- TotalDespesas | 14 - Direitos da Cidadania | Despesas Liquidadas | 25,501,969
+- TotalDespesas | 14.422 - Direitos Individuais, Coletivos e Difusos | Despesas Liquidadas | 21,646,969
+- TotalDespesas | FU14 - Demais Subfunções | Despesas Liquidadas | 3,855,000
+- TotalDespesas | 15 - Urbanismo | Despesas Liquidadas | 2,131,127,797
+- TotalDespesas | 15.451 - Infraestrutura Urbana | Despesas Liquidadas | 1,019,181,262
+- TotalDespesas | 15.452 - Serviços Urbanos | Despesas Liquidadas | 772,070,750
+- TotalDespesas | 15.453 - Transportes Coletivos Urbanos | Despesas Liquidadas | 5,959,104
+- TotalDespesas | 15.122 - Administração Geral | Despesas Liquidadas | 327,294,618
+- TotalDespesas | FU15 - Demais Subfunções | Despesas Liquidadas | 6,622,064
+- TotalDespesas | 16 - Habitação | Despesas Liquidadas | 19,613,416
+- TotalDespesas | 16.482 - Habitação Urbana | Despesas Liquidadas | 3,414,063
+- TotalDespesas | 16.122 - Administração Geral | Despesas Liquidadas | 7,113,907
+- TotalDespesas | FU16 - Demais Subfunções | Despesas Liquidadas | 9,085,446
+- TotalDespesas | 17 - Saneamento | Despesas Liquidadas | 27,604,666
+- TotalDespesas | 17.512 - Saneamento Básico Urbano | Despesas Liquidadas | 27,604,666
+- TotalDespesas | 18 - Gestão Ambiental | Despesas Liquidadas | 40,094,911
+- TotalDespesas | 18.541 - Preservação e Conservação Ambiental | Despesas Liquidadas | 6,889,052
+- TotalDespesas | 18.542 - Controle Ambiental | Despesas Liquidadas | 14,352,884
+- TotalDespesas | 18.122 - Administração Geral | Despesas Liquidadas | 18,852,975
+- TotalDespesas | 20 - Agricultura | Despesas Liquidadas | 3,533,391
+- TotalDespesas | 20.606 - Extensão Rural | Despesas Liquidadas | 3,533,391
+- TotalDespesas | 23 - Comércio e Serviços | Despesas Liquidadas | 25,572,797
+- TotalDespesas | 23.692 - Comercialização | Despesas Liquidadas | 61,890
+- TotalDespesas | 23.695 - Turismo | Despesas Liquidadas | 902,850
+- TotalDespesas | 23.122 - Administração Geral | Despesas Liquidadas | 18,493,317
+- TotalDespesas | FU23 - Demais Subfunções | Despesas Liquidadas | 6,114,740
+- TotalDespesas | 26 - Transporte | Despesas Liquidadas | 444,054,712
+- TotalDespesas | FU26 - Demais Subfunções | Despesas Liquidadas | 444,054,712
+- TotalDespesas | 27 - Desporto e Lazer | Despesas Liquidadas | 17,323,511
+- TotalDespesas | 27.812 - Desporto Comunitário | Despesas Liquidadas | 9,588,709
+- TotalDespesas | 27.122 - Administração Geral | Despesas Liquidadas | 7,734,802
+- TotalDespesas | 28 - Encargos Especiais | Despesas Liquidadas | 1,126,863,778
+- TotalDespesas | 28.843 - Serviço da Dívida Interna | Despesas Liquidadas | 760,774,256
+- TotalDespesas | 28.844 - Serviço da Dívida Externa | Despesas Liquidadas | 142,911,523
+- TotalDespesas | 28.846 - Outros Encargos Especiais | Despesas Liquidadas | 223,079,146
+- TotalDespesas | FU28 - Demais Subfunções | Despesas Liquidadas | 98,853
+- TotalDespesas | Despesas Intraorçamentárias | Despesas Liquidadas | 464,214,706
+- TotalDespesas | Despesas Exceto Intraorçamentárias | Despesas Pagas | 10,566,790,612
+- TotalDespesas | 01 - Legislativa | Despesas Pagas | 303,341,222
+- TotalDespesas | 01.031 - Ação Legislativa | Despesas Pagas | 15,502,805
+- TotalDespesas | 01.122 - Administração Geral | Despesas Pagas | 236,528,737
+- TotalDespesas | FU01 - Demais Subfunções | Despesas Pagas | 51,309,680
+- TotalDespesas | 03 - Essencial à Justiça | Despesas Pagas | 44,344,941
+- TotalDespesas | 03.122 - Administração Geral | Despesas Pagas | 42,603,088
+- TotalDespesas | FU03 - Demais Subfunções | Despesas Pagas | 1,741,854
+- TotalDespesas | 04 - Administração | Despesas Pagas | 628,931,776
+- TotalDespesas | 04.122 - Administração Geral | Despesas Pagas | 417,357,723
+- TotalDespesas | 04.124 - Controle Interno | Despesas Pagas | 367,280
+- TotalDespesas | 04.126 - Tecnologia da Informação | Despesas Pagas | 21,207,219
+- TotalDespesas | 04.128 - Formação de Recursos Humanos | Despesas Pagas | 408,915
+- TotalDespesas | 04.129 - Administração de Receitas | Despesas Pagas | 11,056,895
+- TotalDespesas | 04.130 - Administração de Concessões | Despesas Pagas | 3,654,389
+- TotalDespesas | 04.131 - Comunicação Social | Despesas Pagas | 174,854,421
+- TotalDespesas | FU04 - Demais Subfunções | Despesas Pagas | 24,934
+- TotalDespesas | 05 - Defesa Nacional | Despesas Pagas | 11,804
+- TotalDespesas | 05.153 - Defesa Terrestre | Despesas Pagas | 11,804
+- TotalDespesas | 06 - Segurança Pública | Despesas Pagas | 59,772,690
+- TotalDespesas | 06.181 - Policiamento | Despesas Pagas | 6,834,926
+- TotalDespesas | 06.182 - Defesa Civil | Despesas Pagas | 4,163,808
+- TotalDespesas | 06.122 - Administração Geral | Despesas Pagas | 47,430,901
+- TotalDespesas | FU06 - Demais Subfunções | Despesas Pagas | 1,343,054
+- TotalDespesas | 08 - Assistência Social | Despesas Pagas | 223,017,471
+- TotalDespesas | 08.241 - Assistência à Pessoa Idosa | Despesas Pagas | 6,917,395
+- TotalDespesas | 08.243 - Assistência à Criança e ao Adolescente | Despesas Pagas | 2,479,354
+- TotalDespesas | 08.244 - Assistência Comunitária | Despesas Pagas | 39,202,344
+- TotalDespesas | 08.245 - Serviços Socioassistenciais | Despesas Pagas | 14,984,575
+- TotalDespesas | 08.122 - Administração Geral | Despesas Pagas | 135,835,595
+- TotalDespesas | FU08 - Demais Subfunções | Despesas Pagas | 23,598,208
+- TotalDespesas | 09 - Previdência Social | Despesas Pagas | 648,610,039
+- TotalDespesas | 09.272 - Previdência do Regime Estatutário | Despesas Pagas | 620,957,297
+- TotalDespesas | 09.122 - Administração Geral | Despesas Pagas | 17,824,606
+- TotalDespesas | FU09 - Demais Subfunções | Despesas Pagas | 9,828,136
+- TotalDespesas | 10 - Saúde | Despesas Pagas | 1,754,888,656
+- TotalDespesas | 10.301 - Atenção Básica | Despesas Pagas | 789,030,846
+- TotalDespesas | 10.302 - Assistência Hospitalar e Ambulatorial | Despesas Pagas | 601,238,692
+- TotalDespesas | 10.303 - Suporte Profilático e Terapêutico | Despesas Pagas | 35,620,241
+- TotalDespesas | 10.304 - Vigilância Sanitária | Despesas Pagas | 27,810,847
+- TotalDespesas | 10.305 - Vigilância Epidemiológica | Despesas Pagas | 66,528,056
+- TotalDespesas | 10.122 - Administração Geral | Despesas Pagas | 223,507,973
+- TotalDespesas | FU10 - Demais Subfunções | Despesas Pagas | 11,152,000
+- TotalDespesas | 11 - Trabalho | Despesas Pagas | 54,584,241
+- TotalDespesas | 11.334 - Fomento ao Trabalho | Despesas Pagas | 44,614,509
+- TotalDespesas | 11.122 - Administração Geral | Despesas Pagas | 9,964,931
+- TotalDespesas | FU11 - Demais Subfunções | Despesas Pagas | 4,800
+- TotalDespesas | 12 - Educação | Despesas Pagas | 2,832,683,310
+- TotalDespesas | 12.361 - Ensino Fundamental | Despesas Pagas | 2,094,795,242
+- TotalDespesas | 12.364 - Ensino Superior | Despesas Pagas | 378,700
+- TotalDespesas | 12.365 - Educação Infantil | Despesas Pagas | 533,940,364
+- TotalDespesas | 12.366 - Educação de Jovens e Adultos | Despesas Pagas | 28,049,467
+- TotalDespesas | 12.367 - Educação Especial | Despesas Pagas | 67,267,241
+- TotalDespesas | FU12 - Demais Subfunções | Despesas Pagas | 108,252,296
+- TotalDespesas | 13 - Cultura | Despesas Pagas | 165,293,526
+- TotalDespesas | 13.392 - Difusão Cultural | Despesas Pagas | 149,519,373
+- TotalDespesas | 13.122 - Administração Geral | Despesas Pagas | 15,774,154
+- TotalDespesas | 14 - Direitos da Cidadania | Despesas Pagas | 25,501,969
+- TotalDespesas | 14.422 - Direitos Individuais, Coletivos e Difusos | Despesas Pagas | 21,646,969
+- TotalDespesas | FU14 - Demais Subfunções | Despesas Pagas | 3,855,000
+- TotalDespesas | 15 - Urbanismo | Despesas Pagas | 2,122,736,904
+- TotalDespesas | 15.451 - Infraestrutura Urbana | Despesas Pagas | 1,013,338,284
+- TotalDespesas | 15.452 - Serviços Urbanos | Despesas Pagas | 772,070,750
+- TotalDespesas | 15.453 - Transportes Coletivos Urbanos | Despesas Pagas | 5,936,528
+- TotalDespesas | 15.122 - Administração Geral | Despesas Pagas | 324,769,278
+- TotalDespesas | FU15 - Demais Subfunções | Despesas Pagas | 6,622,064
+- TotalDespesas | 16 - Habitação | Despesas Pagas | 19,025,281
+- TotalDespesas | 16.482 - Habitação Urbana | Despesas Pagas | 3,414,063
+- TotalDespesas | 16.122 - Administração Geral | Despesas Pagas | 6,826,189
+- TotalDespesas | FU16 - Demais Subfunções | Despesas Pagas | 8,785,029
+- TotalDespesas | 17 - Saneamento | Despesas Pagas | 27,604,666
+- TotalDespesas | 17.512 - Saneamento Básico Urbano | Despesas Pagas | 27,604,666
+- TotalDespesas | 18 - Gestão Ambiental | Despesas Pagas | 39,890,856
+- TotalDespesas | 18.541 - Preservação e Conservação Ambiental | Despesas Pagas | 6,889,052
+- TotalDespesas | 18.542 - Controle Ambiental | Despesas Pagas | 14,301,911
+- TotalDespesas | 18.122 - Administração Geral | Despesas Pagas | 18,699,893
+- TotalDespesas | 20 - Agricultura | Despesas Pagas | 3,533,391
+- TotalDespesas | 20.606 - Extensão Rural | Despesas Pagas | 3,533,391
+- TotalDespesas | 23 - Comércio e Serviços | Despesas Pagas | 25,275,465
+- TotalDespesas | 23.692 - Comercialização | Despesas Pagas | 61,890
+- TotalDespesas | 23.695 - Turismo | Despesas Pagas | 902,850
+- TotalDespesas | 23.122 - Administração Geral | Despesas Pagas | 18,264,831
+- TotalDespesas | FU23 - Demais Subfunções | Despesas Pagas | 6,045,893
+- TotalDespesas | 26 - Transporte | Despesas Pagas | 444,054,712
+- TotalDespesas | FU26 - Demais Subfunções | Despesas Pagas | 444,054,712
+- TotalDespesas | 27 - Desporto e Lazer | Despesas Pagas | 16,926,544
+- TotalDespesas | 27.812 - Desporto Comunitário | Despesas Pagas | 9,273,709
+- TotalDespesas | 27.122 - Administração Geral | Despesas Pagas | 7,652,835
+- TotalDespesas | 28 - Encargos Especiais | Despesas Pagas | 1,126,761,149
+- TotalDespesas | 28.843 - Serviço da Dívida Interna | Despesas Pagas | 760,774,256
+- TotalDespesas | 28.844 - Serviço da Dívida Externa | Despesas Pagas | 142,911,523
+- TotalDespesas | 28.846 - Outros Encargos Especiais | Despesas Pagas | 222,976,517
+- TotalDespesas | FU28 - Demais Subfunções | Despesas Pagas | 98,853
+- TotalDespesas | Despesas Intraorçamentárias | Despesas Pagas | 459,412,858
+- TotalDespesas | Despesas Exceto Intraorçamentárias | Inscrição de Restos a Pagar Não Processados | 93,642,733
+- TotalDespesas | 01 - Legislativa | Inscrição de Restos a Pagar Não Processados | 606,215
+- TotalDespesas | 01.122 - Administração Geral | Inscrição de Restos a Pagar Não Processados | 606,215
+- TotalDespesas | 03 - Essencial à Justiça | Inscrição de Restos a Pagar Não Processados | 126,864
+- TotalDespesas | 03.122 - Administração Geral | Inscrição de Restos a Pagar Não Processados | 117,864
+- TotalDespesas | FU03 - Demais Subfunções | Inscrição de Restos a Pagar Não Processados | 9,000
+- TotalDespesas | 04 - Administração | Inscrição de Restos a Pagar Não Processados | 788,610
+- TotalDespesas | 04.122 - Administração Geral | Inscrição de Restos a Pagar Não Processados | 753,116
+- TotalDespesas | 04.126 - Tecnologia da Informação | Inscrição de Restos a Pagar Não Processados | 8,914
+- TotalDespesas | 04.129 - Administração de Receitas | Inscrição de Restos a Pagar Não Processados | 420
+- TotalDespesas | 04.130 - Administração de Concessões | Inscrição de Restos a Pagar Não Processados | 26,160
+- TotalDespesas | 06 - Segurança Pública | Inscrição de Restos a Pagar Não Processados | 64,891
+- TotalDespesas | 06.181 - Policiamento | Inscrição de Restos a Pagar Não Processados | 24,560
+- TotalDespesas | FU06 - Demais Subfunções | Inscrição de Restos a Pagar Não Processados | 40,331
+- TotalDespesas | 08 - Assistência Social | Inscrição de Restos a Pagar Não Processados | 3,443,431
+- TotalDespesas | 08.241 - Assistência à Pessoa Idosa | Inscrição de Restos a Pagar Não Processados | 360,614
+- TotalDespesas | 08.244 - Assistência Comunitária | Inscrição de Restos a Pagar Não Processados | 255,421
+- TotalDespesas | 08.245 - Serviços Socioassistenciais | Inscrição de Restos a Pagar Não Processados | 1,102,486
+- TotalDespesas | 08.122 - Administração Geral | Inscrição de Restos a Pagar Não Processados | 774,596
+- TotalDespesas | FU08 - Demais Subfunções | Inscrição de Restos a Pagar Não Processados | 950,314
+- TotalDespesas | 09 - Previdência Social | Inscrição de Restos a Pagar Não Processados | 2,022,367
+- TotalDespesas | 09.272 - Previdência do Regime Estatutário | Inscrição de Restos a Pagar Não Processados | 40,424
+- TotalDespesas | 09.122 - Administração Geral | Inscrição de Restos a Pagar Não Processados | 624,584
+- TotalDespesas | FU09 - Demais Subfunções | Inscrição de Restos a Pagar Não Processados | 1,357,359
+- TotalDespesas | 10 - Saúde | Inscrição de Restos a Pagar Não Processados | 51,688,857
+- TotalDespesas | 10.301 - Atenção Básica | Inscrição de Restos a Pagar Não Processados | 21,059,422
+- TotalDespesas | 10.302 - Assistência Hospitalar e Ambulatorial | Inscrição de Restos a Pagar Não Processados | 17,525,566
+- TotalDespesas | 10.303 - Suporte Profilático e Terapêutico | Inscrição de Restos a Pagar Não Processados | 6,502,745
+- TotalDespesas | 10.304 - Vigilância Sanitária | Inscrição de Restos a Pagar Não Processados | 195,669
+- TotalDespesas | 10.305 - Vigilância Epidemiológica | Inscrição de Restos a Pagar Não Processados | 5,154,752
+- TotalDespesas | 10.122 - Administração Geral | Inscrição de Restos a Pagar Não Processados | 1,250,704
+- TotalDespesas | 11 - Trabalho | Inscrição de Restos a Pagar Não Processados | 2,220,267
+- TotalDespesas | 11.334 - Fomento ao Trabalho | Inscrição de Restos a Pagar Não Processados | 2,181,696
+- TotalDespesas | 11.122 - Administração Geral | Inscrição de Restos a Pagar Não Processados | 38,572
+- TotalDespesas | 12 - Educação | Inscrição de Restos a Pagar Não Processados | 20,512,260
+- TotalDespesas | 12.361 - Ensino Fundamental | Inscrição de Restos a Pagar Não Processados | 13,244,942
+- TotalDespesas | 12.365 - Educação Infantil | Inscrição de Restos a Pagar Não Processados | 3,625,511
+- TotalDespesas | 12.367 - Educação Especial | Inscrição de Restos a Pagar Não Processados | 972,546
+- TotalDespesas | FU12 - Demais Subfunções | Inscrição de Restos a Pagar Não Processados | 2,669,260
+- TotalDespesas | 13 - Cultura | Inscrição de Restos a Pagar Não Processados | 3,765,282
+- TotalDespesas | 13.392 - Difusão Cultural | Inscrição de Restos a Pagar Não Processados | 3,727,304
+- TotalDespesas | 13.122 - Administração Geral | Inscrição de Restos a Pagar Não Processados | 37,979
+- TotalDespesas | 15 - Urbanismo | Inscrição de Restos a Pagar Não Processados | 6,580,810
+- TotalDespesas | 15.451 - Infraestrutura Urbana | Inscrição de Restos a Pagar Não Processados | 5,054,771
+- TotalDespesas | 15.452 - Serviços Urbanos | Inscrição de Restos a Pagar Não Processados | 112,133
+- TotalDespesas | 15.453 - Transportes Coletivos Urbanos | Inscrição de Restos a Pagar Não Processados | 465,228
+- TotalDespesas | 15.122 - Administração Geral | Inscrição de Restos a Pagar Não Processados | 863,090
+- TotalDespesas | FU15 - Demais Subfunções | Inscrição de Restos a Pagar Não Processados | 85,588
+- TotalDespesas | 18 - Gestão Ambiental | Inscrição de Restos a Pagar Não Processados | 961,813
+- TotalDespesas | 18.541 - Preservação e Conservação Ambiental | Inscrição de Restos a Pagar Não Processados | 277,954
+- TotalDespesas | 18.542 - Controle Ambiental | Inscrição de Restos a Pagar Não Processados | 683,859
+- TotalDespesas | 20 - Agricultura | Inscrição de Restos a Pagar Não Processados | 973
+- TotalDespesas | 20.606 - Extensão Rural | Inscrição de Restos a Pagar Não Processados | 973
+- TotalDespesas | 23 - Comércio e Serviços | Inscrição de Restos a Pagar Não Processados | 556,351
+- TotalDespesas | 23.692 - Comercialização | Inscrição de Restos a Pagar Não Processados | 78,000
+- TotalDespesas | 23.695 - Turismo | Inscrição de Restos a Pagar Não Processados | 74,307
+- TotalDespesas | 23.122 - Administração Geral | Inscrição de Restos a Pagar Não Processados | 14,577
+- TotalDespesas | FU23 - Demais Subfunções | Inscrição de Restos a Pagar Não Processados | 389,467
+- TotalDespesas | 26 - Transporte | Inscrição de Restos a Pagar Não Processados | 19,550
+- TotalDespesas | FU26 - Demais Subfunções | Inscrição de Restos a Pagar Não Processados | 19,550
+- TotalDespesas | 27 - Desporto e Lazer | Inscrição de Restos a Pagar Não Processados | 279,188
+- TotalDespesas | 27.812 - Desporto Comunitário | Inscrição de Restos a Pagar Não Processados | 279,188
+- TotalDespesas | 28 - Encargos Especiais | Inscrição de Restos a Pagar Não Processados | 5,002
+- TotalDespesas | 28.846 - Outros Encargos Especiais | Inscrição de Restos a Pagar Não Processados | 5,002
+- TotalDespesas | Despesas Intraorçamentárias | Inscrição de Restos a Pagar Não Processados | 14,183
+- TotalDespesas | Despesas Exceto Intraorçamentárias | Inscrição de Restos a Pagar Processados | 45,795,041
+- TotalDespesas | 01 - Legislativa | Inscrição de Restos a Pagar Processados | 2,147
+- TotalDespesas | FU01 - Demais Subfunções | Inscrição de Restos a Pagar Processados | 2,147
+- TotalDespesas | 03 - Essencial à Justiça | Inscrição de Restos a Pagar Processados | 752,114
+- TotalDespesas | 03.122 - Administração Geral | Inscrição de Restos a Pagar Processados | 752,114
+- TotalDespesas | 04 - Administração | Inscrição de Restos a Pagar Processados | 4,813,775
+- TotalDespesas | 04.122 - Administração Geral | Inscrição de Restos a Pagar Processados | 1,955,746
+- TotalDespesas | 04.126 - Tecnologia da Informação | Inscrição de Restos a Pagar Processados | 2,694,029
+- TotalDespesas | 04.129 - Administração de Receitas | Inscrição de Restos a Pagar Processados | 164,000
+- TotalDespesas | 06 - Segurança Pública | Inscrição de Restos a Pagar Processados | 928,610
+- TotalDespesas | 06.181 - Policiamento | Inscrição de Restos a Pagar Processados | 21,760
+- TotalDespesas | 06.122 - Administração Geral | Inscrição de Restos a Pagar Processados | 604,627
+- TotalDespesas | FU06 - Demais Subfunções | Inscrição de Restos a Pagar Processados | 302,223
+- TotalDespesas | 08 - Assistência Social | Inscrição de Restos a Pagar Processados | 2,482,080
+- TotalDespesas | 08.241 - Assistência à Pessoa Idosa | Inscrição de Restos a Pagar Processados | 804,418
+- TotalDespesas | 08.244 - Assistência Comunitária | Inscrição de Restos a Pagar Processados | 25,205
+- TotalDespesas | 08.245 - Serviços Socioassistenciais | Inscrição de Restos a Pagar Processados | 104,814
+- TotalDespesas | 08.122 - Administração Geral | Inscrição de Restos a Pagar Processados | 1,547,643
+- TotalDespesas | 09 - Previdência Social | Inscrição de Restos a Pagar Processados | 353,388
+- TotalDespesas | 09.272 - Previdência do Regime Estatutário | Inscrição de Restos a Pagar Processados | 179,304
+- TotalDespesas | 09.122 - Administração Geral | Inscrição de Restos a Pagar Processados | 46,115
+- TotalDespesas | FU09 - Demais Subfunções | Inscrição de Restos a Pagar Processados | 127,969
+- TotalDespesas | 10 - Saúde | Inscrição de Restos a Pagar Processados | 2,789,176
+- TotalDespesas | 10.301 - Atenção Básica | Inscrição de Restos a Pagar Processados | 1,702,627
+- TotalDespesas | 10.302 - Assistência Hospitalar e Ambulatorial | Inscrição de Restos a Pagar Processados | 694,466
+- TotalDespesas | 10.304 - Vigilância Sanitária | Inscrição de Restos a Pagar Processados | 10,998
+- TotalDespesas | 10.305 - Vigilância Epidemiológica | Inscrição de Restos a Pagar Processados | 162,955
+- TotalDespesas | 10.122 - Administração Geral | Inscrição de Restos a Pagar Processados | 218,130
+- TotalDespesas | 11 - Trabalho | Inscrição de Restos a Pagar Processados | 774,644
+- TotalDespesas | 11.334 - Fomento ao Trabalho | Inscrição de Restos a Pagar Processados | 660,552
+- TotalDespesas | 11.122 - Administração Geral | Inscrição de Restos a Pagar Processados | 114,092
+- TotalDespesas | 12 - Educação | Inscrição de Restos a Pagar Processados | 22,114,017
+- TotalDespesas | 12.361 - Ensino Fundamental | Inscrição de Restos a Pagar Processados | 15,384,922
+- TotalDespesas | 12.365 - Educação Infantil | Inscrição de Restos a Pagar Processados | 3,879,382
+- TotalDespesas | 12.367 - Educação Especial | Inscrição de Restos a Pagar Processados | 1,219,991
+- TotalDespesas | FU12 - Demais Subfunções | Inscrição de Restos a Pagar Processados | 1,629,722
+- TotalDespesas | 13 - Cultura | Inscrição de Restos a Pagar Processados | 805,078
+- TotalDespesas | 13.392 - Difusão Cultural | Inscrição de Restos a Pagar Processados | 403,585
+- TotalDespesas | 13.122 - Administração Geral | Inscrição de Restos a Pagar Processados | 401,493
+- TotalDespesas | 15 - Urbanismo | Inscrição de Restos a Pagar Processados | 8,390,894
+- TotalDespesas | 15.451 - Infraestrutura Urbana | Inscrição de Restos a Pagar Processados | 5,842,978
+- TotalDespesas | 15.453 - Transportes Coletivos Urbanos | Inscrição de Restos a Pagar Processados | 22,576
+- TotalDespesas | 15.122 - Administração Geral | Inscrição de Restos a Pagar Processados | 2,525,341
+- TotalDespesas | 16 - Habitação | Inscrição de Restos a Pagar Processados | 588,135
+- TotalDespesas | 16.122 - Administração Geral | Inscrição de Restos a Pagar Processados | 287,718
+- TotalDespesas | FU16 - Demais Subfunções | Inscrição de Restos a Pagar Processados | 300,418
+- TotalDespesas | 18 - Gestão Ambiental | Inscrição de Restos a Pagar Processados | 204,055
+- TotalDespesas | 18.542 - Controle Ambiental | Inscrição de Restos a Pagar Processados | 50,973
+- TotalDespesas | 18.122 - Administração Geral | Inscrição de Restos a Pagar Processados | 153,082
+- TotalDespesas | 23 - Comércio e Serviços | Inscrição de Restos a Pagar Processados | 297,332
+- TotalDespesas | 23.122 - Administração Geral | Inscrição de Restos a Pagar Processados | 228,486
+- TotalDespesas | FU23 - Demais Subfunções | Inscrição de Restos a Pagar Processados | 68,846
+- TotalDespesas | 27 - Desporto e Lazer | Inscrição de Restos a Pagar Processados | 396,967
+- TotalDespesas | 27.812 - Desporto Comunitário | Inscrição de Restos a Pagar Processados | 315,000
+- TotalDespesas | 27.122 - Administração Geral | Inscrição de Restos a Pagar Processados | 81,967
+- TotalDespesas | 28 - Encargos Especiais | Inscrição de Restos a Pagar Processados | 102,629
+- TotalDespesas | 28.846 - Outros Encargos Especiais | Inscrição de Restos a Pagar Processados | 102,629
+- TotalDespesas | Despesas Intraorçamentárias | Inscrição de Restos a Pagar Processados | 4,801,848
