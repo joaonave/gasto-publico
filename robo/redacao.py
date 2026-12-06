@@ -204,6 +204,8 @@ def montar(f, pedir_comentario=True):
     erros = checar(f, manchete, re.sub(r"\d", "", comentario) if comentario == ingresso else comentario)
     embaixo = (f"{f['linha_fato']}\n\n{comentario}" if f.get("tipo") in ("ranking", "favorecido", "area", "consolidado")
                and f.get("linha_fato") else comentario)
+    if f.get("tipo") == "show" and (f.get("repasse_pct") or 0) >= 90:  # cidade que vive de repasse (aprovado 06/12)
+        embaixo = f"{f['repasse_pct']}% da receita da prefeitura em 2025 veio de repasse (Tesouro).\n\n{comentario}"
     # hashtags: completas → fixas → só #GastoPublico (marca do formato atual; nunca some)
     corpo_sem_link = ""
     for tags in (_hashtags(f), TAGS_FIXAS, "#GastoPublico"):

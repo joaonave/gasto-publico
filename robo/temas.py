@@ -254,3 +254,101 @@ def consolidados(ano=None):
                         "comentario_fixo": "Autonomia municipal, só no papel.", "uf": "", "municipio": "",
                         "cidades": len(dep), "ano": str(ano), "contexto": "Siconfi DCA I-C × IDHM 2010."})
     return out
+
+
+# ---------- shows consolidados (aprovados em 06/12/2026) ----------
+
+OUTLIER_ABS = 2_000_000
+OUTLIER_X = 3
+
+
+def norm_artista(a):
+    """Junta variações do mesmo artista: acento, caixa, 'e banda', '& banda', 'banda X'."""
+    n = emendas_portal._n(a)
+    n = __import__("re").sub(r"\s*(&|E)\s+BANDA$|\s+E SUA BANDA$|^BANDA\s+", "", n).strip()
+    return n
+
+
+def shows_validos(fatos):
+    """Shows do acervo sem os fora do padrão (≥ R$ 2 mi ou > 3x a mediana do artista): esses vão para conferência
+    e nunca entram em soma, ranking ou exemplo."""
+    import statistics
+    sh = [f for f in fatos if f.get("tipo") == "show" and f.get("artista") and (f.get("valor") or 0) >= 200_000]
+    por = defaultdict(list)
+    for f in sh:
+        por[norm_artista(f["artista"])].append(f["valor"])
+    ok = []
+    for f in sh:
+        outros = [v for v in por[norm_artista(f["artista"])] if v != f["valor"]]
+        if f["valor"] >= OUTLIER_ABS or (len(outros) >= 3 and f["valor"] > OUTLIER_X * statistics.median(outros)):
+            continue
+        ok.append(f)
+    return ok
+
+
+def _data_curta(d):
+    return d.strftime("%d/%m")
+
+
+def shows_consolidados(fatos, hoje=None):
+    hoje = hoje or datetime.now().date()
+    ok = shows_validos(fatos)
+    if not ok:
+        return []
+    out = []
+    ini = min(datetime.strptime(f["data_assinatura"], "%d/%m/%Y").date() for f in ok if f.get("data_assinatura"))
+    meses = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO",
+             "NOVEMBRO", "DEZEMBRO"]
+    total = sum(f["valor"] for f in ok)
+    # 1) totais desde o início do acervo (id com data: número velho nunca é aceito)
+    out.append({"id": f"consolidado-shows-total-{hoje.isoformat()}", "tipo": "consolidado", "subtipo": "shows_total",
+                "link": "https://pncp.gov.br/app/contratos", "valor": total, "valor_manchete": _vm(total),
+                "manchete_padrao": f"PREFEITURAS ASSINARAM {len(ok)} CONTRATOS DE SHOW DESDE "
+                                   f"{meses[ini.month - 1]}: {_vm(total)}",
+                "linha_fato": f"Só contratos acima de R$ 200 mil, assinados até {_data_curta(hoje)}. Não são pagamentos (PNCP).",
+                "comentario_fixo": "Ainda assim, é dinheiro reservado para palco.", "uf": "", "municipio": "",
+                "cidades": 9999, "qtd": len(ok), "data_corte": hoje.isoformat(), "inicio": ini.isoformat()})
+    # 2) ranking de artista: 1º por total, com nº de contratos e faixa
+    por = defaultdict(list)
+    for f in ok:
+        por[norm_artista(f["artista"])].append(f)
+    rank = sorted(por.items(), key=lambda kv: -sum(x["valor"] for x in kv[1]))
+    nome, cs = rank[0]
+    soma = sum(x["valor"] for x in cs)
+    vals = sorted(x["valor"] for x in cs)
+    exibir = max((x["artista"] for x in cs), key=lambda a: sum(1 for y in cs if y["artista"] == a)).upper()
+    out.append({"id": f"consolidado-ranking-artista-{hoje.isoformat()}", "tipo": "consolidado",
+                "subtipo": "ranking_artista", "link": "https://pncp.gov.br/app/contratos", "valor": soma,
+                "valor_manchete": _vm(soma),
+                "manchete_padrao": f"{exibir} SOMA {len(cs)} CONTRATOS COM PREFEITURAS DESDE {meses[ini.month - 1]}: {_vm(soma)}",
+                "linha_fato": f"É o artista que mais soma em contratos com prefeituras. Cada um de {_v(vals[0])} a "
+                              f"{_v(vals[-1])}. Até {_data_curta(hoje)} (PNCP).",
+                "comentario_fixo": "Contrato assinado, não pagamento.", "uf": "", "municipio": "", "cidades": 9999,
+                "artista": exibir, "qtd": len(cs), "data_corte": hoje.isoformat(), "inicio": ini.isoformat()})
+    # 3) show × dependência de repasse (receita de 2025)
+    try:
+        base = _base_prefeituras(2025)
+    except FileNotFoundError:
+        return out
+    dep = [f for f in ok if f.get("cod_ibge") in base
+           and base[f["cod_ibge"]]["repasses"] >= 0.9 * base[f["cod_ibge"]]["total"]]
+    if dep:
+        v = sum(f["valor"] for f in dep)
+        ncid = len({f["cod_ibge"] for f in dep})
+        out.append({"id": f"consolidado-show-repasse-{hoje.isoformat()}", "tipo": "consolidado",
+                    "subtipo": "show_repasse", "link": SICONFI_LINK, "valor": v, "valor_manchete": _vm(v),
+                    "manchete_padrao": f"{ncid} CIDADES QUE VIVEM DE REPASSE ASSINARAM {len(dep)} CONTRATOS DE SHOW: {_vm(v)}",
+                    "linha_fato": f"Prefeituras com 90% ou mais da receita de 2025 vinda de repasse (Tesouro). "
+                                  f"Shows desde {_data_curta(ini)} (PNCP).",
+                    "comentario_fixo": "Procure a sua.", "uf": "", "municipio": "", "cidades": 9999,
+                    "qtd": len(dep), "data_corte": hoje.isoformat()})
+    return out
+
+
+def repasse_da_cidade(cod):
+    """% da receita de 2025 vinda de repasse, só para cidade com dado confiável (senão None)."""
+    try:
+        v = _base_prefeituras(2025).get(cod)
+    except FileNotFoundError:
+        return None
+    return round(100 * v["repasses"] / v["total"]) if v else None

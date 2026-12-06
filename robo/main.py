@@ -5,7 +5,7 @@ antes disso, agenda o próprio dia. Várias tentativas de agendamento por dia; s
 """
 import json
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from . import (acervo, temas, card, emendas, emendas_portal, homicidios, itens, municipio, outros_pncp, pix, pncp, pontos,
@@ -61,6 +61,22 @@ def _candidatos_pncp(data, estado, log):
     return c
 
 
+def _recente(f, vistos, dias=14):
+    """Totais que mudam todo dia (id com data) só voltam a sair depois de `dias` do último."""
+    if f.get("subtipo") not in ("shows_total", "show_repasse", "ranking_artista"):
+        return False
+    prefixo = f["id"].rsplit("-", 3)[0] + "-"
+    hoje = datetime.now().date()
+    for v in vistos:
+        if v.startswith(prefixo):
+            try:
+                if (hoje - date.fromisoformat(v[len(prefixo):])).days < dias:
+                    return True
+            except ValueError:
+                continue
+    return False
+
+
 def _emendas(estado, dia, log):
     """Baixa emendas e cadastro (usados no ranking e no cruzamento Pix). Devolve (linhas, cadastro, ranking)."""
     cadastro = emendas.parlamentares()
@@ -73,7 +89,8 @@ def _emendas(estado, dia, log):
         vistos = set(estado.get("vistos", []))
         fav = [x for x in temas.favorecidos(linhas, funcoes, cadastro) if x["id"] not in vistos]
         ar = [x for x in temas.areas(funcoes) if x["id"] not in vistos]
-        cons = [x for x in temas.consolidados() if x["id"] not in vistos]
+        cons = [x for x in temas.consolidados() + temas.shows_consolidados(list(acervo.carregar()["fatos"].values()))
+                if x["id"] not in vistos and not _recente(x, vistos)]
         extra = fav[:2] + ar[:1] + cons[:1]
         log.append(f"Temas: {len(fav)} 'quem recebe', {len(ar)} 'área' e {len(cons)} consolidado(s) ainda não publicados")
     except Exception as e:  # noqa: BLE001
@@ -163,6 +180,8 @@ def executar(data=None):
 
     aprovados = []
     for f in escolhidos:
+        if f.get("tipo") == "show" and f.get("cod_ibge"):
+            f["repasse_pct"] = temas.repasse_da_cidade(f["cod_ibge"])
         post = redacao.montar(f, True)
         # dados da cidade só quando o órgão é municipal; o item confirmado do contrato vem primeiro
         cod = pop.cod(f) if redacao.eh_municipal(f.get("orgao")) else ""

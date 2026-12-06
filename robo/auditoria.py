@@ -373,8 +373,82 @@ def conferir_consolidado(post):
     return []
 
 
+def _shows_auditoria():
+    """Shows do acervo com regra própria: ≥ R$ 200 mil, sem os fora do padrão (≥ R$ 2 mi ou > 3x a mediana do
+    artista, nome normalizado aqui mesmo)."""
+    from . import acervo
+    def nome(a):
+        return re.sub(r"\s*(&|E)\s+BANDA$|\s+E SUA BANDA$|^BANDA\s+", "", _n(a)).strip()
+    sh = [f for f in acervo.carregar()["fatos"].values()
+          if f.get("tipo") == "show" and f.get("artista") and (f.get("valor") or 0) >= 200_000]
+    por = defaultdict(list)
+    for f in sh:
+        por[nome(f["artista"])].append(f["valor"])
+    ok = []
+    for f in sh:
+        outros = [v for v in por[nome(f["artista"])] if v != f["valor"]]
+        if f["valor"] >= OUTLIER_ABS or (len(outros) >= 3 and f["valor"] > OUTLIER_X * statistics.median(outros)):
+            continue
+        ok.append(dict(f, _nome=nome(f["artista"])))
+    return ok
+
+
+def _dep2025():
+    dd = RAIZ / "dados"
+    s = json.loads((dd / "siconfi" / "2025.json").read_text(encoding="utf-8"))["dados"]
+    ruins = {c for c, a, _ in json.loads((dd / "siconfi" / "implausiveis.json").read_text(encoding="utf-8")) if a == "2025"}
+    return {c: v["repasses"] / v["total"] for c, v in s.items() if v and "erro" not in v and not v.get("alertas")
+            and c not in ruins and v["total"] > 0 and v["trib"] >= 0.01 * v["total"]}
+
+
+def conferir_shows_consolidados(post):
+    corpo = post.get("corpo_sem_link") or ""
+    m1 = re.match(r"PREFEITURAS ASSINARAM (\d+) CONTRATOS DE SHOW DESDE \w+: (R\$ .+)$", _n(corpo.split("\n")[0]))
+    m2 = re.match(r"(.+) SOMA (\d+) CONTRATOS COM PREFEITURAS DESDE \w+: (R\$ .+)$", _n(corpo.split("\n")[0]))
+    m3 = re.match(r"(\d+) CIDADES QUE VIVEM DE REPASSE ASSINARAM (\d+) CONTRATOS DE SHOW: (R\$ .+)$", _n(corpo.split("\n")[0]))
+    m4 = re.search(r"(\d+)% da receita da prefeitura em 2025 veio de repasse", corpo)
+    if not (m1 or m2 or m3 or m4):
+        return []
+    ok = _shows_auditoria()
+    out = []
+    corte = re.search(r"at[ée] (\d\d/\d\d)", corpo, re.IGNORECASE)
+    if (m1 or m2) and (not corte or corte.group(1) != date.today().strftime("%d/%m")):
+        out.append(("segurar", "total de shows sem data de corte de hoje"))
+    if m1:
+        tot = sum(f["valor"] for f in ok)
+        if int(m1.group(1)) != len(ok) or _n(valor_manchete(tot)) != m1.group(2):
+            out.append(("segurar", f"total de shows: recálculo dá {len(ok)} contratos, {valor_manchete(tot)}"))
+    if m2:
+        por = defaultdict(list)
+        for f in ok:
+            por[f["_nome"]].append(f["valor"])
+        top, vs = max(por.items(), key=lambda kv: sum(kv[1]))
+        if top != m2.group(1).strip() or int(m2.group(2)) != len(vs) or _n(valor_manchete(sum(vs))) != m2.group(3):
+            out.append(("segurar", f"ranking: 1º é {top} com {len(vs)} contratos, {valor_manchete(sum(vs))}"))
+    if m3 or m4:
+        try:
+            dep = _dep2025()
+        except FileNotFoundError:
+            return out + [("segurar", "Siconfi 2025 ausente")]
+        if m3:
+            d = [f for f in ok if dep.get(f.get("cod_ibge"), 0) >= 0.9]
+            ncid, v = len({f["cod_ibge"] for f in d}), sum(f["valor"] for f in d)
+            if (int(m3.group(1)), int(m3.group(2)), m3.group(3)) != (ncid, len(d), _n(valor_manchete(v))):
+                out.append(("segurar", f"show × repasse: recálculo dá {ncid} cidades, {len(d)} contratos, {valor_manchete(v)}"))
+        if m4:
+            c = contrato(post.get("link"))
+            cod = str(((c or {}).get("unidadeOrgao") or {}).get("codigoIbge") or "")
+            real = round(100 * dep[cod]) if cod in dep else None
+            if c is None:
+                out.append(("nao_conferido", "PNCP indisponível para achar a cidade"))
+            elif real != int(m4.group(1)):
+                out.append(("segurar", f"repasse da cidade: Siconfi dá {real}%"))
+    return out
+
+
 def conferir(post, acervo_shows=None):
     out = []
+    out += conferir_shows_consolidados(post)
     out += conferir_consolidado(post)
     out += conferir_area(post)
     out += conferir_favorecido(post)

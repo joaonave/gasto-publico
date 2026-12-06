@@ -78,3 +78,22 @@ def test_consolidados_batem_com_recalculo_independente():
         assert not p["erros"] and A.conferir_consolidado(p) == []
         errado = dict(p, corpo_sem_link=p["corpo_sem_link"].replace(f["valor_manchete"], "99%", 1))
         assert any(g == "segurar" for g, _ in A.conferir_consolidado(errado))
+
+
+def test_shows_consolidados_batem_com_auditoria_e_excluem_fora_do_padrao():
+    import pytest
+    from robo import acervo
+    fs = list(acervo.carregar()["fatos"].values())
+    cons = temas.shows_consolidados(fs)
+    if not cons:
+        pytest.skip("acervo vazio")
+    for f in cons:
+        p = redacao.montar(f, True)
+        assert not p["erros"], p["erros"]
+        assert not [m for g, m in A.conferir_shows_consolidados(p) if g == "segurar"]
+    validos = temas.shows_validos(fs)
+    assert all(f["valor"] < temas.OUTLIER_ABS for f in validos)  # o de R$ 5 mi (Toque Dez) nunca entra
+
+
+def test_nome_de_artista_junta_variacoes():
+    assert temas.norm_artista("Toque Dez") == temas.norm_artista("TOQUE DEZ E BANDA") == temas.norm_artista("Banda Toque Dez")
