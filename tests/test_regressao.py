@@ -559,3 +559,18 @@ def test_artista_prefere_nome_artistico_entre_aspas():
 def test_artista_entre_aspas_nao_corta_no_com():
     assert shows.artista("Contratação do Show Artístico da banda “LIMÃO COM MEL” a se realizar no evento",
                          "DAE GRAVAÇÕES E EDIÇÕES MUSICAIS LTDA") == "LIMÃO COM MEL"
+
+
+def test_sancao_so_conta_se_alcanca_o_contratante():
+    from robo.bases2 import alcanca
+    base = {"categoria": "Impedimento/proibição de contratar com prazo determinado", "esfera": "MUNICIPAL",
+            "uf_orgao": "MG", "orgao": "Prefeitura Municipal de Monte Carmelo (MG)",
+            "abrangencia": "Em todos os Poderes da Esfera do órgão sancionador"}
+    granja = {"esfera": "MUNICIPAL", "uf": "CE", "cidade": "Granja"}
+    assert not alcanca(base, granja)  # sanção de Monte Carmelo não vale em Granja
+    assert alcanca(base, {"esfera": "MUNICIPAL", "uf": "MG", "cidade": "Monte Carmelo"})
+    assert not alcanca({**base, "categoria": "Multa"}, {"esfera": "MUNICIPAL", "uf": "MG", "cidade": "Monte Carmelo"})
+    assert not alcanca({**base, "abrangencia": "No órgão sancionador"}, {"esfera": "MUNICIPAL", "uf": "MG", "cidade": "Monte Carmelo"})
+    assert alcanca({**base, "categoria": "Declaração de Inidoneidade"}, granja)
+    assert alcanca({**base, "abrangencia": "Todas as Esferas em todos os Poderes"}, granja)
+    assert not alcanca({**base, "esfera": "FEDERAL"}, granja)

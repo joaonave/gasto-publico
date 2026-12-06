@@ -109,6 +109,40 @@ def _data(t):
         return None
 
 
+_IMPEDE = ("impedimento", "suspens", "inidoneidade", "proibi")
+
+
+def _sem_acento(t):
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", (t or "").upper()) if unicodedata.category(c) != "Mn")
+
+
+def alcanca(s, contratante):
+    """A sanção proíbe ESTE contratante de contratar a empresa? Multa não proíbe nada; sanção de
+    um município não vale em outro (abrangência). Na dúvida (sem informação, só o órgão), fica fora."""
+    cat = (s.get("categoria") or "").lower()
+    if not any(k in cat for k in _IMPEDE):
+        return False
+    if "inidoneidade" in cat:
+        return True  # declaração de inidoneidade alcança toda a administração pública
+    ab = s.get("abrangencia") or ""
+    if ab.startswith("Todas as Esferas"):
+        return True
+    if not (ab.startswith("Em todos os Poderes da Esfera") or ab.startswith("Na Esfera e no Poder")):
+        return False
+    esf = (s.get("esfera") or "").upper()
+    if esf != contratante.get("esfera"):
+        return False
+    if esf == "FEDERAL":
+        return True
+    if (s.get("uf_orgao") or "") != (contratante.get("uf") or ""):
+        return False
+    if esf == "ESTADUAL":
+        return True
+    cid = _sem_acento(contratante.get("cidade"))
+    return bool(cid) and re.search(rf"\b{re.escape(cid)}\b", _sem_acento(s.get("orgao"))) is not None
+
+
 def sancoes():
     regs = []
     for base in ("ceis", "cnep"):
@@ -134,7 +168,7 @@ def sancoes():
     (pasta / "ceis_cnep_pj.json").write_text(json.dumps(regs, ensure_ascii=False), encoding="utf-8")
     por_cnpj = {}
     for s in regs:
-        por_cnpj.setdefault(s["cnpj"], []).append(s)
+        por_cnpj.setdefault(s["cnpj"][:8], []).append(s)  # sanção vale para a pessoa jurídica (raiz do CNPJ)
 
     def vigente(s, quando):
         i, f = _data(s["inicio"]), _data(s["fim"])
@@ -153,8 +187,12 @@ def sancoes():
             quando = date.fromisoformat((c.get("dataAssinatura") or "")[:10])
         except ValueError:
             quando = None
-        for s in por_cnpj.get(cnpj, []) + por_cnpj.get(cnpj[:8], []):
-            if vigente(s, quando):
+        uo = c.get("unidadeOrgao") or {}
+        contratante = {"esfera": {"M": "MUNICIPAL", "E": "ESTADUAL", "F": "FEDERAL"}.get(
+                           (c.get("orgaoEntidade") or {}).get("esferaId"), ""),
+                       "uf": uo.get("ufSigla"), "cidade": uo.get("municipioNome")}
+        for s in por_cnpj.get(cnpj[:8], []):
+            if vigente(s, quando) and alcanca(s, contratante):
                 achados += 1
                 linhas.append(f"- CONTRATO {f.get('orgao')} ({f.get('uf')}) {f.get('valor_manchete')} assinado {quando} | "
                               f"{s['nome']} {cnpj} | {s['base']}: {s['categoria']} de {s['inicio']} a {s['fim'] or 'sem fim'} | "
@@ -163,17 +201,18 @@ def sancoes():
     from . import emendas_portal
     for r in emendas_portal.baixar():
         cnpj = re.sub(r"\D", "", r.get("cod_favorecido") or "")
-        if len(cnpj) != 14 or cnpj not in por_cnpj or not r.get("pago"):
+        if len(cnpj) != 14 or cnpj[:8] not in por_cnpj or not r.get("pago"):
             continue
         am = r.get("ano_mes") or ""
         quando = date(int(am[:4]), int(am[4:6]), 1) if len(am) >= 6 and am[:6].isdigit() else None
-        for s in por_cnpj[cnpj]:
-            if vigente(s, quando):
+        for s in por_cnpj[cnpj[:8]]:
+            # pagamento direto de emenda ao favorecido sai da União
+            if vigente(s, quando) and alcanca(s, {"esfera": "FEDERAL", "uf": None, "cidade": None}):
                 achados += 1
                 linhas.append(f"- EMENDA {r.get('autor')} → {r.get('favorecido')} {cnpj} R$ {r['pago']:,.2f} em {am} | "
                               f"{s['base']}: {s['categoria']} de {s['inicio']} a {s['fim'] or 'sem fim'} | "
                               f"abrangência: {s['abrangencia']} | órgão: {s['orgao']} ({s['esfera']}-{s['uf_orgao']})")
-    linhas.insert(4, f"Achados (sanção vigente na data): {achados}")
+    linhas.insert(4, f"Achados (sanção vigente na data e que alcança quem contratou/pagou): {achados}")
     (DIAG / "sancoes_cruzamento.md").write_text("\n".join(linhas) + "\n", encoding="utf-8")
     print(f"Sanções: {len(regs)} registros PJ; achados vigentes na data: {achados}", flush=True)
     _commit("Empresas punidas: base e cruzamento")
