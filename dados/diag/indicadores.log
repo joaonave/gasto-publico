@@ -1,0 +1,40 @@
+  DOAL2015.dbc: TimeoutError timed out; reconectando
+Traceback (most recent call last):
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/indicadores.py", line 56, in homicidios
+    ftp.retrbinary(f"RETR {nome}", buf.write)
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/ftplib.py", line 436, in retrbinary
+    with self.transfercmd(cmd, rest) as conn:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/ftplib.py", line 393, in transfercmd
+    return self.ntransfercmd(cmd, rest)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/ftplib.py", line 354, in ntransfercmd
+    conn = socket.create_connection((host, port), self.timeout,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/socket.py", line 865, in create_connection
+    raise exceptions[0]
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/socket.py", line 850, in create_connection
+    sock.connect(sa)
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/indicadores.py", line 90, in <module>
+    serie, faltou = homicidios(anos)
+                    ^^^^^^^^^^^^^^^^
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/indicadores.py", line 63, in homicidios
+    ftp = ftplib.FTP("ftp.datasus.gov.br", timeout=120)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/ftplib.py", line 121, in __init__
+    self.connect(host)
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/socket.py", line 865, in create_connection
+    raise exceptions[0]
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/socket.py", line 850, in create_connection
+    sock.connect(sa)
+TimeoutError: timed out
