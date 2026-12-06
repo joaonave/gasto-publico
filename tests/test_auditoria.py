@@ -105,3 +105,16 @@ def test_sancao_texto_e_cnpj():
     assert "palavra proibida" in checar("EMPRESA INIDÔNEA ... contratou ... não anula contrato anterior")
     p = {"texto": "EMPRESA INIDÔNEA RECEBEU R$ 396 MIL DE EMENDA EM NOVEMBRO\nSanção não anula contrato anterior."}
     assert auditoria.conferir_sancao(p) == [("segurar", "sanção: post sem CNPJ, autor ou mês")]
+
+
+def test_sancao_rodizio_de_partido_e_orgao_curto():
+    from robo.sancoes_posts import _orgao, escolher
+    s = {"orgao": "Fundo Municipal de Assistência Social de Nova Iguaçu (RJ)", "esfera": "MUNICIPAL", "uf_orgao": "RJ"}
+    assert _orgao(s, curto=True) == "órgão municipal, RJ"
+    assert _orgao({"orgao": "Controladoria-Geral da União"}) == "CGU"
+    cs = [{"cnpj": "1" * 14, "partido": "PL", "pago": 9e5, "erros": []},
+          {"cnpj": "2" * 14, "partido": "PT", "pago": 1e5, "erros": []}]
+    assert escolher(cs, {"x": {"partido": "PL"}})["partido"] == "PT"  # rodízio
+    assert escolher(cs, {})["partido"] == "PL"  # empate → maior valor
+    feitos = {"a": {"partido": "PL"}, "b": {"partido": "PL"}, "c": {"partido": "PT"}}
+    assert escolher([cs[0]], feitos) is None  # PL passaria de 40%

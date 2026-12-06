@@ -49,9 +49,20 @@ def _empresa(nome):
     return n.upper()  # nome como está no cadastro (title() estragaria siglas: "JDS" → "Jds")
 
 
-def texto(a):
+def _orgao(s, curto=False):
+    """Regra única: sigla conhecida; senão o nome do cadastro; se não couber, esfera + UF (nunca nome inventado)."""
+    sig = SIGLAS.get((s.get("orgao") or "").upper())
+    if sig:
+        return sig
+    if not curto:
+        return s.get("orgao") or ""
+    esf = {"FEDERAL": "federal", "ESTADUAL": "estadual", "MUNICIPAL": "municipal"}.get((s.get("esfera") or "").upper(), "")
+    return f"órgão {esf}, {s.get('uf_orgao')}".replace(" ,", ",") if esf else "CEIS"
+
+
+def texto(a, curto=False):
     s = a["sancao"]
-    orgao = SIGLAS.get((s["orgao"] or "").upper(), s["orgao"])
+    orgao = _orgao(s, curto)
     am = a["ano_mes"]
     mes, ano = int(am[4:6]), am[:4]
     t = (f"EMPRESA INIDÔNEA RECEBEU {_valor(a['pago'])} DE EMENDA EM {MESES_CAPS[mes - 1]}\n\n"
@@ -89,8 +100,60 @@ def candidatos():
     out = []
     for a in sorted(melhor.values(), key=lambda x: -x["pago"]):
         t = texto(a)
-        out.append({**a, "texto": t, "erros": checar(t)})
+        if len(t) > 280:
+            t = texto(a, curto=True)
+        out.append({**a, "texto": t, "erros": checar(t), "partido": partido(a["autor"])})
     return out
+
+
+def partido(autor):
+    """Partido do autor pela base de parlamentares; comissão/bancada/relator = sem partido (neutro no rodízio)."""
+    base = json.loads((RAIZ / "dados" / "parlamentares.json").read_text(encoding="utf-8"))
+    p = base.get((autor or "").upper().strip())
+    return p["partido"] if p else "—"
+
+
+PUBLICADOS = RAIZ / "dados" / "sancoes_publicados.json"
+MAX_PARTIDO = 0.4  # mesma regra do canal: nenhum partido passa de 40% da série
+
+
+def escolher(cs, feitos):
+    """Rodízio: entre os aprovados ainda não publicados, o do partido menos citado na série; empate → maior valor.
+    Não escolhe se publicar faria um partido passar de 40% (com pelo menos 3 na série)."""
+    from collections import Counter
+    usados = Counter(f["partido"] for f in feitos.values() if f["partido"] != "—")
+    total = sum(usados.values())
+    livres = [c for c in cs if not c["erros"] and c["cnpj"][:8] not in feitos]
+    for c in sorted(livres, key=lambda c: (usados.get(c["partido"], 0) if c["partido"] != "—" else -1, -c["pago"])):
+        if c["partido"] != "—" and total >= 2 and (usados.get(c["partido"], 0) + 1) / (total + 1) > MAX_PARTIDO:
+            continue
+        return c
+    return None
+
+
+def publicar():
+    """1 por execução (cron diário): escolhe pela regra, audita na hora, agenda. Segurou → tenta o próximo."""
+    from . import auditoria, publicar as pub
+    feitos = json.loads(PUBLICADOS.read_text(encoding="utf-8")) if PUBLICADOS.exists() else {}
+    cs = candidatos()
+    rel = []
+    for _ in range(len(cs)):
+        c = escolher(cs, feitos)
+        if not c:
+            break
+        post = post_de(c)
+        prob = [m for g, m in auditoria.conferir_sancao(post) if g == "segurar"]
+        if prob:
+            rel.append(f"segurado: {c['favorecido']} — {prob}")
+            c["erros"] = prob
+            continue
+        res = pub.agendar([post])
+        rel.append(f"agendado: {c['favorecido']} ({c['partido']}) — {res}")
+        if res and str(res[0][1]).startswith("agendado"):
+            feitos[c["cnpj"][:8]] = {"partido": c["partido"], "autor": c["autor"], "texto": c["texto"], "resultado": res[0][1]}
+            PUBLICADOS.write_text(json.dumps(feitos, ensure_ascii=False, indent=1), encoding="utf-8")
+        break
+    print("\n".join(rel) or "sanções: nada a publicar hoje")
 
 
 def post_de(c):
