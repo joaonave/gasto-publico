@@ -18,6 +18,56 @@ PAGINAS = ["https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatistica
            "https://www.gov.br/mec/pt-br/crianca-alfabetizada/monitoramento-e-avaliacao"]
 IDEB_ZIP = "https://download.inep.gov.br/ideb/resultados/divulgacao_anos_iniciais_municipios_2025.zip"
 H = {"User-Agent": "Mozilla/5.0 (gasto-publico; dados abertos)"}
+_BUNDLE = None
+
+
+def _bundle(host="download.inep.gov.br"):
+    """O servidor do INEP não manda o certificado intermediário. Em vez de desligar a verificação, busca o
+    intermediário no endereço indicado pelo próprio certificado (AIA) e verifica contra as raízes do certifi."""
+    global _BUNDLE
+    if _BUNDLE:
+        return _BUNDLE
+    import ssl
+    import certifi
+    from cryptography import x509
+    from cryptography.hazmat.primitives.serialization import Encoding
+    from cryptography.x509.oid import AuthorityInformationAccessOID, ExtensionOID
+    pem = ssl.get_server_certificate((host, 443))
+    cert = x509.load_pem_x509_certificate(pem.encode())
+    extra = []
+    for _ in range(3):  # sobe a cadeia até 3 níveis
+        try:
+            aia = cert.extensions.get_extension_for_oid(ExtensionOID.AUTHORITY_INFORMATION_ACCESS).value
+        except x509.ExtensionNotFound:
+            break
+        url = next((d.access_location.value for d in aia if d.access_method == AuthorityInformationAccessOID.CA_ISSUERS), None)
+        if not url:
+            break
+        raw = requests.get(url, timeout=60).content
+        try:
+            cert = x509.load_der_x509_certificate(raw)
+        except ValueError:
+            cert = x509.load_pem_x509_certificate(raw)
+        extra.append(cert.public_bytes(Encoding.PEM).decode())
+        if cert.issuer == cert.subject:
+            break
+    arq = RAIZ / "dados" / "diag" / "inep_bundle.pem"
+    arq.write_text(open(certifi.where()).read() + "\n" + "\n".join(extra), encoding="utf-8")
+    _BUNDLE = str(arq)
+    return _BUNDLE
+
+
+def _baixar(url, tentativas=5):
+    import time
+    for i in range(tentativas):
+        try:
+            r = requests.get(url, headers=H, timeout=600, verify=_bundle())
+            r.raise_for_status()
+            return r
+        except requests.RequestException as e:
+            print(f"  {url}: tentativa {i + 1} falhou ({str(e)[:120]})", flush=True)
+            time.sleep(15 * (i + 1))
+    raise RuntimeError(f"não baixou {url}")
 
 
 def descobrir():
@@ -45,8 +95,7 @@ def descobrir():
 def coletar_ideb():
     """Planilha do INEP: cabeçalho em várias linhas; acha a linha com 'CO_MUNICIPIO' e as colunas do Ideb 2025."""
     import openpyxl
-    r = requests.get(IDEB_ZIP, headers=H, timeout=300)
-    r.raise_for_status()
+    r = _baixar(IDEB_ZIP)
     z = zipfile.ZipFile(io.BytesIO(r.content))
     nome = next(n for n in z.namelist() if n.lower().endswith((".xlsx", ".xls")))
     wb = openpyxl.load_workbook(io.BytesIO(z.read(nome)), read_only=True, data_only=True)
