@@ -110,6 +110,28 @@ def despesa(anos):
         _commit(f"Despesa das prefeituras {ano}")
 
 
+def despesa_erros(ano, rodadas=3):
+    """Refaz só as cidades que deram erro (limite da API), com menos paralelismo, e junta no arquivo."""
+    arq = RAIZ / "dados" / "siconfi_despesa" / f"{ano}.json"
+    d = json.loads(arq.read_text(encoding="utf-8"))
+    for r in range(rodadas):
+        faltam = [c for c, v in d["dados"].items() if v and "erro" in v]
+        if not faltam:
+            break
+
+        def um(c):
+            try:
+                return c, despesa_resumo(_dca(ano, "DCA-Anexo I-E", c), _dca(ano, "DCA-Anexo I-D", c))
+            except Exception as ex:  # noqa: BLE001
+                return c, {"erro": str(ex)[:60]}
+        with ThreadPoolExecutor(3) as ex:
+            d["dados"].update(dict(ex.map(um, faltam)))
+        print(f"Despesa {ano}, rodada {r + 1}: {len(faltam)} refeitas; restam "
+              f"{sum(1 for v in d['dados'].values() if v and 'erro' in v)} com erro", flush=True)
+        arq.write_text(json.dumps(d), encoding="utf-8")
+    _commit(f"Despesa {ano}: refeitas as cidades com erro")
+
+
 # ---------- 2) sanções ----------
 
 def _data(t):
@@ -360,6 +382,8 @@ if __name__ == "__main__":
         from . import sancoes_posts
         sancoes_posts.rodar(auditar=True)
         _commit("Sanções: simulação de posts")
+    if "despesa_erros" in sys.argv:
+        despesa_erros(2025)
     if "despesa2025" in sys.argv:
         despesa([2025])  # só o ano dos posts; o histórico roda no cron
     elif "despesa" in sys.argv:
