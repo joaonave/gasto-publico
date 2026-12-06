@@ -1,0 +1,53 @@
+"""CAPAG dos municípios (Tesouro Transparente, CKAN). Grava dados/indicadores/capag.json.
+QA: código IBGE 7 dígitos; nota só A/B/C/D (n.d. e afins ficam fora); guarda o ano-base."""
+import io
+import json
+import re
+import sys
+from pathlib import Path
+
+import requests
+
+RAIZ = Path(__file__).resolve().parent.parent
+CKAN = "https://www.tesourotransparente.gov.br/ckan/api/3/action/package_show?id=capag-municipios"
+
+
+def rodar():
+    import openpyxl
+    pkg = requests.get(CKAN, timeout=60).json()["result"]
+    recs = sorted(pkg["resources"], key=lambda r: r.get("last_modified") or r.get("created") or "", reverse=True)
+    print("recursos:", [(r["name"], r.get("format"), r.get("last_modified") or r.get("created")) for r in recs][:10])
+    r = next(x for x in recs if (x.get("format") or "").lower() in ("xlsx", "xls", "csv"))
+    raw = requests.get(r["url"], timeout=300).content
+    out, cab_txt = {}, None
+    if (r.get("format") or "").lower() == "csv":
+        import csv
+        txt = raw.decode("utf-8", errors="replace") if raw[:3] == b"\xef\xbb\xbf" else raw.decode("latin-1")
+        linhas = list(csv.reader(io.StringIO(txt), delimiter=";"))
+    else:
+        wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+        linhas = [list(l) for l in wb.worksheets[0].iter_rows(values_only=True)]
+    for k, ln in enumerate(linhas):
+        cab = [str(c or "").strip().upper() for c in ln]
+        if any("IBGE" in c or c.startswith("COD") for c in cab) and any("CAPAG" in c for c in cab):
+            cab_txt, ini = cab, k + 1
+            break
+    if not cab_txt:
+        raise RuntimeError(f"cabeçalho não achado; primeiras linhas: {linhas[:3]}")
+    i_cod = next(i for i, c in enumerate(cab_txt) if "IBGE" in c or c.startswith("COD"))
+    i_nota = next(i for i, c in enumerate(cab_txt) if c in ("CAPAG", "CLASSIFICACAO_CAPAG", "CLASSIFICAÇÃO CAPAG")
+                  or (("CAPAG" in c) and "NOTA" not in c and "INDICADOR" not in c))
+    for ln in linhas[ini:]:
+        cod = re.sub(r"\D", "", str(ln[i_cod] or ""))[:7]
+        nota = str(ln[i_nota] or "").strip().upper()
+        if len(cod) == 7 and re.fullmatch(r"[ABCD][+]?", nota):
+            out[cod] = nota
+    d = {"fonte": f"Tesouro Nacional, CAPAG municípios — {r['name']}", "atualizado": r.get("last_modified") or r.get("created"),
+         "cabecalho": cab_txt, "dados": out,
+         "qa": {"municipios": len(out), "por_nota": {n: sum(1 for v in out.values() if v == n) for n in sorted(set(out.values()))}}}
+    (RAIZ / "dados" / "indicadores" / "capag.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    print("CAPAG:", d["qa"], "| cabeçalho:", cab_txt)
+
+
+if __name__ == "__main__":
+    rodar()

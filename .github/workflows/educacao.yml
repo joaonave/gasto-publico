@@ -21,7 +21,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           mkdir -p dados/diag
-          (python -u -m robo.educacao $(head -1 dados/educacao.txt | cut -d'#' -f1) 2>&1 | tee dados/diag/educacao.log) || true
+          ARGS=$(head -1 dados/educacao.txt | cut -d'#' -f1)
+          if echo "$ARGS" | grep -q capag; then (python -u -m robo.capag 2>&1 | tee dados/diag/capag.log) || true; fi
+          (python -u -m robo.educacao $ARGS 2>&1 | tee dados/diag/educacao.log) || true
       - if: always()
         run: |
           rm -f dados/diag/inep_bundle.pem; git add dados && git commit -m "Educação: INEP" && git pull --rebase --autostash -X theirs origin main && git push || true
