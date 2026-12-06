@@ -46,6 +46,9 @@ def siconfi(out):
                         if anexo.endswith("I-C") and (cc.count(".") and cc.split(".")[2:] == ["0", "0", "00", "0", "0"] or
                                                       "Total" in cc or cc.startswith("RO1.1.1.") and cc.endswith(".0.0.00.0.0")):
                             out.append(f"  - {cc} | {i.get('conta')} | {i.get('coluna')} | {i.get('valor')}")
+                        if "detalhe" in __import__("sys").argv and anexo.endswith("I-C") and cc.startswith("RO1.1.") \
+                                and i.get("coluna") == "Receitas Brutas Realizadas":
+                            out.append(f"  * {cc} | {i.get('conta')} | {i.get('valor')}")
                         if anexo.endswith("I-E") and len(cc) <= 6:
                             out.append(f"  - {cc} | {i.get('conta')} | {i.get('coluna')} | {i.get('valor')}")
                 out.append("")
@@ -84,5 +87,6 @@ if __name__ == "__main__":
     out = ["# Sonda de fontes novas", ""]
     if "tse" not in sys.argv:
         siconfi(out)
-    tse(out)
+    if "detalhe" not in sys.argv:
+        tse(out)
     print("\n".join(out))

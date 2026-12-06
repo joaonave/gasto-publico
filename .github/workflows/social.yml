@@ -1,0 +1,27 @@
+name: IDHM e Bolsa Família por município (sob demanda)
+on:
+  push:
+    paths: ["dados/social.txt"]
+  workflow_dispatch:
+concurrency:
+  group: social
+permissions:
+  contents: write
+jobs:
+  coleta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - env:
+          PORTAL_KEY: ${{ secrets.PORTAL_KEY }}
+        run: mkdir -p dados/diag && (python -u -m robo.coleta_social 2>&1 | tee dados/diag/social.log) || true
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados/diag/social.log; [ -d dados/indicadores ] && git add dados/indicadores; git commit -m "IDHM e Bolsa Família" && git pull --rebase --autostash -X theirs origin main && git push || true
