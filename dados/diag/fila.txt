@@ -9,10 +9,13 @@ Traceback (most recent call last):
   File "/home/runner/work/gasto-publico/gasto-publico/robo/fila.py", line 14, in listar
     canal = publicar.canal_x()
             ^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/gasto-publico/gasto-publico/robo/publicar.py", line 43, in canal_x
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/publicar.py", line 68, in canal_x
     orgs = _gql("query { account { organizations { id name } } }")["account"]["organizations"]
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/gasto-publico/gasto-publico/robo/publicar.py", line 35, in _gql
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/publicar.py", line 39, in _gql
+    return _gql_real(query, variables, tentativas, espera)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/publicar.py", line 60, in _gql_real
     r.raise_for_status()
   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py", line 1167, in raise_for_status
     raise HTTPError(http_error_msg, response=self)
@@ -26,10 +29,13 @@ Traceback (most recent call last):
   File "/home/runner/work/gasto-publico/gasto-publico/robo/fila.py", line 14, in listar
     canal = publicar.canal_x()
             ^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/gasto-publico/gasto-publico/robo/publicar.py", line 43, in canal_x
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/publicar.py", line 68, in canal_x
     orgs = _gql("query { account { organizations { id name } } }")["account"]["organizations"]
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/gasto-publico/gasto-publico/robo/publicar.py", line 35, in _gql
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/publicar.py", line 39, in _gql
+    return _gql_real(query, variables, tentativas, espera)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/publicar.py", line 60, in _gql_real
     r.raise_for_status()
   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py", line 1167, in raise_for_status
     raise HTTPError(http_error_msg, response=self)
