@@ -23,6 +23,8 @@ def executar():
     with arq.open("a", encoding="utf-8") as fh:
         fh.write("\n".join(linhas) + "\n")
     PEND.unlink()
+    if all(str(r).startswith("congelado") for _, r in resultados):  # 07/12: formatos congelados, sem aviso diário
+        return
     _avisar(d, resultados)
 
 

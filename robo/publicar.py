@@ -14,7 +14,32 @@ INICIO_H, FIM_H = 8, 21
 INTERVALO_MIN = 75
 
 
+# 07/12/2026 (João): formatos antigos CONGELADOS. Nada vai ao Buffer, exceto o "post forte" (robo/forte.py),
+# que entra pelo contexto liberar_forte(). Coleta, base e auditoria continuam. Para descongelar: CONGELADO = False.
+CONGELADO = True
+_FORTE = {"ativo": False}
+
+
+class Congelado(RuntimeError):
+    pass
+
+
+class liberar_forte:
+    """Único caminho para criar post no Buffer enquanto CONGELADO."""
+    def __enter__(self):
+        _FORTE["ativo"] = True
+
+    def __exit__(self, *a):
+        _FORTE["ativo"] = False
+
+
 def _gql(query, variables=None, tentativas=3, espera=5):
+    if CONGELADO and "createPost" in query and not _FORTE["ativo"]:
+        raise Congelado("formatos antigos congelados (07/12): só o post forte vai ao Buffer")
+    return _gql_real(query, variables, tentativas, espera)
+
+
+def _gql_real(query, variables=None, tentativas=3, espera=5):
     """Chamada ao Buffer. Repete só quando é seguro: 429 (o Buffer recusou antes de processar) e, em leitura,
     erro de conexão. Mutação (criar post) nunca é repetida após timeout/5xx: poderia duplicar o post."""
     leitura = not query.lstrip().startswith("mutation")
@@ -146,6 +171,8 @@ def agendar(posts, dia=None):
     Tenta com imagem e com link na resposta; se o Buffer recusar, simplifica até publicar."""
     if not os.environ.get("BUFFER_KEY"):
         return [(p["texto"], "sem BUFFER_KEY: não publicado") for p in posts]
+    if CONGELADO and not _FORTE["ativo"]:
+        return [(p["texto"], "congelado (07/12): não publicado") for p in posts]
     posts = posts[:MAX_POR_DIA]
     canal = canal_x()
     print(f"  Buffer: canal {canal['name']} ({canal['service']})")
@@ -187,6 +214,8 @@ def agendar(posts, dia=None):
 
 def criar_fio(textos, card, due):
     """Fio de até 5 posts no Buffer (imagem só no 1º item: limite do Buffer). Devolve o id do post no Buffer."""
+    if CONGELADO and not _FORTE["ativo"]:
+        raise Congelado("formatos antigos congelados (07/12): fio não vai ao Buffer")
     if len(textos) > 5:
         raise ValueError("fio com mais de 5 posts")
     for t in textos:

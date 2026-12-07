@@ -509,7 +509,7 @@ def test_buffer_nao_repete_mutacao_apos_erro_de_conexao(monkeypatch):
     monkeypatch.setenv("BUFFER_KEY", "x")
     monkeypatch.setattr(publicar.requests, "post", falha)
     monkeypatch.setattr(publicar.time, "sleep", lambda s: None)
-    with pytest.raises(requests.ConnectionError):
+    with pytest.raises(requests.ConnectionError), publicar.liberar_forte():
         publicar._gql("mutation { createPost }")
     assert len(chamadas) == 1
     chamadas.clear()
@@ -606,3 +606,51 @@ def test_manchete_de_secretaria_municipal_traz_a_cidade():
     f = outros_pncp.remanchetar({"tipo": "midia", "orgao": "SECRETARIA MUNICIPAL DE COMUNICACAO SOCIAL",
                                  "municipio": "Mossoró", "uf": "RN", "valor": 3150000.0, "qtd_contratos": 2})
     assert f["manchete_padrao"].startswith("SECRETARIA MUNICIPAL DE COMUNICACAO SOCIAL DE MOSSORÓ (RN) FECHA 2")
+
+
+def test_congelado_nada_dos_formatos_antigos_vai_ao_buffer(monkeypatch):
+    """07/12 (João): formatos antigos congelados. Só o post forte cria post no Buffer."""
+    from robo import publicar
+    monkeypatch.setenv("BUFFER_KEY", "x")
+    monkeypatch.setattr(publicar.requests, "post", lambda *a, **k: (_ for _ in ()).throw(AssertionError("chamou o Buffer")))
+    assert publicar.CONGELADO
+    with pytest.raises(publicar.Congelado):
+        publicar._gql("mutation { createPost(input: {}) { x } }")
+    with pytest.raises(publicar.Congelado):
+        publicar.criar_fio(["a"], None, "2026-12-08T10:00:00.000Z")
+    assert publicar.agendar([{"texto": "x"}])[0][1].startswith("congelado")
+
+
+def test_artista_trio_nao_vira_nome_do_fornecedor():
+    """07/12: Campinaçu, 'SHOW ARTÍSTICO COM O TRIO PARADA DURA E BANDA' saiu como 'Telefone Mudo'."""
+    obj = ("CONTRATAÇÃO DA EMPRESA TELEFONE MUDO SHOWS E PROMOÇÕES ARTÍSTICAS LTDA, PELA REALIZAÇÃO DE SHOW ARTÍSTICO "
+           "COM O TRIO PARADA DURA E BANDA COMO PARTE DA PROGRAMAÇÃO DO FESTEJO DA “15° FESTA DO PEÃO DE CAMPINAÇU")
+    assert shows.artista(obj, "TELEFONE MUDO SHOWS E PROMOCOES ARTISTICAS LTDA") == "TRIO PARADA DURA"
+
+
+# ------------------------------------------------------------------ post forte (07/12)
+def test_forte_regra_cidade_gabinete_civil_de_al_nao_vale():
+    """pncp 12200267000101/2026/102: Gabinete Civil de AL (sede Maceió) contratou João Gomes para Santana do Ipanema."""
+    from robo import forte
+    nomes = {"MACEIO|AL": "2704302", "SANTANA DO IPANEMA|AL": "2708006", "CAMPINACU|GO": "5204656"}
+    f = {"orgao": "GABINETE CIVIL", "municipio": "Maceió", "cod_ibge": "2704302", "uf": "AL",
+         "objeto": "serviços do cantor João Gomes para apresentação musical durante as comemorações alusivas à "
+                   "emancipação política do município de Santana do Ipanema"}
+    assert "não municipal" in forte.regra_cidade(f, nomes)
+    f2 = dict(f, orgao="MUNICIPIO DE MACEIO")
+    assert "outra cidade" in forte.regra_cidade(f2, nomes)
+    g = {"orgao": "MUNICIPIO DE CAMPINACU", "municipio": "Campinaçu", "cod_ibge": "5204656", "uf": "GO",
+         "objeto": "SHOW ARTÍSTICO COM O CANTOR EDUARDO COSTA NA 15° FESTA DO PEÃO DE CAMPINAÇU – GOIÁS"}
+    assert forte.regra_cidade(g, nomes) == ""
+
+
+def test_forte_verificador_descarta_texto_do_grok_que_muda_numero_ou_nome():
+    from robo import forte
+    fato = {"numeros": ["4", "413", "99,8", "2022"], "nomes": ["Campinaçu", "Eduardo Costa"]}
+    ok = ("CAMPINAÇU (GO) CONTRATOU 4 SHOWS: R$ 413 POR MORADOR\n\nEduardo Costa.\n\n"
+          "Na cidade, 99,8% não têm rede de esgoto (Censo 2022).\n\n#GastoPublico")
+    assert forte.verificar(ok, fato) == []
+    assert any("número" in e for e in forte.verificar(ok.replace("413", "415"), fato))
+    assert any("nome" in e for e in forte.verificar(ok.replace("Eduardo Costa", "Gusttavo Lima"), fato))
+    assert any("verbo" in e for e in forte.verificar(ok.replace("CONTRATOU", "PAGOU"), fato))
+    assert any("@" in e for e in forte.verificar(ok + " @prefeitura", fato))

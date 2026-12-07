@@ -1,0 +1,41 @@
+name: Post forte (simular / publicar)
+# Dispara ao alterar dados/forte_rodar.txt:
+#   "simular <qualquer coisa>"          → gera candidatos, verificador, Grok (XAI_KEY), grava dados/diag/forte.md
+#   "publicar <id> <HH:MM> [AAAA-MM-DD]" → agenda no Buffer um candidato da última simulação (nota >= 7, janela válida)
+on:
+  push:
+    paths: ["dados/forte_rodar.txt"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: forte
+  cancel-in-progress: false
+jobs:
+  forte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q tests
+      - env:
+          XAI_KEY: ${{ secrets.XAI_KEY }}
+          BUFFER_KEY: ${{ secrets.BUFFER_KEY }}
+        run: |
+          T="$(head -1 dados/forte_rodar.txt)"
+          case "$T" in
+            publicar\ *) python -m robo.forte --publicar ${T#publicar } 2>&1 | tee dados/diag/forte_publicar.txt ;;
+            *) python -m robo.forte 2>&1 | tail -20 ;;
+          esac
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados cards
+          git diff --cached --quiet || git commit -m "Post forte"
+          git pull --rebase -X theirs origin main
+          git push

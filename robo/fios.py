@@ -156,6 +156,8 @@ def proxima_quarta_1940(agora=None):
 def rodar(publicar=False, simular=None):
     from . import publicar as pub
     from . import redacao
+    if pub.CONGELADO:  # 07/12: formatos antigos congelados; o fio só gera o relatório
+        publicar = False
     est = _estado()
     import os
     due = os.environ.get("FIO_DUE") or proxima_quarta_1940()  # FIO_DUE: antecipar (ex.: âncora no domingo)

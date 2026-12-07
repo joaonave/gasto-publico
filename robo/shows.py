@@ -157,6 +157,12 @@ def _artista(objeto, fornecedor=""):
         nome = _limpar_nome(m.group(1).strip())
         if len(nome) >= 3 and not re.match(r"(?i)(?:para|com|em|no|na|local|regional|nacional)\b", nome):
             return nome
+    # 07/12: "SHOW ARTÍSTICO COM O TRIO PARADA DURA E BANDA" virou "Telefone Mudo" (nome do fornecedor)
+    m = re.search(r"(?i:\bcom\s+o\s+)(TRIO\s+[A-ZÀ-Ý][\wÀ-ÿ]*(?:\s+[A-ZÀ-Ý][\wÀ-ÿ]*)*)", obj)
+    if m:
+        nome = _limpar_nome(m.group(1).strip())
+        if len(nome.split()) >= 2:
+            return nome
     palavras = _GENERICOS.sub(" ", fornecedor or "").split()
     while palavras and palavras[0].upper() in _CONECTORES:
         palavras.pop(0)
