@@ -1,0 +1,292 @@
+[
+ {
+  "id": "cidade:5204656",
+  "texto": "CAMPINAÇU (GO) CONTRATOU 4 SHOWS: R$ 413 POR MORADOR\n\nEduardo Costa / Trio Parada Dura / Guilherme e Santiago / Fred e Fabrício.\n\nNa cidade, 99,8% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
+  "numeros": [
+   "2022",
+   "4",
+   "413",
+   "99,8"
+  ],
+  "nomes": [
+   "Campinaçu",
+   "Eduardo Costa",
+   "Trio Parada Dura",
+   "Guilherme e Santiago",
+   "Fred e Fabrício"
+  ],
+  "contratos": [
+   "00145789000179-2-000858/2026",
+   "00145789000179-2-000859/2026",
+   "00145789000179-2-000857/2026",
+   "00145789000179-2-000862/2026"
+  ],
+  "links": [
+   "https://pncp.gov.br/app/contratos/00145789000179/2026/858",
+   "https://pncp.gov.br/app/contratos/00145789000179/2026/859",
+   "https://pncp.gov.br/app/contratos/00145789000179/2026/857",
+   "https://pncp.gov.br/app/contratos/00145789000179/2026/862"
+  ],
+  "cidades": [
+   "5204656"
+  ],
+  "destaque": "R$ 413 POR MORADOR",
+  "manchete": "CAMPINAÇU (GO) CONTRATOU 4 SHOWS: R$ 413 POR MORADOR",
+  "comentario": "Campinaçu (GO): 3.761 moradores (estimativa IBGE), IDHM 0,631\n\nContratos (PNCP), entre eles:\nhttps://pncp.gov.br/app/contratos/00145789000179/2026/858\nhttps://pncp.gov.br/app/contratos/00145789000179/2026/859\nhttps://pncp.gov.br/app/contratos/00145789000179/2026/857",
+  "pm": 413.1879819197022,
+  "total": 1554000.0,
+  "fonte_contraste": "IBGE, Censo 2022",
+  "forca": 619.7819728795533,
+  "erros": [],
+  "grok_uso": {
+   "erro": "sem XAI_KEY"
+  },
+  "texto_final": "CAMPINAÇU (GO) CONTRATOU 4 SHOWS: R$ 413 POR MORADOR\n\nEduardo Costa / Trio Parada Dura / Guilherme e Santiago / Fred e Fabrício.\n\nNa cidade, 99,8% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
+  "nota": null,
+  "origem": "original (Grok indisponível: sem XAI_KEY)",
+  "card": "cards/forte/cidade-5204656.png"
+ },
+ {
+  "id": "artista:ANA CASTELA:3202009x4205407",
+  "texto": "ANA CASTELA: DORES DO RIO PRETO (ES) CONTRATOU O SHOW POR R$ 129 POR MORADOR. FLORIANÓPOLIS (SC), POR R$ 2,84\n\nMesma atração, contratada pelas duas prefeituras em 2026.\n\nEm Dores do Rio Preto, 51,4% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
+  "numeros": [
+   "129",
+   "2,84",
+   "2022",
+   "2026",
+   "51,4"
+  ],
+  "nomes": [
+   "Ana Castela",
+   "Dores do Rio Preto",
+   "Florianópolis"
+  ],
+  "contratos": [
+   "27167386000187-2-000239/2026",
+   "82892282000143-2-000435/2026"
+  ],
+  "links": [
+   "https://pncp.gov.br/app/contratos/27167386000187/2026/239",
+   "https://pncp.gov.br/app/contratos/82892282000143/2026/435"
+  ],
+  "cidades": [
+   "3202009",
+   "4205407"
+  ],
+  "destaque": "R$ 129 × R$ 2,84",
+  "manchete": "ANA CASTELA: DORES DO RIO PRETO (ES) CONTRATOU O SHOW POR R$ 129 POR MORADOR. FLORIANÓPOLIS (SC), POR R$ 2,84",
+  "comentario": "Dores do Rio Preto (ES): 6.919 moradores (estimativa IBGE), IDHM 0,654\nFlorianópolis (SC): 598.370 moradores (estimativa IBGE), IDHM 0,847\n\nContratos (PNCP):\nhttps://pncp.gov.br/app/contratos/27167386000187/2026/239\nhttps://pncp.gov.br/app/contratos/82892282000143/2026/435",
+  "pm": 128.63130510189333,
+  "fonte_contraste": "IBGE, Censo 2022",
+  "forca": 128.63130510189333,
+  "erros": [],
+  "grok_uso": {
+   "erro": "sem XAI_KEY"
+  },
+  "texto_final": "ANA CASTELA: DORES DO RIO PRETO (ES) CONTRATOU O SHOW POR R$ 129 POR MORADOR. FLORIANÓPOLIS (SC), POR R$ 2,84\n\nMesma atração, contratada pelas duas prefeituras em 2026.\n\nEm Dores do Rio Preto, 51,4% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
+  "nota": null,
+  "origem": "original (Grok indisponível: sem XAI_KEY)",
+  "card": "cards/forte/artista-ana-castela-3202009x4205407.png"
+ },
+ {
+  "id": "cidade:5221908",
+  "texto": "VARJÃO (GO) CONTRATOU 2 SHOWS: R$ 238 POR MORADOR\n\nMurilo Huff / Edy Britto e Samuel.\n\nNa cidade, 99,7% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
+  "numeros": [
+   "2",
+   "2022",
+   "238",
+   "99,7"
+  ],
+  "nomes": [
+   "Varjão",
+   "Murilo Huff",
+   "Edy Britto e Samuel"
+  ],
+  "contratos": [
+   "01218643000179-2-000097/2026",
+   "01218643000179-2-000104/2026"
+  ],
+  "links": [
+   "https://pncp.gov.br/app/contratos/01218643000179/2026/97",
+   "https://pncp.gov.br/app/contratos/01218643000179/2026/104"
+  ],
+  "cidades": [
+   "5221908"
+  ],
+  "destaque": "R$ 238 POR MORADOR",
+  "manchete": "VARJÃO (GO) CONTRATOU 2 SHOWS: R$ 238 POR MORADOR",
+  "comentario": "Varjão (GO): 3.772 moradores (estimativa IBGE), IDHM 0,687\n\nContratos (PNCP):\nhttps://pncp.gov.br/app/contratos/01218643000179/2026/97\nhttps://pncp.gov.br/app/contratos/01218643000179/2026/104",
+  "pm": 237.8048780487805,
+  "total": 897000.0,
+  "fonte_contraste": "IBGE, Censo 2022",
+  "forca": 356.70731707317077,
+  "erros": [],
+  "grok_uso": {
+   "erro": "sem XAI_KEY"
+  },
+  "texto_final": "VARJÃO (GO) CONTRATOU 2 SHOWS: R$ 238 POR MORADOR\n\nMurilo Huff / Edy Britto e Samuel.\n\nNa cidade, 99,7% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
+  "nota": null,
+  "origem": "original (Grok indisponível: sem XAI_KEY)",
+  "card": "cards/forte/cidade-5221908.png"
+ },
+ {
+  "id": "turne:EDUARDO COSTA",
+  "texto": "9 PREFEITURAS CONTRATARAM SHOW DE EDUARDO COSTA EM 2026\n\nPor morador, vai de R$ 5,22 em Paracatu (MG) a R$ 146 em Campinaçu (GO).\n\nEm Campinaçu, 99,8% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
+  "numeros": [
+   "146",
+   "2022",
+   "2026",
+   "5,22",
+   "9",
+   "99,8"
+  ],
+  "nomes": [
+   "Eduardo Costa",
+   "Paracatu",
+   "Campinaçu"
+  ],
+  "contratos": [
+   "00145789000179-2-000858/2026",
+   "18278051000145-2-000146/2026"
+  ],
+  "links": [
+   "https://pncp.gov.br/app/contratos/00145789000179/2026/858",
+   "https://pncp.gov.br/app/contratos/18278051000145/2026/146"
+  ],
+  "cidades": [
+   "5204656",
+   "3147006"
+  ],
+  "destaque": "9 PREFEITURAS",
+  "manchete": "9 PREFEITURAS CONTRATARAM SHOW DE EDUARDO COSTA EM 2026",
+  "comentario": "Campinaçu (GO): 3.761 moradores (estimativa IBGE), IDHM 0,631\nParacatu (MG): 99.578 moradores (estimativa IBGE), IDHM 0,744\n\nContratos (PNCP):\nhttps://pncp.gov.br/app/contratos/00145789000179/2026/858\nhttps://pncp.gov.br/app/contratos/18278051000145/2026/146",
+  "pm": 146.23770273863335,
+  "fonte_contraste": "IBGE, Censo 2022",
+  "forca": 146.23770273863335,
+  "cidades_turne": [
+   "Aimorés (MG)",
+   "Alvorada do Norte (GO)",
+   "Campinaçu (GO)",
+   "Formoso (GO)",
+   "Iaciara (GO)",
+   "Jequitinhonha (MG)",
+   "Lambari D'Oeste (MT)",
+   "Paracatu (MG)",
+   "Taciba (SP)"
+  ],
+  "erros": [],
+  "grok_uso": {
+   "erro": "sem XAI_KEY"
+  },
+  "texto_final": "9 PREFEITURAS CONTRATARAM SHOW DE EDUARDO COSTA EM 2026\n\nPor morador, vai de R$ 5,22 em Paracatu (MG) a R$ 146 em Campinaçu (GO).\n\nEm Campinaçu, 99,8% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
+  "nota": null,
+  "origem": "original (Grok indisponível: sem XAI_KEY)",
+  "card": "cards/forte/turne-eduardo-costa.png"
+ },
+ {
+  "id": "cidade:5202502",
+  "texto": "ARUANÃ (GO) CONTRATOU 10 SHOWS: R$ 492 POR MORADOR\n\nNatanzinho Lima / Hugo e Guilherme / Icaro e Gilmar e mais 7.\n\nNa cidade, 67,4% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
+  "numeros": [
+   "10",
+   "2022",
+   "492",
+   "67,4",
+   "7"
+  ],
+  "nomes": [
+   "Aruanã",
+   "Natanzinho Lima",
+   "Hugo e Guilherme",
+   "Icaro e Gilmar"
+  ],
+  "contratos": [
+   "01067081000100-2-000039/2026",
+   "01067081000100-2-000027/2026",
+   "01067081000100-2-000022/2026",
+   "01067081000100-2-000033/2026",
+   "01067081000100-2-000053/2026",
+   "01067081000100-2-000054/2026",
+   "01067081000100-2-000044/2026",
+   "01067081000100-2-000052/2026",
+   "01067081000100-2-000017/2026",
+   "01067081000100-2-000036/2026"
+  ],
+  "links": [
+   "https://pncp.gov.br/app/contratos/01067081000100/2026/39",
+   "https://pncp.gov.br/app/contratos/01067081000100/2026/27",
+   "https://pncp.gov.br/app/contratos/01067081000100/2026/22",
+   "https://pncp.gov.br/app/contratos/01067081000100/2026/33",
+   "https://pncp.gov.br/app/contratos/01067081000100/2026/53",
+   "https://pncp.gov.br/app/contratos/01067081000100/2026/54",
+   "https://pncp.gov.br/app/contratos/01067081000100/2026/44",
+   "https://pncp.gov.br/app/contratos/01067081000100/2026/52",
+   "https://pncp.gov.br/app/contratos/01067081000100/2026/17",
+   "https://pncp.gov.br/app/contratos/01067081000100/2026/36"
+  ],
+  "cidades": [
+   "5202502"
+  ],
+  "destaque": "R$ 492 POR MORADOR",
+  "manchete": "ARUANÃ (GO) CONTRATOU 10 SHOWS: R$ 492 POR MORADOR",
+  "comentario": "Aruanã (GO): 8.623 moradores (estimativa IBGE), IDHM 0,675\n\nContratos (PNCP), entre eles:\nhttps://pncp.gov.br/app/contratos/01067081000100/2026/39\nhttps://pncp.gov.br/app/contratos/01067081000100/2026/27\nhttps://pncp.gov.br/app/contratos/01067081000100/2026/22",
+  "pm": 491.8241911167807,
+  "total": 4241000.0,
+  "fonte_contraste": "IBGE, Censo 2022",
+  "forca": 737.7362866751711,
+  "erros": [],
+  "grok_uso": {
+   "erro": "sem XAI_KEY"
+  },
+  "texto_final": "ARUANÃ (GO) CONTRATOU 10 SHOWS: R$ 492 POR MORADOR\n\nNatanzinho Lima / Hugo e Guilherme / Icaro e Gilmar e mais 7.\n\nNa cidade, 67,4% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
+  "nota": null,
+  "origem": "original (Grok indisponível: sem XAI_KEY)",
+  "card": "cards/forte/cidade-5202502.png"
+ },
+ {
+  "id": "cidade:2513943",
+  "texto": "SÃO DOMINGOS DO CARIRI (PB) CONTRATOU 4 SHOWS: R$ 396 POR MORADOR\n\nZezo / Claudio Ney e Juliana / Luan Estilizado / Bonde do Brasil.\n\nNa cidade, 57,0% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
+  "numeros": [
+   "2022",
+   "396",
+   "4",
+   "57,0"
+  ],
+  "nomes": [
+   "São Domingos do Cariri",
+   "Zezo",
+   "Claudio Ney e Juliana",
+   "Luan Estilizado",
+   "Bonde do Brasil"
+  ],
+  "contratos": [
+   "01612650000150-2-000091/2026",
+   "01612650000150-2-000081/2026",
+   "01612650000150-2-000102/2026",
+   "01612650000150-2-000079/2026"
+  ],
+  "links": [
+   "https://pncp.gov.br/app/contratos/01612650000150/2026/91",
+   "https://pncp.gov.br/app/contratos/01612650000150/2026/81",
+   "https://pncp.gov.br/app/contratos/01612650000150/2026/102",
+   "https://pncp.gov.br/app/contratos/01612650000150/2026/79"
+  ],
+  "cidades": [
+   "2513943"
+  ],
+  "destaque": "R$ 396 POR MORADOR",
+  "manchete": "SÃO DOMINGOS DO CARIRI (PB) CONTRATOU 4 SHOWS: R$ 396 POR MORADOR",
+  "comentario": "São Domingos do Cariri (PB): 2.700 moradores (estimativa IBGE), IDHM 0,589\n\nContratos (PNCP), entre eles:\nhttps://pncp.gov.br/app/contratos/01612650000150/2026/91\nhttps://pncp.gov.br/app/contratos/01612650000150/2026/81\nhttps://pncp.gov.br/app/contratos/01612650000150/2026/102",
+  "pm": 396.2962962962963,
+  "total": 1070000.0,
+  "fonte_contraste": "IBGE, Censo 2022",
+  "forca": 594.4444444444445,
+  "erros": [],
+  "grok_uso": {
+   "erro": "sem XAI_KEY"
+  },
+  "texto_final": "SÃO DOMINGOS DO CARIRI (PB) CONTRATOU 4 SHOWS: R$ 396 POR MORADOR\n\nZezo / Claudio Ney e Juliana / Luan Estilizado / Bonde do Brasil.\n\nNa cidade, 57,0% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
+  "nota": null,
+  "origem": "original (Grok indisponível: sem XAI_KEY)",
+  "card": "cards/forte/cidade-2513943.png"
+ }
+]
