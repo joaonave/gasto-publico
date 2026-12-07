@@ -53,6 +53,8 @@ def _gql_real(query, variables=None, tentativas=3, espera=5):
                 raise
             time.sleep(espera * i)
             continue
+        if r.status_code == 429 and "RATE_LIMIT_EXCEEDED" in r.text and '"30d"' in r.text:
+            break  # 07/12: cota de 30 dias da API do Buffer esgotada; esperar só queima o Actions
         if r.status_code == 429 and i < tentativas:
             ra = r.headers.get("Retry-After") or r.headers.get("retry-after") or ""
             pausa = min(int(ra), 600) if ra.isdigit() else espera * 2 ** i

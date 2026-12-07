@@ -491,7 +491,7 @@ def agendar(fato, quando, aprovado=False):
             canal = publicar.canal_x()
             break
         except requests.HTTPError as e:
-            if "429" not in str(e) or i == 4:
+            if "429" not in str(e) or "30d" in str(e) or i == 4:
                 raise
             print(f"  canal: 429, nova tentativa em 120s ({i + 1}/5)")
             import time

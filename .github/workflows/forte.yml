@@ -28,7 +28,7 @@ jobs:
         run: |
           T="$(head -1 dados/forte_rodar.txt)"
           case "$T" in
-            publicar\ *) python -m robo.forte --publicar ${T#publicar } 2>&1 | tee dados/diag/forte_publicar.txt ;;
+            publicar\ *) python -u -m robo.forte --publicar ${T#publicar } 2>&1 | tee dados/diag/forte_publicar.txt ;;
             *) python -m robo.forte 2>&1 | tail -20 ;;
           esac
       - if: always()
