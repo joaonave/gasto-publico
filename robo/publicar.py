@@ -54,9 +54,15 @@ def _gql_real(query, variables=None, tentativas=3, espera=5):
             time.sleep(espera * i)
             continue
         if r.status_code == 429 and i < tentativas:
-            time.sleep(espera * 2 ** i)
+            ra = r.headers.get("Retry-After") or r.headers.get("retry-after") or ""
+            pausa = min(int(ra), 600) if ra.isdigit() else espera * 2 ** i
+            print(f"  Buffer 429 (tentativa {i}/{tentativas}): espera {pausa}s | {r.text[:160]}")
+            time.sleep(pausa)
             continue
         break
+    if r.status_code == 429:
+        hdr = {k: v for k, v in r.headers.items() if "rate" in k.lower() or "retry" in k.lower()}
+        raise requests.HTTPError(f"429 do Buffer: {r.text[:300]} | {hdr}", response=r)
     r.raise_for_status()
     corpo = r.json()
     if corpo.get("errors"):
@@ -64,7 +70,18 @@ def _gql_real(query, variables=None, tentativas=3, espera=5):
     return corpo["data"]
 
 
+_CANAL = {}
+
+
 def canal_x():
+    """Canal do X no Buffer (guardado na execução: cada consulta a mais conta no limite de requisições)."""
+    if _CANAL:
+        return _CANAL
+    _CANAL.update(_canal_x())
+    return _CANAL
+
+
+def _canal_x():
     orgs = _gql("query { account { organizations { id name } } }")["account"]["organizations"]
     for org in orgs:
         canais = _gql('query { channels(input: { organizationId: %s }) { id name service } }'

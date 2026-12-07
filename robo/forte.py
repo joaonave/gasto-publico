@@ -486,11 +486,20 @@ def agendar(fato, quando, aprovado=False):
         raise ValueError(f"já há {MAX_DIA} posts fortes em {dia}")
     if fato["id"] in [p["id"] for p in est["publicados"]]:
         raise ValueError("fato já publicado")
-    canal = publicar.canal_x()
+    for i in range(5):  # o Buffer tem devolvido 429 em rajada (07/12): espera antes de desistir
+        try:
+            canal = publicar.canal_x()
+            break
+        except requests.HTTPError as e:
+            if "429" not in str(e) or i == 4:
+                raise
+            print(f"  canal: 429, nova tentativa em 120s ({i + 1}/5)")
+            import time
+            time.sleep(120)
     post = {"texto_final": fato["texto_final"], "card": fato["card"], "resposta": fato["comentario"]}
     due = quando.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     with publicar.liberar_forte():
-        r = publicar._gql(publicar._mutacao(post, canal["id"], due, True, True))["createPost"]
+        r = publicar._gql(publicar._mutacao(post, canal["id"], due, True, True), tentativas=6, espera=30)["createPost"]
     if "post" not in r:
         raise RuntimeError(f"Buffer recusou: {r}")
     est["publicados"].append({"id": fato["id"], "quando": quando.isoformat(), "buffer": r["post"]["id"],
