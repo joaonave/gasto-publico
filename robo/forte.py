@@ -471,9 +471,10 @@ def _janela_ok(quando):
     return any(a <= hm <= b for a, b in JANELAS_DIA + [JANELA_NOITE])
 
 
-def agendar(fato, quando):
-    """Agenda um post forte no Buffer (único caminho liberado com os formatos congelados)."""
-    if fato.get("nota") is None or fato["nota"] < NOTA_MIN:
+def agendar(fato, quando, aprovado=False):
+    """Agenda um post forte no Buffer (único caminho liberado com os formatos congelados).
+    aprovado=True: o João aprovou este texto à mão (vale sem nota do Grok; o verificador continua valendo)."""
+    if not aprovado and (fato.get("nota") is None or fato["nota"] < NOTA_MIN):
         raise ValueError(f"nota {fato.get('nota')} < {NOTA_MIN}: não vai ao Buffer")
     if verificar(fato["texto_final"], fato):
         raise ValueError("texto final não passa no verificador")
@@ -493,7 +494,8 @@ def agendar(fato, quando):
     if "post" not in r:
         raise RuntimeError(f"Buffer recusou: {r}")
     est["publicados"].append({"id": fato["id"], "quando": quando.isoformat(), "buffer": r["post"]["id"],
-                              "nota": fato["nota"], "origem": fato["origem"], "texto": fato["texto_final"]})
+                              "nota": fato.get("nota"), "origem": fato["origem"] + (" | aprovado pelo João" if aprovado else ""),
+                              "texto": fato["texto_final"]})
     est["por_dia"][dia] = est["por_dia"].get(dia, 0) + 1
     ESTADO.write_text(json.dumps(est, ensure_ascii=False, indent=1), encoding="utf-8")
     return r["post"]
@@ -538,7 +540,7 @@ def rodar(chamar_grok=True, limite=6):
     return cs
 
 
-def publicar_um(id_, hhmm, dia=None):
+def publicar_um(id_, hhmm, dia=None, aprovado=False):
     cs = _carregar(DIAG / "forte.json", [])
     fato = next((c for c in cs if c["id"] == id_), None)
     if not fato:
@@ -548,14 +550,14 @@ def publicar_um(id_, hhmm, dia=None):
     quando = base.replace(hour=h, minute=m, second=0, microsecond=0)
     if quando < datetime.now(BRT) + timedelta(minutes=10):
         raise SystemExit(f"{quando:%d/%m %H:%M} já passou ou está a menos de 10 min")
-    p = agendar(fato, quando)
+    p = agendar(fato, quando, aprovado)
     print(f"agendado {quando:%d/%m %H:%M}: {fato['id']} (Buffer {p['id']})")
 
 
 if __name__ == "__main__":
     if "--publicar" in sys.argv:
-        i = sys.argv.index("--publicar")
-        publicar_um(sys.argv[i + 1], sys.argv[i + 2], sys.argv[i + 3] if len(sys.argv) > i + 3 else None)
+        args = [a for a in sys.argv[sys.argv.index("--publicar") + 1:] if a != "--aprovado"]
+        publicar_um(args[0], args[1], args[2] if len(args) > 2 else None, aprovado="--aprovado" in sys.argv)
     elif "--automatico" in sys.argv:
         if not AUTOMATICO:
             print("automático desligado (AUTOMATICO = False)")
