@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/fila.py", line 93, in <module>
+    print(json.dumps(metricas(), ensure_ascii=False))
+                     ^^^^^^^^^^
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/fila.py", line 32, in metricas
+    canal = publicar.canal_x()
+            ^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/publicar.py", line 43, in canal_x
+    orgs = _gql("query { account { organizations { id name } } }")["account"]["organizations"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/publicar.py", line 35, in _gql
+    r.raise_for_status()
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.buffer.com/

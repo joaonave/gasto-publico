@@ -1,3 +1,14 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/fila.py", line 87, in <module>
+    org = publicar._gql("query { account { organizations { id } } }")["account"]["organizations"][0]["id"]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/publicar.py", line 35, in _gql
+    r.raise_for_status()
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.buffer.com/
 AssetInput [('document', 'DocumentAssetInput'), ('image', 'ImageAssetInput'), ('video', 'VideoAssetInput')]
 LinkAssetInput [('description', 'String'), ('thumbnailUrl', 'String'), ('title', 'String'), ('url', 'String')]
 ImageMetadataInput [('altText', 'String'), ('animatedThumbnail', 'String'), ('userTags', None)]
@@ -14,4 +25,3 @@ ThreadItemMetadataInput [('bluesky', 'ThreadItemBlueskyMetadataInput'), ('thread
 TwitterPostMetadataInput [('isAiGenerated', 'Boolean'), ('retweet', 'RetweetMetadataInput'), ('thread', None)]
 ThreadsPostMetadataInput [('linkAttachment', 'LinkAttachmentInput'), ('locationId', 'String'), ('locationName', 'String'), ('thread', None), ('topic', 'String'), ('type', 'PostType')]
 CreatePostTemplateInput [('body', 'String'), ('description', 'String'), ('emoji', 'String'), ('organizationId', 'OrganizationId'), ('title', 'String'), ('visibility', 'PostTemplateVisibility')]
-{'posts': {'edges': [{'node': {'id': '6b16747072c41cb275c83f41', 'status': 'scheduled', 'text': 'CONSORCIO INTERMUNICIPAL DE SAUDE DO ENTORNO DE SALINAS FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 19,56 MILHÕES\n\nA obra pode atrasar. O anúncio, nunca.\n\n#GastoPublico #emendas #congresso #imposto #Salinas #MinasGerais', 'assets': [{'__typename': 'ImageAsset'}]}}, {'node': {'id': '6b16746f863ea2ef98d5a92f', 'status': 'scheduled', 'text': 'PREFEITURA DE SEABRA (BA) CONTRATA SHOW DE MARI FERNANDEZ POR R$ 520 MIL\n\nEm maio, a prefeitura recebeu R$ 796 mil em "emenda Pix" de Dep. Daniel Almeida (PCdoB-BA). Em junho, contratou o show.\n\nE 97% seguem sem rede de esgoto (Brasil: 37%).\n\n#GastoPublico', 'assets': [{'__typename': 'ImageAsset'}]}}, {'node': {'id': '6b16746f7bd7e7b0a395a77b', 'status': 'scheduled', 'text': 'PREFEITURA DE BELO HORIZONTE (MG) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 55 MILHÕES\n\nEm junho, a prefeitura recebeu R$ 1,99 milhão em "emenda Pix" de Dep. Nely Aquino (PODE-MG).\n\n#GastoPublico #emendas #congresso #imposto #BeloHorizonte #MinasGerais', 'assets': [{'__typename': 'ImageAsset'}]}}, {'node': {'id': '6b16746e863ea2ef98d5a88c', 'status': 'scheduled', 'text': 'PREFEITURA DE LAJEADO (RS) FECHA CONTRATO DE PUBLICIDADE DE ATÉ R$ 680 MIL\n\nEm maio, a prefeitura recebeu R$ 498 mil em "emenda Pix" de Sen. Luis Carlos Heinze (PP-RS).\n\nE 80% seguem sem rede de esgoto (Brasil: 37%).\n\n#GastoPublico #emendas #congresso #imposto', 'assets': [{'__typename': 'ImageAsset'}]}}, {'node': {'id': '6b16746e7bd7e7b0a395a6cc', 'status': 'scheduled', 'text': 'DE NIGRIS DISTRIBUIDORA RECEBEU R$ 63,21 MILHÕES EM EMENDAS EM 2026\n\nPara quê: Fomento ao setor agropecuario (R$ 58,09 mi).\nQuem mais indicou: Bancada do Mato Grosso (R$ 32,32 mi).\n\nPago direto a quem forneceu, não à prefeitura.\n\n#GastoPublico #emendas #congresso #imposto', 'assets': [{'__typename': 'ImageAsset'}]}}]}}
