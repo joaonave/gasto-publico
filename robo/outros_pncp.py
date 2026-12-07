@@ -41,7 +41,14 @@ def _orgao(f):
     o = f["orgao"].upper()
     if o.startswith("MUNICIPIO DE "):
         return f"PREFEITURA DE {o[len('MUNICIPIO DE '):]} ({f['uf']})"
-    return o
+    # 07/12: "SECRETARIA MUNICIPAL DE COMUNICACAO SOCIAL FECHA..." saiu sem a cidade (QA segurou Mossoró).
+    # Órgão municipal que não traz o nome da cidade ganha "DE CIDADE (UF)"; quem traz ganha só a UF.
+    from .redacao import _sem_acento, eh_municipal
+    cidade = (f.get("municipio") or "").upper()
+    uf = f" ({f['uf']})" if f.get("uf") else ""
+    if cidade and eh_municipal(o) and _sem_acento(cidade) not in _sem_acento(o):
+        return f"{o} DE {cidade}{uf}"
+    return f"{o}{uf}" if eh_municipal(o) else o
 
 
 def selecionar(contratos):
@@ -68,9 +75,17 @@ def selecionar(contratos):
     saida.sort(key=lambda f: f["valor"], reverse=True)
     saida = agrupar(saida)
     for f in saida:
-        if f["tipo"] == "midia":
-            n = f["qtd_contratos"]
-            vm = valor_manchete(f["valor"])
-            f["manchete_padrao"] = (f"{_orgao(f)} FECHA {n} CONTRATOS DE PUBLICIDADE DE ATÉ {vm} CADA" if n > 1
-                                    else f"{_orgao(f)} FECHA CONTRATO DE PUBLICIDADE DE ATÉ {vm}")
+        remanchetar(f)
     return saida
+
+
+def remanchetar(f):
+    """Manchete de mídia/inusitada a partir do fato (o acervo guarda a manchete antiga; refaz com a regra atual)."""
+    if f.get("tipo") == "midia":
+        n = f.get("qtd_contratos", 1)
+        vm = valor_manchete(f["valor"])
+        f["manchete_padrao"] = (f"{_orgao(f)} FECHA {n} CONTRATOS DE PUBLICIDADE DE ATÉ {vm} CADA" if n > 1
+                                else f"{_orgao(f)} FECHA CONTRATO DE PUBLICIDADE DE ATÉ {vm}")
+    elif f.get("tipo") == "inusitada" and f.get("item"):
+        f["manchete_padrao"] = f"CONTRATO DE {valor_manchete(f['valor'])} DA {_orgao(f)} INCLUI {f['item']}"
+    return f

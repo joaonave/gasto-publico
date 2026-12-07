@@ -137,6 +137,8 @@ def executar(data=None):
     vistos = set(estado["vistos"])
     do_acervo = [f for f in acervo.carregar()["fatos"].values() if f["id"] not in vistos and f["id"] not in ids
                  and shows._recente({"dataAssinatura": acervo._iso(f.get("data_assinatura"))})]
+    for f in do_acervo:
+        outros_pncp.remanchetar(f)
     candidatos += do_acervo
     log.append(f"Acervo (6 meses): {len(do_acervo)} candidatos ainda não publicados")
 
@@ -266,6 +268,10 @@ def _escolher_e_conferir(candidatos, estado, dia, pop):
             motivos = qa.revisar(f, manchetes)
             if f.get("tipo") == "show" and _chave_show(f) in shows_vistos:
                 motivos.append("mesmo show (órgão, artista, valor) já publicado")
+            # 03/12: dois contratos de publicidade do mesmo consórcio, mesma compra, no mesmo dia
+            if f.get("tipo") in ("midia", "inusitada") and any(
+                    e.get("tipo") == f.get("tipo") and e.get("orgao") == f.get("orgao") for e in escolhidos):
+                motivos.append("mesmo órgão e tipo já escolhido hoje")
             if not motivos:
                 ok, motivo, item = itens.verificar(f)
                 if ok:

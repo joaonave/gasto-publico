@@ -584,3 +584,25 @@ def test_aditivo_rescisao_e_mudanca_de_data_nao_sao_acrescimo():
                            "objetoTermoContrato": "ALTERAÇÃO DATA APRESENTAÇO"}, 200000) == 0  # Jaguariúna, 1º termo
     assert acrescimo_real({"tipoTermoContratoNome": "Termo Aditivo", "valorAcrescido": 30773.55,
                            "objetoTermoContrato": "ACRÉSCIMO DE VALOR EM RAZÃO DE REAGENDAMENTO"}, 200000) == 30773.55
+
+
+def test_consorcio_e_credenciamento_misto_nao_viram_publicidade():
+    """07/12: Consórcio de Saúde de Salinas saiu 3x como 'PUBLICIDADE DE ATÉ R$ 19,56 MI' (propaganda era R$ 501 mil)."""
+    from robo import itens, qa
+    f = {"tipo": "midia", "orgao": "CONSORCIO INTERMUNICIPAL DE SAUDE DO ENTORNO DE SALINAS", "uf": "MG",
+         "municipio": "Salinas", "valor": 19556828.77, "objeto": "CREDENCIAMENTO ... PROPAGANDA VOLANTE"}
+    assert "órgão não municipal: o post é sobre gasto da cidade" in qa.revisar(f, set())
+    it = lambda d, q, u: {"descricao": d, "quantidade": q, "valorUnitarioEstimado": u, "valorTotal": q * u,
+                          "unidadeMedida": "un", "materialOuServico": "S"}
+    ok, motivo, _ = itens.verificar(f, [it("LOCAÇÃO DE PALCO E SONORIZAÇÃO", 100, 150000),
+                                        it("SERVIÇO DE PROPAGANDA VOLANTE", 3760, 133.33)])
+    assert not ok and "valor diferente do objeto" in motivo
+    assert itens.verificar({"tipo": "midia", "valor": 55e6}, [it("SERVICO DE PUBLICIDADE E PROPAGANDA", 1, 55e6)])[0]
+
+
+def test_manchete_de_secretaria_municipal_traz_a_cidade():
+    """07/12: 'SECRETARIA MUNICIPAL DE COMUNICACAO SOCIAL FECHA...' segurado por não citar Mossoró."""
+    from robo import outros_pncp
+    f = outros_pncp.remanchetar({"tipo": "midia", "orgao": "SECRETARIA MUNICIPAL DE COMUNICACAO SOCIAL",
+                                 "municipio": "Mossoró", "uf": "RN", "valor": 3150000.0, "qtd_contratos": 2})
+    assert f["manchete_padrao"].startswith("SECRETARIA MUNICIPAL DE COMUNICACAO SOCIAL DE MOSSORÓ (RN) FECHA 2")

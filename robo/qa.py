@@ -7,7 +7,7 @@ import re
 import unicodedata
 from datetime import date, datetime, timedelta
 
-from . import config, publicar
+from . import config, publicar, redacao
 from .shows import _num, valor_manchete
 
 _VALOR_NO_TEXTO = re.compile(r"R\$\s*([\d.]+,\d{2})")
@@ -50,7 +50,7 @@ def revisar(f, manchetes_do_dia):
             motivos.append("valor fora do padrão para um show (provável evento inteiro)")
         if _PACOTE.search(obj) and not f.get("inclui_estrutura"):
             motivos.append("objeto inclui estrutura e a manchete não diz")
-    if tipo in CONTRATOS and not re.search(r"munic|prefeit|c[âa]mara municipal", f.get("orgao") or "", re.IGNORECASE):
+    if tipo in CONTRATOS and not redacao.eh_municipal(f.get("orgao")):
         motivos.append("órgão não municipal: o post é sobre gasto da cidade")
     if tipo in CONTRATOS and f.get("por_habitante") is not None:
         choca = f["por_habitante"] >= MIN_POR_HAB.get(tipo, 1) or (f.get("pix") and f.get("sem_esgoto", 0) >= 50)

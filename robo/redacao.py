@@ -88,6 +88,9 @@ COMIDA = {"LAGOSTA", "CAMARÃO", "VINHO", "ESPUMANTE", "UÍSQUE", "CAVIAR", "PIC
 
 def eh_municipal(orgao):
     """Órgão municipal (prefeitura, câmara, fundo, autarquia): o post é sobre a cidade."""
+    # consórcio intermunicipal não é a cidade: gasto de vários municípios (07/12: Salinas, R$ 467/morador falso)
+    if re.search(r"intermunic|cons[óo]rcio", orgao or "", re.IGNORECASE):
+        return False
     return bool(re.search(r"munic|prefeit", orgao or "", re.IGNORECASE))
 
 

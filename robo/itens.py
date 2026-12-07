@@ -88,6 +88,12 @@ def verificar(f, itens=None):
     ok = [i for i in res if MIDIA.search(i["descricao"])]
     if not ok:
         return False, f"nenhum item da compra é publicidade (itens: {res[0]['descricao'][:60]})", None
+    # 07/12: credenciamento de som/palco/eventos de R$ 19,56 mi virou "PUBLICIDADE DE ATÉ R$ 19,56 MILHÕES",
+    # mas a propaganda era R$ 501 mil. Se a publicidade é menos da metade da compra, o valor não é de publicidade.
+    tot = lambda i: i["total"] or i["quantidade"] * i["unitario"]
+    pub, geral = sum(tot(i) for i in ok), sum(tot(i) for i in res)
+    if geral and pub < 0.5 * geral:
+        return False, f"valor diferente do objeto: publicidade é {_brl(pub)} de {_brl(geral)} da compra", None
     return True, "", max(ok, key=lambda i: i["total"])
 
 
