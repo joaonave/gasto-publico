@@ -1,8 +1,8 @@
-# Post forte – simulação 07/12 15:54
+# Post forte – simulação 07/12 15:57
 
 Shows na base: 1337 | usáveis por morador: 1160 | fora pela regra da cidade: 151 (135 órgão não municipal, 16 evento em outra cidade) | outros motivos: 26
 
-## cidade:5204656 | nota None | original (Grok indisponível: sem XAI_KEY)
+## cidade:5204656 | nota None | original (Grok indisponível: Grok não chamado)
 Original:
 ```
 CAMPINAÇU (GO) CONTRATOU 4 SHOWS: R$ 413 POR MORADOR
@@ -26,7 +26,7 @@ Card: cards/forte/cidade-5204656.png
 Tokens: None
 Vai ao Buffer: não
 
-## artista:ANA CASTELA:3202009x4205407 | nota None | original (Grok indisponível: sem XAI_KEY)
+## artista:ANA CASTELA:3202009x4205407 | nota None | original (Grok indisponível: Grok não chamado)
 Original:
 ```
 ANA CASTELA: DORES DO RIO PRETO (ES) CONTRATOU O SHOW POR R$ 129 POR MORADOR. FLORIANÓPOLIS (SC), POR R$ 2,84
@@ -50,7 +50,7 @@ Card: cards/forte/artista-ana-castela-3202009x4205407.png
 Tokens: None
 Vai ao Buffer: não
 
-## cidade:5221908 | nota None | original (Grok indisponível: sem XAI_KEY)
+## cidade:5221908 | nota None | original (Grok indisponível: Grok não chamado)
 Original:
 ```
 VARJÃO (GO) CONTRATOU 2 SHOWS: R$ 238 POR MORADOR
@@ -73,7 +73,7 @@ Card: cards/forte/cidade-5221908.png
 Tokens: None
 Vai ao Buffer: não
 
-## turne:EDUARDO COSTA | nota None | original (Grok indisponível: sem XAI_KEY)
+## turne:EDUARDO COSTA | nota None | original (Grok indisponível: Grok não chamado)
 Original:
 ```
 9 PREFEITURAS CONTRATARAM SHOW DE EDUARDO COSTA EM 2026
@@ -97,7 +97,7 @@ Card: cards/forte/turne-eduardo-costa.png
 Tokens: None
 Vai ao Buffer: não
 
-## cidade:5202502 | nota None | original (Grok indisponível: sem XAI_KEY)
+## cidade:5202502 | nota None | original (Grok indisponível: Grok não chamado)
 Original:
 ```
 ARUANÃ (GO) CONTRATOU 10 SHOWS: R$ 492 POR MORADOR
@@ -121,7 +121,7 @@ Card: cards/forte/cidade-5202502.png
 Tokens: None
 Vai ao Buffer: não
 
-## cidade:2513943 | nota None | original (Grok indisponível: sem XAI_KEY)
+## cidade:2513943 | nota None | original (Grok indisponível: Grok não chamado)
 Original:
 ```
 SÃO DOMINGOS DO CARIRI (PB) CONTRATOU 4 SHOWS: R$ 396 POR MORADOR

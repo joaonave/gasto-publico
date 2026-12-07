@@ -37,13 +37,14 @@
   "total": 1554000.0,
   "fonte_contraste": "IBGE, Censo 2022",
   "forca": 619.7819728795533,
+  "card_contraste": "99,8% sem rede de esgoto",
   "erros": [],
   "grok_uso": {
-   "erro": "sem XAI_KEY"
+   "erro": "Grok não chamado"
   },
   "texto_final": "CAMPINAÇU (GO) CONTRATOU 4 SHOWS: R$ 413 POR MORADOR\n\nEduardo Costa / Trio Parada Dura / Guilherme e Santiago / Fred e Fabrício.\n\nNa cidade, 99,8% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
   "nota": null,
-  "origem": "original (Grok indisponível: sem XAI_KEY)",
+  "origem": "original (Grok indisponível: Grok não chamado)",
   "card": "cards/forte/cidade-5204656.png"
  },
  {
@@ -79,13 +80,14 @@
   "pm": 128.63130510189333,
   "fonte_contraste": "IBGE, Censo 2022",
   "forca": 128.63130510189333,
+  "card_contraste": "Dores do Rio Preto: 51,4% sem rede de esgoto",
   "erros": [],
   "grok_uso": {
-   "erro": "sem XAI_KEY"
+   "erro": "Grok não chamado"
   },
   "texto_final": "ANA CASTELA: DORES DO RIO PRETO (ES) CONTRATOU O SHOW POR R$ 129 POR MORADOR. FLORIANÓPOLIS (SC), POR R$ 2,84\n\nMesma atração, contratada pelas duas prefeituras em 2026.\n\nEm Dores do Rio Preto, 51,4% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
   "nota": null,
-  "origem": "original (Grok indisponível: sem XAI_KEY)",
+  "origem": "original (Grok indisponível: Grok não chamado)",
   "card": "cards/forte/artista-ana-castela-3202009x4205407.png"
  },
  {
@@ -120,13 +122,14 @@
   "total": 897000.0,
   "fonte_contraste": "IBGE, Censo 2022",
   "forca": 356.70731707317077,
+  "card_contraste": "99,7% sem rede de esgoto",
   "erros": [],
   "grok_uso": {
-   "erro": "sem XAI_KEY"
+   "erro": "Grok não chamado"
   },
   "texto_final": "VARJÃO (GO) CONTRATOU 2 SHOWS: R$ 238 POR MORADOR\n\nMurilo Huff / Edy Britto e Samuel.\n\nNa cidade, 99,7% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
   "nota": null,
-  "origem": "original (Grok indisponível: sem XAI_KEY)",
+  "origem": "original (Grok indisponível: Grok não chamado)",
   "card": "cards/forte/cidade-5221908.png"
  },
  {
@@ -163,6 +166,7 @@
   "pm": 146.23770273863335,
   "fonte_contraste": "IBGE, Censo 2022",
   "forca": 146.23770273863335,
+  "card_contraste": "Campinaçu: 99,8% sem rede de esgoto",
   "cidades_turne": [
    "Aimorés (MG)",
    "Alvorada do Norte (GO)",
@@ -176,11 +180,11 @@
   ],
   "erros": [],
   "grok_uso": {
-   "erro": "sem XAI_KEY"
+   "erro": "Grok não chamado"
   },
   "texto_final": "9 PREFEITURAS CONTRATARAM SHOW DE EDUARDO COSTA EM 2026\n\nPor morador, vai de R$ 5,22 em Paracatu (MG) a R$ 146 em Campinaçu (GO).\n\nEm Campinaçu, 99,8% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
   "nota": null,
-  "origem": "original (Grok indisponível: sem XAI_KEY)",
+  "origem": "original (Grok indisponível: Grok não chamado)",
   "card": "cards/forte/turne-eduardo-costa.png"
  },
  {
@@ -233,13 +237,14 @@
   "total": 4241000.0,
   "fonte_contraste": "IBGE, Censo 2022",
   "forca": 737.7362866751711,
+  "card_contraste": "67,4% sem rede de esgoto",
   "erros": [],
   "grok_uso": {
-   "erro": "sem XAI_KEY"
+   "erro": "Grok não chamado"
   },
   "texto_final": "ARUANÃ (GO) CONTRATOU 10 SHOWS: R$ 492 POR MORADOR\n\nNatanzinho Lima / Hugo e Guilherme / Icaro e Gilmar e mais 7.\n\nNa cidade, 67,4% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
   "nota": null,
-  "origem": "original (Grok indisponível: sem XAI_KEY)",
+  "origem": "original (Grok indisponível: Grok não chamado)",
   "card": "cards/forte/cidade-5202502.png"
  },
  {
@@ -280,13 +285,14 @@
   "total": 1070000.0,
   "fonte_contraste": "IBGE, Censo 2022",
   "forca": 594.4444444444445,
+  "card_contraste": "57,0% sem rede de esgoto",
   "erros": [],
   "grok_uso": {
-   "erro": "sem XAI_KEY"
+   "erro": "Grok não chamado"
   },
   "texto_final": "SÃO DOMINGOS DO CARIRI (PB) CONTRATOU 4 SHOWS: R$ 396 POR MORADOR\n\nZezo / Claudio Ney e Juliana / Luan Estilizado / Bonde do Brasil.\n\nNa cidade, 57,0% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
   "nota": null,
-  "origem": "original (Grok indisponível: sem XAI_KEY)",
+  "origem": "original (Grok indisponível: Grok não chamado)",
   "card": "cards/forte/cidade-2513943.png"
  }
 ]

@@ -176,6 +176,17 @@ def contraste(d):
     return None
 
 
+def _curto(contraste_txt):
+    m = re.search(r"([\d,]+%) dos moradores não têm rede de esgoto", contraste_txt)
+    if m:
+        return f"{m.group(1)} sem rede de esgoto"
+    m = re.search(r"IDHM da cidade: ([\d,]+)", contraste_txt)
+    if m:
+        return f"IDHM {m.group(1)}"
+    m = re.search(r"\(CAPAG\): (\w)", contraste_txt)
+    return f"CAPAG {m.group(1)} no Tesouro" if m else ""
+
+
 def _fato(id_, manchete, linhas, numeros, nomes, contratos, cidades, valor_destaque, base):
     texto = manchete + "\n\n" + "\n\n".join(l for l in linhas if l) + "\n\n#GastoPublico"
     comentario = _comentario(contratos, cidades, base)
@@ -228,7 +239,8 @@ def cidade_shows(base):
         linhas = [f"{lista}.", c[0]]
         fato = _fato(f"cidade:{cod}", manchete, linhas, [str(len(fs)), _reais(pm)[3:]] + c[1] + extra, [cidade] + mostrados,
                      fs, [cod], f"{_reais(pm)} POR MORADOR", base)
-        fato.update(pm=pm, total=total, fonte_contraste=c[2], forca=pm * (1.5 if "esgoto" in c[0] else 1))
+        fato.update(pm=pm, total=total, fonte_contraste=c[2], forca=pm * (1.5 if "esgoto" in c[0] else 1),
+                    card_contraste=_curto(c[0]))
         out.append(fato)
     return out
 
@@ -257,7 +269,7 @@ def mesmo_artista(base):
             fato = _fato(f"artista:{art}:{p['cod_ibge']}x{g['cod_ibge']}", manchete, linhas,
                          [_reais(pmp)[3:], _reais(pmg)[3:], "2026"] + c[1], [nome, p["municipio"], g["municipio"]],
                          [p, g], [p["cod_ibge"], g["cod_ibge"]], f"{_reais(pmp)} × {_reais(pmg)}", base)
-            fato.update(pm=pmp, fonte_contraste=c[2], forca=pmp)
+            fato.update(pm=pmp, fonte_contraste=c[2], forca=pmp, card_contraste=f"{p['municipio']}: " + _curto(c[0]))
             out.append(fato)
             break
     return out
@@ -283,7 +295,8 @@ def turne(base):
         fato = _fato(f"turne:{art}", manchete, linhas, [str(len(cods)), "2026", _reais(pmin)[3:], _reais(pmax)[3:]] + c[1],
                      [_titulo(art), fmin["municipio"], fmax["municipio"]], [fmax, fmin], [fmax["cod_ibge"], fmin["cod_ibge"]],
                      f"{len(cods)} PREFEITURAS", base)
-        fato.update(pm=pmax, fonte_contraste=c[2], forca=pmax, cidades_turne=sorted(
+        fato.update(pm=pmax, fonte_contraste=c[2], forca=pmax, card_contraste=f"{fmax['municipio']}: " + _curto(c[0]),
+                    cidades_turne=sorted(
             {f"{f['municipio']} ({f['uf']})" for f in fs}))
         out.append(fato)
     return out
@@ -428,7 +441,7 @@ def gerar_card(fato, destino):
     while tam > 50 and card_mod._fonte(tam).getlength(fato["destaque"]) > 1060:
         tam -= 6
     d.text((70, 55), fato["destaque"], font=card_mod._fonte(tam), fill=card_mod.AMARELO)
-    titulo = fato["manchete"]
+    titulo = re.sub(r":\s*" + re.escape(fato["destaque"]) + r"$", "", fato["manchete"])
     tt = 48
     while tt > 30 and len(card_mod._linhas(card_mod._fonte(tt), titulo, 1060)) > 5:
         tt -= 4
@@ -436,6 +449,8 @@ def gerar_card(fato, destino):
     for linha in card_mod._linhas(card_mod._fonte(tt), titulo, 1060)[:5]:
         d.text((70, y), linha, font=card_mod._fonte(tt), fill=card_mod.BRANCO)
         y += int(tt * 1.25)
+    if fato.get("card_contraste"):
+        d.text((70, max(y + 20, 420)), fato["card_contraste"], font=card_mod._fonte(40), fill=card_mod.AMARELO)
     fonte = (f"Fonte: contratos no PNCP · população: estimativa IBGE · {fato.get('fonte_contraste', '')}")
     for i, linha in enumerate(card_mod._linhas(card_mod._fonte(24), fonte, 1060)[:2]):
         d.text((70, 555 + i * 30), linha, font=card_mod._fonte(24), fill=card_mod.BRANCO)
