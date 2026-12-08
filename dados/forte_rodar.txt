@@ -1,1 +1,1 @@
-publicar consolidado:receita:2025 10:30 2026-12-08 --aprovado
+publicar consolidado:camara-habitacao:2025 15:30 2026-12-08 --aprovado
