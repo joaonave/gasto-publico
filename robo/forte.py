@@ -358,6 +358,8 @@ Reescreva o post abaixo para ter mais chance de repost. Regras invioláveis:
 - Até 280 caracteres. Sem @, sem link, sem emoji de acusação.
 - Verbo: "contratou"/"foi contratado". Nunca "pagou", "cobrou" ou "fez". Sem acusação (nada de desvio, corrupção...).
 - Pode só reescrever as frases (ordem, palavras de ligação, ritmo).
+- Tom do comentário (07/12, João): conversa direta com o leitor ("Repara:"), explica o mecanismo em uma frase,
+  fecha com uma frase curta e seca, com ironia leve. Nada de tom de manchete no comentário, nada de acusação.
 Responda APENAS um JSON: {"texto": "...", "nota": 0-10, "nota_original": 0-10, "motivo": "uma frase"}
 "nota" = chance de repost do SEU texto; "nota_original" = do texto original."""
 

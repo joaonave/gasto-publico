@@ -61,9 +61,9 @@ def fato_receita():
     if not 0.63 <= r["pct"] <= 0.70:
         return None
     pct = f"{r['pct'] * 100:.1f}".replace(".", ",")
-    manchete = (f"EM {ANO}, EM 2 DE CADA 3 PREFEITURAS DO BRASIL, OS IMPOSTOS E TAXAS ARRECADADOS PELA CIDADE "
-                f"FICARAM ABAIXO DE 10% DA RECEITA.")
-    corpo = "O grosso vem de repasse da União e do estado. Antes de falar em ajuste, vale lembrar quem sustenta a conta."
+    manchete = (f"EM 2 DE CADA 3 PREFEITURAS, IMPOSTOS E TAXAS ARRECADADOS PELA CIDADE "
+                f"FICARAM ABAIXO DE 10% DA RECEITA EM {ANO}.")
+    corpo = "Repara: o grosso vem de repasse da União e do estado, ou seja, do imposto de todo mundo. Ajuste fiscal que não passa por aí é meio ajuste."
     comentario = (f"{_mil(r['abaixo'])} de {_mil(r['validos'])} prefeituras ({pct}%): receita tributária própria "
                   f"abaixo de 10% da receita total em {ANO}.\n\nFonte: Tesouro Nacional, Siconfi (DCA {ANO}):\n{LINK}")
     return _fato(f"consolidado:receita:{ANO}", manchete, corpo, ["2", "3", "10", str(ANO)], "2 EM CADA 3",
@@ -72,18 +72,25 @@ def fato_receita():
 
 def fato_camara():
     d = despesa_funcoes()
-    leg, hab = d["soma"].get("Legislativa", 0), d["soma"].get("Habitação", 0)
-    if not hab or leg / hab < 5:
+    pop = _ler("dados/populacao.json")["por_cod"]
+    dados = _ler(f"dados/siconfi_despesa/{ANO}.json")["dados"]
+    cods = [c for c, v in dados.items() if v and v.get("funcoes")]
+    habitantes = sum(pop.get(c, 0) for c in cods)
+    leg = d["soma"].get("Legislativa", 0)
+    if not habitantes or any(not pop.get(c) for c in cods):
         return None
-    manchete = (f"AS PREFEITURAS LIQUIDARAM R$ {_bi(leg)} BI COM CÂMARAS DE VEREADORES EM {ANO}. "
-                f"COM HABITAÇÃO, R$ {_bi(hab)} BI.")
-    corpo = "Para cada R$ 1 em moradia, mais de R$ 5 na câmara. E o assunto do dia é ajuste fiscal."
-    comentario = (f"Despesa liquidada {ANO}, soma de {_mil(d['prefeituras'])} prefeituras: função Legislativa "
-                  f"R$ {_bi(leg)} bi; função Habitação R$ {_bi(hab)} bi.\n\nFonte: Tesouro Nacional, "
-                  f"Siconfi (DCA {ANO}, anexo I-E):\n{LINK}")
-    return _fato(f"consolidado:camara-habitacao:{ANO}", manchete, corpo,
-                 [_bi(leg), _bi(hab), str(ANO), "1", "5"], f"R$ {_bi(leg)} BI",
-                 f"liquidados pelas prefeituras com câmaras de vereadores em {ANO}. Com habitação: R$ {_bi(hab)} bi", comentario)
+    por_morador = round(leg / habitantes)
+    familia = 4 * por_morador
+    quase = (familia // 100 + 1) * 100  # "quase R$ 600" só se faltar pouco para a centena
+    if quase - familia > 30:
+        return None
+    manchete = f"AS CÂMARAS DE VEREADORES DO BRASIL CUSTARAM R$ {_bi(leg)} BI EM {ANO}. R$ {por_morador} POR MORADOR."
+    corpo = f"Numa família de 4, quase R$ {quase} por ano só para manter a câmara. Ajuste fiscal também começa na câmara da sua cidade."
+    comentario = (f"Despesa liquidada {ANO}, função Legislativa, soma de {_mil(len(cods))} prefeituras: R$ {_bi(leg)} bi; "
+                  f"{_mil(habitantes)} moradores (estimativa IBGE).\n\nFonte: Tesouro Nacional, Siconfi (DCA {ANO}, anexo I-E):\n{LINK}")
+    return _fato(f"consolidado:camara:{ANO}", manchete, corpo,
+                 [_bi(leg), str(ANO), str(por_morador), "4", str(quase)], f"R$ {_bi(leg)} BI",
+                 f"custo das câmaras de vereadores em {ANO}: R$ {por_morador} por morador", comentario)
 
 
 def candidatos():
