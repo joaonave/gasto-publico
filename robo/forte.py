@@ -28,7 +28,7 @@ from pathlib import Path
 import requests
 
 from . import card as card_mod
-from . import publicar, qa, redacao, shows
+from . import consolidado, publicar, qa, redacao, shows
 
 RAIZ = Path(__file__).resolve().parent.parent
 DIAG = RAIZ / "dados" / "diag"
@@ -306,7 +306,8 @@ def candidatos(base=None):
     base = base or Base()
     cs = cidade_shows(base) + mesmo_artista(base) + turne(base)
     ordem = {i: n for n, i in enumerate(FILA_INICIAL)}
-    return sorted(cs, key=lambda c: (ordem.get(c["id"], 99), -c["forca"])), base
+    # 07/12: dado consolidado (Siconfi, Brasil) vem antes dos shows
+    return consolidado.candidatos() + sorted(cs, key=lambda c: (ordem.get(c["id"], 99), -c["forca"])), base
 
 
 # ---------------------------------------------------------------- verificador
@@ -451,7 +452,8 @@ def gerar_card(fato, destino):
         y += int(tt * 1.25)
     if fato.get("card_contraste"):
         d.text((70, max(y + 20, 420)), fato["card_contraste"], font=card_mod._fonte(40), fill=card_mod.AMARELO)
-    fonte = (f"Fonte: contratos no PNCP · população: estimativa IBGE · {fato.get('fonte_contraste', '')}")
+    fonte = fato.get("fonte_card") or (f"Fonte: contratos no PNCP · população: estimativa IBGE · "
+                                       f"{fato.get('fonte_contraste', '')}")
     for i, linha in enumerate(card_mod._linhas(card_mod._fonte(24), fonte, 1060)[:2]):
         d.text((70, 555 + i * 30), linha, font=card_mod._fonte(24), fill=card_mod.BRANCO)
     d.text((70, 620), "@ImpostoFoiPra  ·  dados oficiais", font=card_mod._fonte(28), fill=card_mod.AMARELO)
