@@ -194,3 +194,93 @@ def extras():
         fato_porte("Administração", "A ADMINISTRAÇÃO DA PREFEITURA", "custo da administração da prefeitura",
                    "Repara: é 4 vezes mais só para manter a máquina funcionando, antes de qualquer serviço chegar ao morador."),
     ) if f]
+
+
+# ---------------------------------------------------------------- 10/12 (quinta): assuntos diversos
+FATOS_URL = "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json"
+
+
+def _nums(texto):
+    return [x.rstrip(".,") for x in re.findall(r"\d[\d.]*(?:,\d+)?", texto)]
+
+
+def fato_capag():
+    c = _ler("dados/indicadores/capag.json")
+    q = c["qa"]
+    cd = q["por_nota"].get("C", 0) + q["por_nota"].get("D", 0)
+    pct = round(cd / q["municipios"] * 100)
+    manchete = f"{pct}% DAS PREFEITURAS AVALIADAS PELO GOVERNO FEDERAL TÊM NOTA C OU D DE CAPACIDADE DE PAGAMENTO."
+    corpo = (f"Repara: com C ou D, a prefeitura em regra fica sem empréstimo com garantia da União. "
+             f"Pela régua do próprio governo, a conta não fecha em {_mil(cd)} cidades.")
+    comentario = (f"CAPAG municípios (ano-base 2025): {_mil(cd)} de {_mil(q['municipios'])} com nota C ou D.\n\n"
+                  f"Fonte: Tesouro Nacional, CAPAG municípios 2026:\nhttps://www.tesourotransparente.gov.br/ckan/dataset/capag-municipios")
+    f = _fato("consolidado:capag:2026", manchete, corpo, _nums(manchete + corpo), f"{pct}%",
+              f"das prefeituras com nota C ou D de capacidade de pagamento (Tesouro, CAPAG 2026)", comentario)
+    f["fonte_card"] = "Fonte: Tesouro Nacional (CAPAG municípios 2026)"
+    return f
+
+
+def fato_esporte_seguranca():
+    linhas = (RAIZ / "dados" / "diag" / "analise.md").read_text(encoding="utf-8").splitlines()
+    i = linhas.index("## Total por função")
+    anos = [a.strip() for a in linhas[i + 2].split("|")[2:-1]]
+    tab = {}
+    for ln in linhas[i + 4:]:
+        if not ln.startswith("|"):
+            break
+        cel = [x.strip() for x in ln.split("|")[1:-1]]
+        tab[cel[0]] = dict(zip(anos, (float(v.replace(".", "")) for v in cel[1:])))
+    esp, seg = tab["Desporto e lazer"]["2025"], tab["Segurança pública"]["2025"]
+    if not 2.8 <= esp / seg <= 3.2:
+        return None
+    manchete = f"EMENDAS PAGAS EM 2025: {_mi_bi(esp).upper()} PARA ESPORTE E LAZER. PARA SEGURANÇA PÚBLICA, {_mi_bi(seg).upper()}."
+    corpo = "Repara: quem escolhe a área é o parlamentar. Três vezes mais para esporte do que para segurança. Arquibancada rende foto; viatura, nem tanto."
+    comentario = (f"Emendas parlamentares por função, pago + restos a pagar pagos, por ano da emenda (2025): "
+                  f"Desporto e lazer R$ {esp:.0f} mi; Segurança pública R$ {seg:.0f} mi.\n\n"
+                  f"Fonte: Portal da Transparência (emendas parlamentares):\n{LINK_EMENDAS}")
+    f = _fato("consolidado:esporte-seguranca:2025", manchete, corpo, _nums(manchete + corpo), _mi_bi(esp).upper(),
+              f"em emendas pagas para esporte e lazer em 2025. Segurança pública: {_mi_bi(seg)}", comentario)
+    f["fonte_card"] = "Fonte: Portal da Transparência (emendas, pago + restos pagos)"
+    return f
+
+
+def fato_previdencia():
+    s = despesa_funcoes()
+    prev, assist = s["soma"]["Previdência Social"], s["soma"]["Assistência Social"]
+    if not 2.5 <= prev / assist < 3:
+        return None
+    manchete = f"PREFEITURAS LIQUIDARAM R$ {_bi(prev)} BI COM PREVIDÊNCIA EM {ANO}. COM ASSISTÊNCIA SOCIAL, R$ {_bi(assist)} BI."
+    corpo = ("Repara: é aposentadoria e pensão de servidor nas cidades com regime próprio. "
+             "Quase 3 vezes o que vai para CRAS, abrigo e atendimento a quem mais precisa.")
+    comentario = (f"Despesa liquidada {ANO}, sem intraorçamentárias, soma de {_mil(s['prefeituras'])} prefeituras: "
+                  f"Previdência Social R$ {_bi(prev)} bi; Assistência Social R$ {_bi(assist)} bi.\n\n"
+                  f"Fonte: Tesouro Nacional, Siconfi (DCA {ANO}):\n{LINK}")
+    return _fato(f"consolidado:previdencia:{ANO}", manchete, corpo, _nums(manchete + corpo), f"R$ {_bi(prev)} BI",
+                 f"liquidados pelas prefeituras com previdência em {ANO}. Assistência social: R$ {_bi(assist)} bi", comentario)
+
+
+def fato_cota(fatos=None):
+    if fatos is None:
+        import requests
+        fatos = requests.get(FATOS_URL, timeout=120).json()
+    tot = [f for f in fatos["fatos"] if f["tipo"] == "cota_total"]
+    dep = [f["valor"] for f in tot if f["id"].startswith("cota:Dep.:") and not f["id"].split(":")[2].startswith("LIDERANCA")]
+    sen = [f["valor"] for f in tot if f["id"].startswith("cota:Sen.:")]
+    media = sum(dep) / len(dep)
+    if not 290_000 <= media < 300_000:
+        return None
+    ate = fatos["gerado_em"][:10]
+    manchete = (f"COTA PARLAMENTAR: R$ {_bi(sum(dep) * 1000).replace(',', ',')} MI REEMBOLSADOS A DEPUTADOS EM 2026. "
+                f"NO SENADO, R$ {_bi(sum(sen) * 1000)} MI.")
+    corpo = "Repara: é verba do mandato, fora o salário. Dá quase R$ 300 mil por deputado no ano, e dezembro ainda nem fechou."
+    comentario = (f"Cota para o exercício da atividade parlamentar reembolsada em 2026, dados até {ate[8:]}/{ate[5:7]}: "
+                  f"{len(dep)} deputados (sem lideranças) e {len(sen)} senadores.\n\n"
+                  f"Fonte: Câmara e Senado (dados abertos):\nhttps://www.camara.leg.br/cota-parlamentar/")
+    f = _fato("consolidado:cota:2026", manchete, corpo, _nums(manchete + corpo), f"R$ {_bi(sum(dep) * 1000)} MI",
+              f"de cota parlamentar reembolsados a deputados em 2026. Senado: R$ {_bi(sum(sen) * 1000)} mi", comentario)
+    f["fonte_card"] = "Fonte: Câmara dos Deputados e Senado (dados abertos)"
+    return f
+
+
+def quinta(fatos=None):
+    return [f for f in (fato_capag(), fato_esporte_seguranca(), fato_previdencia(), fato_cota(fatos)) if f]
