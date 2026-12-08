@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/forte.py", line 571, in <module>
+    publicar_um(args[0], args[1], args[2] if len(args) > 2 else None, aprovado="--aprovado" in sys.argv)
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/forte.py", line 564, in publicar_um
+    p = agendar(fato, quando, aprovado)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/forte.py", line 493, in agendar
+    canal = publicar.canal_x()
+            ^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/publicar.py", line 82, in canal_x
+    _CANAL.update(_canal_x())
+                  ^^^^^^^^^^
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/publicar.py", line 87, in _canal_x
+    orgs = _gql("query { account { organizations { id name } } }")["account"]["organizations"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/publicar.py", line 39, in _gql
+    return _gql_real(query, variables, tentativas, espera)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/publicar.py", line 67, in _gql_real
+    raise requests.HTTPError(f"429 do Buffer: {r.text[:300]} | {hdr}", response=r)
+requests.exceptions.HTTPError: 429 do Buffer: {"errors":[{"message":"Too many requests from this client. Please try again later. You can raise your Buffer API limit: https://publish.buffer.com/settings/api?cta=publicApi-rateLimit-hint-upgrade-1&upgradePathName=apiRateLimit-upgrade","extensions":{"code":"RATE_LIMIT_EXCEEDED","window":"30d"}}]} | {'Retry-After': '1593226', 'buffer-ratelimit-upgrade': '"15m", "24h", "30d"', 'buffer-ratelimit-upgrade-link': 'https://publish.buffer.com/settings/api?cta=publicApi-rateLimit-hint-upgrade-1&upgradePathName=apiRateLimit-upgrade', 'ratelimit': '"15m"; r=149; t=900, "24h"; r=500; t=33809, "30d"; r=0; t=1593226', 'ratelimit-policy': '"15m"; q=150; w=900; pk=:ZTczZTFiOGI5Njli:, "24h"; q=600; w=86400; pk=:ZTczZTFiOGI5Njli:, "30d"; q=1000; w=2592000; pk=:ZTczZTFiOGI5Njli:', 'x-ratelimit-limit': '1000', 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '1798287878'}
