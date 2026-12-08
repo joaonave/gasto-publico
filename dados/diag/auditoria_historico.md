@@ -1,5 +1,5 @@
 # Auditoria retroativa (30 dias): 20 divergência(s) em 130 posts publicados no X
-Gerado em 08/12/2026 02:33
+Gerado em 08/12/2026 23:47
 
 -  ok DEP. ARTHUR LIRA LIDERA O RANKING DE EMENDAS PAGAS EM 2026: R$ 51,3 MILHÕES
 -  **DIVERGE** RAIO-X: DEP. HUGO MOTTA (REPUBLICANOS-PB) TEVE R$ 252,61 MILHÕES PAGOS EM EMENDAS DESDE 2016
