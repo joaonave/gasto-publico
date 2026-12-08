@@ -608,17 +608,22 @@ def test_manchete_de_secretaria_municipal_traz_a_cidade():
     assert f["manchete_padrao"].startswith("SECRETARIA MUNICIPAL DE COMUNICACAO SOCIAL DE MOSSORÓ (RN) FECHA 2")
 
 
-def test_congelado_nada_dos_formatos_antigos_vai_ao_buffer(monkeypatch):
-    """07/12 (João): formatos antigos congelados. Só o post forte cria post no Buffer."""
+def test_congelamento_bloqueia_buffer_quando_ligado(monkeypatch):
+    """07/12: com CONGELADO, só o post forte cria post no Buffer (07/12 noite: religado, CONGELADO = False)."""
     from robo import publicar
     monkeypatch.setenv("BUFFER_KEY", "x")
+    monkeypatch.setattr(publicar, "CONGELADO", True)
     monkeypatch.setattr(publicar.requests, "post", lambda *a, **k: (_ for _ in ()).throw(AssertionError("chamou o Buffer")))
-    assert publicar.CONGELADO
     with pytest.raises(publicar.Congelado):
         publicar._gql("mutation { createPost(input: {}) { x } }")
     with pytest.raises(publicar.Congelado):
         publicar.criar_fio(["a"], None, "2026-12-08T10:00:00.000Z")
     assert publicar.agendar([{"texto": "x"}])[0][1].startswith("congelado")
+
+
+def test_teto_seis_por_dia():
+    from robo import pontos, publicar
+    assert pontos.TETO_DIA == 6 and publicar.MAX_POR_DIA == 6 and not publicar.CONGELADO
 
 
 def test_artista_trio_nao_vira_nome_do_fornecedor():

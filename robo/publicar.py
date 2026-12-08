@@ -9,14 +9,14 @@ import requests
 API = "https://api.buffer.com"
 BRT = timezone(timedelta(hours=-3))
 
-MAX_POR_DIA = 10       # teto de posts agendados por execução (plano grátis do Buffer)
+MAX_POR_DIA = 6        # teto de posts agendados por execução (07/12: 6 por dia)
 INICIO_H, FIM_H = 8, 21
 INTERVALO_MIN = 75
 
 
 # 07/12/2026 (João): formatos antigos CONGELADOS. Nada vai ao Buffer, exceto o "post forte" (robo/forte.py),
 # que entra pelo contexto liberar_forte(). Coleta, base e auditoria continuam. Para descongelar: CONGELADO = False.
-CONGELADO = True
+CONGELADO = False  # 07/12 noite (João): publicação automática religada, 6 por dia
 _FORTE = {"ativo": False}
 
 
