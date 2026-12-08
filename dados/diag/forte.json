@@ -1,5 +1,64 @@
 [
  {
+  "id": "consolidado:receita:2025",
+  "texto": "EM 2025, EM 2 DE CADA 3 PREFEITURAS DO BRASIL, OS IMPOSTOS E TAXAS ARRECADADOS PELA CIDADE FICARAM ABAIXO DE 10% DA RECEITA.\n\nO grosso vem de repasse da União e do estado. Antes de falar em ajuste, vale lembrar quem sustenta a conta.\n\n#GastoPublico",
+  "numeros": [
+   "10",
+   "2",
+   "2025",
+   "3"
+  ],
+  "nomes": [],
+  "contratos": [],
+  "links": [
+   "https://siconfi.tesouro.gov.br/siconfi/pages/public/consulta_finbra/finbra_list.jsf"
+  ],
+  "cidades": [],
+  "destaque": "2 EM CADA 3",
+  "manchete": "prefeituras: impostos e taxas arrecadados pela cidade abaixo de 10% da receita (2025)",
+  "comentario": "3.738 de 5.512 prefeituras (67,8%): receita tributária própria abaixo de 10% da receita total em 2025.\n\nFonte: Tesouro Nacional, Siconfi (DCA 2025):\nhttps://siconfi.tesouro.gov.br/siconfi/pages/public/consulta_finbra/finbra_list.jsf",
+  "forca": 1000000000.0,
+  "fonte_card": "Fonte: Tesouro Nacional (Siconfi, DCA 2025)",
+  "erros": [],
+  "grok_uso": {
+   "erro": "sem XAI_KEY"
+  },
+  "texto_final": "EM 2025, EM 2 DE CADA 3 PREFEITURAS DO BRASIL, OS IMPOSTOS E TAXAS ARRECADADOS PELA CIDADE FICARAM ABAIXO DE 10% DA RECEITA.\n\nO grosso vem de repasse da União e do estado. Antes de falar em ajuste, vale lembrar quem sustenta a conta.\n\n#GastoPublico",
+  "nota": null,
+  "origem": "original (Grok indisponível: sem XAI_KEY)",
+  "card": "cards/forte/consolidado-receita-2025.png"
+ },
+ {
+  "id": "consolidado:camara-habitacao:2025",
+  "texto": "AS PREFEITURAS LIQUIDARAM R$ 30,6 BI COM CÂMARAS DE VEREADORES EM 2025. COM HABITAÇÃO, R$ 5,8 BI.\n\nPara cada R$ 1 em moradia, mais de R$ 5 na câmara. E o assunto do dia é ajuste fiscal.\n\n#GastoPublico",
+  "numeros": [
+   "1",
+   "2025",
+   "30,6",
+   "5",
+   "5,8"
+  ],
+  "nomes": [],
+  "contratos": [],
+  "links": [
+   "https://siconfi.tesouro.gov.br/siconfi/pages/public/consulta_finbra/finbra_list.jsf"
+  ],
+  "cidades": [],
+  "destaque": "R$ 30,6 BI",
+  "manchete": "liquidados pelas prefeituras com câmaras de vereadores em 2025. Com habitação: R$ 5,8 bi",
+  "comentario": "Despesa liquidada 2025, soma de 5.517 prefeituras: função Legislativa R$ 30,6 bi; função Habitação R$ 5,8 bi.\n\nFonte: Tesouro Nacional, Siconfi (DCA 2025, anexo I-E):\nhttps://siconfi.tesouro.gov.br/siconfi/pages/public/consulta_finbra/finbra_list.jsf",
+  "forca": 1000000000.0,
+  "fonte_card": "Fonte: Tesouro Nacional (Siconfi, DCA 2025)",
+  "erros": [],
+  "grok_uso": {
+   "erro": "sem XAI_KEY"
+  },
+  "texto_final": "AS PREFEITURAS LIQUIDARAM R$ 30,6 BI COM CÂMARAS DE VEREADORES EM 2025. COM HABITAÇÃO, R$ 5,8 BI.\n\nPara cada R$ 1 em moradia, mais de R$ 5 na câmara. E o assunto do dia é ajuste fiscal.\n\n#GastoPublico",
+  "nota": null,
+  "origem": "original (Grok indisponível: sem XAI_KEY)",
+  "card": "cards/forte/consolidado-camara-habitacao-2025.png"
+ },
+ {
   "id": "cidade:5204656",
   "texto": "CAMPINAÇU (GO) CONTRATOU 4 SHOWS: R$ 413 POR MORADOR\n\nEduardo Costa / Trio Parada Dura / Guilherme e Santiago / Fred e Fabrício.\n\nNa cidade, 99,8% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
   "numeros": [
@@ -40,11 +99,11 @@
   "card_contraste": "99,8% sem rede de esgoto",
   "erros": [],
   "grok_uso": {
-   "erro": "Grok não chamado"
+   "erro": "sem XAI_KEY"
   },
   "texto_final": "CAMPINAÇU (GO) CONTRATOU 4 SHOWS: R$ 413 POR MORADOR\n\nEduardo Costa / Trio Parada Dura / Guilherme e Santiago / Fred e Fabrício.\n\nNa cidade, 99,8% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
   "nota": null,
-  "origem": "original (Grok indisponível: Grok não chamado)",
+  "origem": "original (Grok indisponível: sem XAI_KEY)",
   "card": "cards/forte/cidade-5204656.png"
  },
  {
@@ -83,11 +142,11 @@
   "card_contraste": "Dores do Rio Preto: 51,4% sem rede de esgoto",
   "erros": [],
   "grok_uso": {
-   "erro": "Grok não chamado"
+   "erro": "sem XAI_KEY"
   },
   "texto_final": "ANA CASTELA: DORES DO RIO PRETO (ES) CONTRATOU O SHOW POR R$ 129 POR MORADOR. FLORIANÓPOLIS (SC), POR R$ 2,84\n\nMesma atração, contratada pelas duas prefeituras em 2026.\n\nEm Dores do Rio Preto, 51,4% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
   "nota": null,
-  "origem": "original (Grok indisponível: Grok não chamado)",
+  "origem": "original (Grok indisponível: sem XAI_KEY)",
   "card": "cards/forte/artista-ana-castela-3202009x4205407.png"
  },
  {
@@ -125,11 +184,11 @@
   "card_contraste": "99,7% sem rede de esgoto",
   "erros": [],
   "grok_uso": {
-   "erro": "Grok não chamado"
+   "erro": "sem XAI_KEY"
   },
   "texto_final": "VARJÃO (GO) CONTRATOU 2 SHOWS: R$ 238 POR MORADOR\n\nMurilo Huff / Edy Britto e Samuel.\n\nNa cidade, 99,7% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
   "nota": null,
-  "origem": "original (Grok indisponível: Grok não chamado)",
+  "origem": "original (Grok indisponível: sem XAI_KEY)",
   "card": "cards/forte/cidade-5221908.png"
  },
  {
@@ -180,119 +239,11 @@
   ],
   "erros": [],
   "grok_uso": {
-   "erro": "Grok não chamado"
+   "erro": "sem XAI_KEY"
   },
   "texto_final": "9 PREFEITURAS CONTRATARAM SHOW DE EDUARDO COSTA EM 2026\n\nPor morador, vai de R$ 5,22 em Paracatu (MG) a R$ 146 em Campinaçu (GO).\n\nEm Campinaçu, 99,8% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
   "nota": null,
-  "origem": "original (Grok indisponível: Grok não chamado)",
+  "origem": "original (Grok indisponível: sem XAI_KEY)",
   "card": "cards/forte/turne-eduardo-costa.png"
- },
- {
-  "id": "cidade:5202502",
-  "texto": "ARUANÃ (GO) CONTRATOU 10 SHOWS: R$ 492 POR MORADOR\n\nNatanzinho Lima / Hugo e Guilherme / Icaro e Gilmar e mais 7.\n\nNa cidade, 67,4% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
-  "numeros": [
-   "10",
-   "2022",
-   "492",
-   "67,4",
-   "7"
-  ],
-  "nomes": [
-   "Aruanã",
-   "Natanzinho Lima",
-   "Hugo e Guilherme",
-   "Icaro e Gilmar"
-  ],
-  "contratos": [
-   "01067081000100-2-000039/2026",
-   "01067081000100-2-000027/2026",
-   "01067081000100-2-000022/2026",
-   "01067081000100-2-000033/2026",
-   "01067081000100-2-000053/2026",
-   "01067081000100-2-000054/2026",
-   "01067081000100-2-000044/2026",
-   "01067081000100-2-000052/2026",
-   "01067081000100-2-000017/2026",
-   "01067081000100-2-000036/2026"
-  ],
-  "links": [
-   "https://pncp.gov.br/app/contratos/01067081000100/2026/39",
-   "https://pncp.gov.br/app/contratos/01067081000100/2026/27",
-   "https://pncp.gov.br/app/contratos/01067081000100/2026/22",
-   "https://pncp.gov.br/app/contratos/01067081000100/2026/33",
-   "https://pncp.gov.br/app/contratos/01067081000100/2026/53",
-   "https://pncp.gov.br/app/contratos/01067081000100/2026/54",
-   "https://pncp.gov.br/app/contratos/01067081000100/2026/44",
-   "https://pncp.gov.br/app/contratos/01067081000100/2026/52",
-   "https://pncp.gov.br/app/contratos/01067081000100/2026/17",
-   "https://pncp.gov.br/app/contratos/01067081000100/2026/36"
-  ],
-  "cidades": [
-   "5202502"
-  ],
-  "destaque": "R$ 492 POR MORADOR",
-  "manchete": "ARUANÃ (GO) CONTRATOU 10 SHOWS: R$ 492 POR MORADOR",
-  "comentario": "Aruanã (GO): 8.623 moradores (estimativa IBGE), IDHM 0,675\n\nContratos (PNCP), entre eles:\nhttps://pncp.gov.br/app/contratos/01067081000100/2026/39\nhttps://pncp.gov.br/app/contratos/01067081000100/2026/27\nhttps://pncp.gov.br/app/contratos/01067081000100/2026/22",
-  "pm": 491.8241911167807,
-  "total": 4241000.0,
-  "fonte_contraste": "IBGE, Censo 2022",
-  "forca": 737.7362866751711,
-  "card_contraste": "67,4% sem rede de esgoto",
-  "erros": [],
-  "grok_uso": {
-   "erro": "Grok não chamado"
-  },
-  "texto_final": "ARUANÃ (GO) CONTRATOU 10 SHOWS: R$ 492 POR MORADOR\n\nNatanzinho Lima / Hugo e Guilherme / Icaro e Gilmar e mais 7.\n\nNa cidade, 67,4% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
-  "nota": null,
-  "origem": "original (Grok indisponível: Grok não chamado)",
-  "card": "cards/forte/cidade-5202502.png"
- },
- {
-  "id": "cidade:2513943",
-  "texto": "SÃO DOMINGOS DO CARIRI (PB) CONTRATOU 4 SHOWS: R$ 396 POR MORADOR\n\nZezo / Claudio Ney e Juliana / Luan Estilizado / Bonde do Brasil.\n\nNa cidade, 57,0% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
-  "numeros": [
-   "2022",
-   "396",
-   "4",
-   "57,0"
-  ],
-  "nomes": [
-   "São Domingos do Cariri",
-   "Zezo",
-   "Claudio Ney e Juliana",
-   "Luan Estilizado",
-   "Bonde do Brasil"
-  ],
-  "contratos": [
-   "01612650000150-2-000091/2026",
-   "01612650000150-2-000081/2026",
-   "01612650000150-2-000102/2026",
-   "01612650000150-2-000079/2026"
-  ],
-  "links": [
-   "https://pncp.gov.br/app/contratos/01612650000150/2026/91",
-   "https://pncp.gov.br/app/contratos/01612650000150/2026/81",
-   "https://pncp.gov.br/app/contratos/01612650000150/2026/102",
-   "https://pncp.gov.br/app/contratos/01612650000150/2026/79"
-  ],
-  "cidades": [
-   "2513943"
-  ],
-  "destaque": "R$ 396 POR MORADOR",
-  "manchete": "SÃO DOMINGOS DO CARIRI (PB) CONTRATOU 4 SHOWS: R$ 396 POR MORADOR",
-  "comentario": "São Domingos do Cariri (PB): 2.700 moradores (estimativa IBGE), IDHM 0,589\n\nContratos (PNCP), entre eles:\nhttps://pncp.gov.br/app/contratos/01612650000150/2026/91\nhttps://pncp.gov.br/app/contratos/01612650000150/2026/81\nhttps://pncp.gov.br/app/contratos/01612650000150/2026/102",
-  "pm": 396.2962962962963,
-  "total": 1070000.0,
-  "fonte_contraste": "IBGE, Censo 2022",
-  "forca": 594.4444444444445,
-  "card_contraste": "57,0% sem rede de esgoto",
-  "erros": [],
-  "grok_uso": {
-   "erro": "Grok não chamado"
-  },
-  "texto_final": "SÃO DOMINGOS DO CARIRI (PB) CONTRATOU 4 SHOWS: R$ 396 POR MORADOR\n\nZezo / Claudio Ney e Juliana / Luan Estilizado / Bonde do Brasil.\n\nNa cidade, 57,0% dos moradores não têm rede de esgoto (Censo 2022).\n\n#GastoPublico",
-  "nota": null,
-  "origem": "original (Grok indisponível: Grok não chamado)",
-  "card": "cards/forte/cidade-2513943.png"
  }
 ]

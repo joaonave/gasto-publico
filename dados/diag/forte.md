@@ -1,8 +1,48 @@
-# Post forte – simulação 07/12 15:57
+# Post forte – simulação 07/12 22:50
 
 Shows na base: 1337 | usáveis por morador: 1160 | fora pela regra da cidade: 151 (135 órgão não municipal, 16 evento em outra cidade) | outros motivos: 26
 
-## cidade:5204656 | nota None | original (Grok indisponível: Grok não chamado)
+## consolidado:receita:2025 | nota None | original (Grok indisponível: sem XAI_KEY)
+Original:
+```
+EM 2025, EM 2 DE CADA 3 PREFEITURAS DO BRASIL, OS IMPOSTOS E TAXAS ARRECADADOS PELA CIDADE FICARAM ABAIXO DE 10% DA RECEITA.
+
+O grosso vem de repasse da União e do estado. Antes de falar em ajuste, vale lembrar quem sustenta a conta.
+
+#GastoPublico
+```
+1º comentário:
+```
+3.738 de 5.512 prefeituras (67,8%): receita tributária própria abaixo de 10% da receita total em 2025.
+
+Fonte: Tesouro Nacional, Siconfi (DCA 2025):
+https://siconfi.tesouro.gov.br/siconfi/pages/public/consulta_finbra/finbra_list.jsf
+```
+Card: cards/forte/consolidado-receita-2025.png
+Tokens: None
+Vai ao Buffer: não
+
+## consolidado:camara-habitacao:2025 | nota None | original (Grok indisponível: sem XAI_KEY)
+Original:
+```
+AS PREFEITURAS LIQUIDARAM R$ 30,6 BI COM CÂMARAS DE VEREADORES EM 2025. COM HABITAÇÃO, R$ 5,8 BI.
+
+Para cada R$ 1 em moradia, mais de R$ 5 na câmara. E o assunto do dia é ajuste fiscal.
+
+#GastoPublico
+```
+1º comentário:
+```
+Despesa liquidada 2025, soma de 5.517 prefeituras: função Legislativa R$ 30,6 bi; função Habitação R$ 5,8 bi.
+
+Fonte: Tesouro Nacional, Siconfi (DCA 2025, anexo I-E):
+https://siconfi.tesouro.gov.br/siconfi/pages/public/consulta_finbra/finbra_list.jsf
+```
+Card: cards/forte/consolidado-camara-habitacao-2025.png
+Tokens: None
+Vai ao Buffer: não
+
+## cidade:5204656 | nota None | original (Grok indisponível: sem XAI_KEY)
 Original:
 ```
 CAMPINAÇU (GO) CONTRATOU 4 SHOWS: R$ 413 POR MORADOR
@@ -26,7 +66,7 @@ Card: cards/forte/cidade-5204656.png
 Tokens: None
 Vai ao Buffer: não
 
-## artista:ANA CASTELA:3202009x4205407 | nota None | original (Grok indisponível: Grok não chamado)
+## artista:ANA CASTELA:3202009x4205407 | nota None | original (Grok indisponível: sem XAI_KEY)
 Original:
 ```
 ANA CASTELA: DORES DO RIO PRETO (ES) CONTRATOU O SHOW POR R$ 129 POR MORADOR. FLORIANÓPOLIS (SC), POR R$ 2,84
@@ -50,7 +90,7 @@ Card: cards/forte/artista-ana-castela-3202009x4205407.png
 Tokens: None
 Vai ao Buffer: não
 
-## cidade:5221908 | nota None | original (Grok indisponível: Grok não chamado)
+## cidade:5221908 | nota None | original (Grok indisponível: sem XAI_KEY)
 Original:
 ```
 VARJÃO (GO) CONTRATOU 2 SHOWS: R$ 238 POR MORADOR
@@ -73,7 +113,7 @@ Card: cards/forte/cidade-5221908.png
 Tokens: None
 Vai ao Buffer: não
 
-## turne:EDUARDO COSTA | nota None | original (Grok indisponível: Grok não chamado)
+## turne:EDUARDO COSTA | nota None | original (Grok indisponível: sem XAI_KEY)
 Original:
 ```
 9 PREFEITURAS CONTRATARAM SHOW DE EDUARDO COSTA EM 2026
@@ -94,54 +134,6 @@ https://pncp.gov.br/app/contratos/00145789000179/2026/858
 https://pncp.gov.br/app/contratos/18278051000145/2026/146
 ```
 Card: cards/forte/turne-eduardo-costa.png
-Tokens: None
-Vai ao Buffer: não
-
-## cidade:5202502 | nota None | original (Grok indisponível: Grok não chamado)
-Original:
-```
-ARUANÃ (GO) CONTRATOU 10 SHOWS: R$ 492 POR MORADOR
-
-Natanzinho Lima / Hugo e Guilherme / Icaro e Gilmar e mais 7.
-
-Na cidade, 67,4% dos moradores não têm rede de esgoto (Censo 2022).
-
-#GastoPublico
-```
-1º comentário:
-```
-Aruanã (GO): 8.623 moradores (estimativa IBGE), IDHM 0,675
-
-Contratos (PNCP), entre eles:
-https://pncp.gov.br/app/contratos/01067081000100/2026/39
-https://pncp.gov.br/app/contratos/01067081000100/2026/27
-https://pncp.gov.br/app/contratos/01067081000100/2026/22
-```
-Card: cards/forte/cidade-5202502.png
-Tokens: None
-Vai ao Buffer: não
-
-## cidade:2513943 | nota None | original (Grok indisponível: Grok não chamado)
-Original:
-```
-SÃO DOMINGOS DO CARIRI (PB) CONTRATOU 4 SHOWS: R$ 396 POR MORADOR
-
-Zezo / Claudio Ney e Juliana / Luan Estilizado / Bonde do Brasil.
-
-Na cidade, 57,0% dos moradores não têm rede de esgoto (Censo 2022).
-
-#GastoPublico
-```
-1º comentário:
-```
-São Domingos do Cariri (PB): 2.700 moradores (estimativa IBGE), IDHM 0,589
-
-Contratos (PNCP), entre eles:
-https://pncp.gov.br/app/contratos/01612650000150/2026/91
-https://pncp.gov.br/app/contratos/01612650000150/2026/81
-https://pncp.gov.br/app/contratos/01612650000150/2026/102
-```
-Card: cards/forte/cidade-2513943.png
 Tokens: None
 Vai ao Buffer: não
 
