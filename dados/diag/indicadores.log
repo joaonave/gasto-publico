@@ -1,2 +1,19 @@
-  DOAC2025.dbc: não existe (ano não fechado)
-anos com dado final: ['2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024'] | sem: [2025]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/indicadores.py", line 110, in <module>
+    serie, faltou = homicidios(anos)
+                    ^^^^^^^^^^^^^^^^
+  File "/home/runner/work/gasto-publico/gasto-publico/robo/indicadores.py", line 53, in homicidios
+    ftp = ftplib.FTP("ftp.datasus.gov.br", timeout=120)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/ftplib.py", line 121, in __init__
+    self.connect(host)
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/socket.py", line 865, in create_connection
+    raise exceptions[0]
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/socket.py", line 850, in create_connection
+    sock.connect(sa)
+TimeoutError: timed out
