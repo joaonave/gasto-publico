@@ -70,7 +70,7 @@ jobs:
           BUFFER_KEY: ${{ secrets.BUFFER_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python -m robo.fila || true   # remove da fila posts de versões antigas
+          [ -f dados/pendentes.json ] && { python -m robo.fila || true; }   # só com post a publicar (cada listagem gasta cota do Buffer)
           python -m robo.auditoria --fila   # QA independente na fonte original: divergência não vai ao Buffer
           python -m robo.publicar_pendentes
           git add saida dados

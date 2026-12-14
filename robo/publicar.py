@@ -1,6 +1,7 @@
 """Publicação no X via API do Buffer (GraphQL). Distribui os posts ao longo do dia."""
 import json
 import os
+import sys
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -24,6 +25,44 @@ class Congelado(RuntimeError):
     pass
 
 
+class BufferSemCota(requests.HTTPError):
+    """Cota de 30 dias da API do Buffer esgotada: nenhuma chamada até o reset (14/12: a semana inteira ficou sem post)."""
+
+
+_RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+COTA_ARQ = os.path.join(_RAIZ, "dados", "buffer_cota.json")
+CANAL_ARQ = os.path.join(_RAIZ, "dados", "buffer_canal.json")
+
+
+def bloqueado_ate(agora=None):
+    """Data (UTC) até a qual a cota de 30 dias está esgotada, ou None."""
+    try:
+        with open(COTA_ARQ, encoding="utf-8") as fh:
+            ate = datetime.fromisoformat(json.load(fh)["ate"])
+    except (OSError, ValueError, KeyError):
+        return None
+    return ate if (agora or datetime.now(timezone.utc)) < ate else None
+
+
+def _marcar_sem_cota(r):
+    """Guarda o reset informado pelo Buffer (x-ratelimit-reset em epoch; senão Retry-After em segundos)."""
+    agora = datetime.now(timezone.utc)
+    reset = str(r.headers.get("x-ratelimit-reset") or "")
+    ra = str(r.headers.get("Retry-After") or r.headers.get("retry-after") or "")
+    if reset.isdigit() and int(reset) > agora.timestamp():
+        ate = datetime.fromtimestamp(int(reset), timezone.utc)
+    elif ra.isdigit():
+        ate = agora + timedelta(seconds=int(ra))
+    else:
+        ate = agora + timedelta(days=1)
+    try:
+        with open(COTA_ARQ, "w", encoding="utf-8") as fh:
+            json.dump({"ate": ate.isoformat(), "motivo": "RATE_LIMIT_EXCEEDED 30d"}, fh)
+    except OSError:
+        pass
+    return ate
+
+
 class liberar_forte:
     """Único caminho para criar post no Buffer enquanto CONGELADO."""
     def __enter__(self):
@@ -43,6 +82,9 @@ def _gql_real(query, variables=None, tentativas=3, espera=5):
     """Chamada ao Buffer. Repete só quando é seguro: 429 (o Buffer recusou antes de processar) e, em leitura,
     erro de conexão. Mutação (criar post) nunca é repetida após timeout/5xx: poderia duplicar o post."""
     leitura = not query.lstrip().startswith("mutation")
+    ate = bloqueado_ate()
+    if ate:
+        raise BufferSemCota(f"cota de 30 dias do Buffer esgotada até {ate.astimezone(BRT):%d/%m %H:%M} (sem chamada)")
     for i in range(1, tentativas + 1):
         try:
             r = requests.post(API, timeout=60, json={"query": query, "variables": variables or {}},
@@ -54,11 +96,12 @@ def _gql_real(query, variables=None, tentativas=3, espera=5):
             time.sleep(espera * i)
             continue
         if r.status_code == 429 and "RATE_LIMIT_EXCEEDED" in r.text and '"30d"' in r.text:
-            break  # 07/12: cota de 30 dias da API do Buffer esgotada; esperar só queima o Actions
+            ate = _marcar_sem_cota(r)  # 07/12: cota de 30 dias esgotada; esperar só queima o Actions e a cota
+            raise BufferSemCota(f"cota de 30 dias do Buffer esgotada até {ate.astimezone(BRT):%d/%m %H:%M}", response=r)
         if r.status_code == 429 and i < tentativas:
             ra = r.headers.get("Retry-After") or r.headers.get("retry-after") or ""
             pausa = min(int(ra), 600) if ra.isdigit() else espera * 2 ** i
-            print(f"  Buffer 429 (tentativa {i}/{tentativas}): espera {pausa}s | {r.text[:160]}")
+            print(f"  Buffer 429 (tentativa {i}/{tentativas}): espera {pausa}s | {r.text[:160]}", file=sys.stderr)
             time.sleep(pausa)
             continue
         break
@@ -79,8 +122,29 @@ def canal_x():
     """Canal do X no Buffer (guardado na execução: cada consulta a mais conta no limite de requisições)."""
     if _CANAL:
         return _CANAL
+    try:  # cache em disco: org e canal não mudam; poupa 2 chamadas por execução (cota de 1000 em 30 dias)
+        with open(CANAL_ARQ, encoding="utf-8") as fh:
+            c = json.load(fh)
+        if c.get("id") and c.get("org"):
+            _CANAL.update(c)
+            return _CANAL
+    except (OSError, ValueError):
+        pass
     _CANAL.update(_canal_x())
+    try:
+        with open(CANAL_ARQ, "w", encoding="utf-8") as fh:
+            json.dump(_CANAL, fh, ensure_ascii=False)
+    except OSError:
+        pass
     return _CANAL
+
+
+def org_ids(canal=None):
+    """Organização do canal do X (do cache): evita a consulta 'account' a cada listagem."""
+    canal = canal or canal_x()
+    if canal.get("org"):
+        return [{"id": canal["org"]}]
+    return _gql("query { account { organizations { id } } }")["account"]["organizations"]
 
 
 def _canal_x():
@@ -90,7 +154,7 @@ def _canal_x():
                       % json.dumps(org["id"]))["channels"]
         for c in canais:
             if c["service"].lower() in ("twitter", "x"):
-                return c
+                return dict(c, org=org["id"])
     raise RuntimeError("Nenhum canal do X conectado no Buffer")
 
 
@@ -166,7 +230,7 @@ def _sem_colisao(slots, canal, folga_min=40):
     try:
         q = ('query { posts(first: 100, input: { organizationId: %s, filter: { channelIds: [%s] } }) '
              '{ edges { node { status dueAt } } } }')
-        orgs = _gql("query { account { organizations { id } } }")["account"]["organizations"]
+        orgs = org_ids(canal)
         ocupados = []
         for org in orgs:
             for e in _gql(q % (json.dumps(org["id"]), json.dumps(canal["id"])))["posts"]["edges"]:
@@ -193,6 +257,10 @@ def agendar(posts, dia=None):
     if CONGELADO and not _FORTE["ativo"]:
         return [(p["texto"], "congelado (07/12): não publicado") for p in posts]
     posts = posts[:MAX_POR_DIA]
+    ate = bloqueado_ate()
+    if ate:  # sem cota: nem tenta (o post volta a concorrer)
+        return [(p["texto"], f"erro: cota de 30 dias do Buffer esgotada até {ate.astimezone(BRT):%d/%m %H:%M}")
+                for p in posts]
     canal = canal_x()
     print(f"  Buffer: canal {canal['name']} ({canal['service']})")
     saida = []

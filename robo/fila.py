@@ -12,7 +12,7 @@ MARCA = "#GastoPublico"
 
 def listar():
     canal = publicar.canal_x()
-    orgs = publicar._gql("query { account { organizations { id } } }")["account"]["organizations"]
+    orgs = publicar.org_ids()
     posts = []
     for org in orgs:
         q = ('query { posts(first: 100, input: { organizationId: %s, filter: { channelIds: [%s] } }) '
@@ -30,7 +30,7 @@ def listar():
 def metricas():
     """Posts enviados com as métricas que o Buffer coleta do X."""
     canal = publicar.canal_x()
-    orgs = publicar._gql("query { account { organizations { id } } }")["account"]["organizations"]
+    orgs = publicar.org_ids()
     out = []
     for org in orgs:
         q = ('query { posts(first: 100, input: { organizationId: %s, filter: { channelIds: [%s] } }) '
@@ -95,4 +95,7 @@ if __name__ == "__main__":
         for p in listar():
             print(p["status"], p["dueAt"], p["createdAt"], "ANTIGO" if antigo(p) else "", repr((p["text"] or "")[:90]))
     else:
-        print(f"  fila: {len(limpar())} posts antigos removidos")
+        try:
+            print(f"  fila: {len(limpar())} posts antigos removidos")
+        except publicar.BufferSemCota as e:
+            print(f"  fila: {e}")

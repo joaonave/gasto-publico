@@ -23,8 +23,7 @@ jobs:
           T="$(cat dados/apagar.txt 2>/dev/null)"
           case "$T" in apagar:??????????*) python -m robo.fila --apagar "${T#apagar:}" > dados/diag/fila.txt 2>&1 || true;; *) : > dados/diag/fila.txt;; esac
           python -m robo.fila --listar >> dados/diag/fila.txt 2>&1 || true
-          python -m robo.fila --metricas > dados/diag/metricas.json 2> dados/diag/metricas_erro.txt || true
-          python -m robo.fila --schema > dados/diag/schema.txt 2>&1 || true
+          python -m robo.fila --metricas > /tmp/metricas.json 2> dados/diag/metricas_erro.txt && python -c "import json;json.load(open('/tmp/metricas.json'))" && cp /tmp/metricas.json dados/diag/metricas.json || true   # só substitui se for JSON válido
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

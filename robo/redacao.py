@@ -207,12 +207,17 @@ def montar(f, pedir_comentario=True):
     erros = checar(f, manchete, re.sub(r"\d", "", comentario) if comentario == ingresso else comentario)
     embaixo = (f"{f['linha_fato']}\n\n{comentario}" if f.get("tipo") in ("ranking", "favorecido", "area", "consolidado")
                and f.get("linha_fato") else comentario)
+    opcoes = [embaixo]
     if f.get("tipo") == "show" and (f.get("repasse_pct") or 0) >= 90:  # cidade que vive de repasse (aprovado 06/12)
-        embaixo = f"{f['repasse_pct']}% da receita da prefeitura em 2025 veio de repasse (Tesouro).\n\n{comentario}"
-    # hashtags: completas → fixas → só #GastoPublico (marca do formato atual; nunca some)
+        opcoes.insert(0, f"{f['repasse_pct']}% da receita da prefeitura em 2025 veio de repasse (Tesouro).\n\n{comentario}")
+    # hashtags: completas → fixas → só #GastoPublico (marca do formato atual; nunca some).
+    # Não coube? sai a linha do repasse (14/12: show com Pix + sem esgoto foi segurado por 327 caracteres)
     corpo_sem_link = ""
-    for tags in (_hashtags(f), TAGS_FIXAS, "#GastoPublico"):
-        corpo_sem_link = f"{manchete}\n\n{embaixo}\n\n{tags}"
+    for embaixo in opcoes:
+        for tags in (_hashtags(f), TAGS_FIXAS, "#GastoPublico"):
+            corpo_sem_link = f"{manchete}\n\n{embaixo}\n\n{tags}"
+            if _tam(corpo_sem_link) <= 280:
+                break
         if _tam(corpo_sem_link) <= 280:
             break
     else:

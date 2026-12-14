@@ -243,16 +243,14 @@ def fatos_municipios(cods, pop, hom, muni_cache, pref):
 # ---------- desempenho e destaques ----------
 
 def desempenho(log):
+    # 14/12: só a cópia salva (fila.yml). Consultar o Buffer aqui 2x por dia ajudou a esgotar a cota de 30 dias.
+    arq = RAIZ / "dados" / "diag" / "metricas.json"
     try:
-        from . import fila
-        posts = fila.metricas() if os.environ.get("BUFFER_KEY") else None
-    except Exception as e:  # noqa: BLE001
-        log.append(f"métricas do Buffer: falha ({str(e)[:120]})")
-        posts = None
-    if posts is None:
-        arq = RAIZ / "dados" / "diag" / "metricas.json"
         posts = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else []
-        log.append("métricas: cópia salva em dados/diag/metricas.json")
+    except ValueError:
+        posts = []
+        log.append("métricas: dados/diag/metricas.json inválido; desempenho vazio")
+    log.append("métricas: cópia salva em dados/diag/metricas.json")
     limite = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
     out = []
     for p in posts:

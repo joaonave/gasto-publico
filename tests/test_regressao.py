@@ -659,3 +659,55 @@ def test_forte_verificador_descarta_texto_do_grok_que_muda_numero_ou_nome():
     assert any("nome" in e for e in forte.verificar(ok.replace("Eduardo Costa", "Gusttavo Lima"), fato))
     assert any("verbo" in e for e in forte.verificar(ok.replace("CONTRATOU", "PAGOU"), fato))
     assert any("@" in e for e in forte.verificar(ok + " @prefeitura", fato))
+
+
+def test_dom_basilio_show_com_pix_nao_e_segurado_por_tamanho():
+    """14/12: show real (Dom Basílio-BA, Desejo de Menina, R$ 250 mil, Pix + 97% sem esgoto + 91% repasse) saiu com
+    327 caracteres e o QA segurou. Sem espaço, cai a linha do repasse; Pix e esgoto ficam."""
+    f = dict(_show(), artista="Desejo de Menina", orgao="MUNICIPIO DE DOM BASILIO", municipio="Dom Basílio", uf="BA",
+             valor=250000.0, valor_manchete="R$ 250 MIL", valor_exato="R$ 250.000,00", sem_esgoto=97.0, repasse_pct=91,
+             pix={"autor": "Dep. Waldenor Pereira (PT-BA)", "total": 398_000, "mes": "202605", "mes_contrato": "202606"})
+    p = redacao.montar(f, True)
+    assert not p["erros"], p["erros"]
+    c = p["corpo_sem_link"]
+    assert redacao._tam(c) <= 280 and "emenda Pix" in c and "sem rede de esgoto" in c
+
+
+def test_repasse_fica_quando_cabe():
+    f = dict(_show(), artista="Encantus", orgao="MUNICIPIO DE X", municipio="X", uf="RN", repasse_pct=95)
+    p = redacao.montar(f, True)
+    assert "95% da receita" in p["corpo_sem_link"]
+
+
+def test_cota_30d_do_buffer_bloqueia_sem_chamar(monkeypatch, tmp_path):
+    """14/12: cota de 30 dias esgotada → nenhuma chamada até o reset; agendar devolve erro (post volta a concorrer)."""
+    from robo import publicar
+
+    class R:
+        status_code = 429
+        text = '{"errors":[{"extensions":{"code":"RATE_LIMIT_EXCEEDED","window":"30d"}}]}'
+        headers = {"x-ratelimit-reset": "1798287878", "Retry-After": "1118032"}
+    chamadas = []
+    monkeypatch.setenv("BUFFER_KEY", "x")
+    monkeypatch.setattr(publicar, "COTA_ARQ", str(tmp_path / "cota.json"))
+    monkeypatch.setattr(publicar.requests, "post", lambda *a, **k: chamadas.append(1) or R())
+    with pytest.raises(publicar.BufferSemCota):
+        publicar._gql("query { x }")
+    assert len(chamadas) == 1  # não repete na cota de 30 dias
+    with pytest.raises(publicar.BufferSemCota):
+        publicar._gql("query { x }")
+    assert len(chamadas) == 1  # bloqueio guardado em disco
+    assert publicar.bloqueado_ate().strftime("%Y-%m-%d") == "2026-12-26"
+    assert publicar.agendar([{"texto": "x"}])[0][1].startswith("erro: cota")
+    assert len(chamadas) == 1
+    assert publicar.bloqueado_ate(datetime(2026, 12, 27, tzinfo=publicar.timezone.utc)) is None
+
+
+def test_canal_do_buffer_em_cache(monkeypatch, tmp_path):
+    from robo import publicar
+    arq = tmp_path / "canal.json"
+    arq.write_text('{"id": "c1", "name": "ImpostoFoiPra", "service": "twitter", "org": "o1"}')
+    monkeypatch.setattr(publicar, "CANAL_ARQ", str(arq))
+    monkeypatch.setattr(publicar, "_CANAL", {})
+    monkeypatch.setattr(publicar, "_gql", lambda *a, **k: (_ for _ in ()).throw(AssertionError("chamou o Buffer")))
+    assert publicar.canal_x()["id"] == "c1" and publicar.org_ids() == [{"id": "o1"}]
