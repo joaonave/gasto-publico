@@ -1,0 +1,119 @@
+{
+ "gerado_em": "2026-12-14T08:55-03:00",
+ "como_usar": {
+  "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
+  "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
+  "preparar": "git clone https://github.com/joaonave/gasto-publico && cd gasto-publico && pip install requests (depois, todo dia: git pull)",
+  "buscar_fatos": "python -m robo.buscar \"cidade ou parlamentar\" (não abra o fatos.json: gasta pool)",
+  "posts_do_canal": "python -m robo.verificar posts.json --modo post --historico ../historico.jsonl --registrar --publicar",
+  "formato_json": [
+   {
+    "alvo": "link do post/pauta no X",
+    "texto": "texto",
+    "fatos": [
+     "id do fato"
+    ]
+   }
+  ],
+  "divisao": "O código coleta, calcula, verifica e agenda no Buffer. O Grok lê o X, acha as pautas, escreve até 3 posts do canal, publicados pelo verificador. Sem respostas a outras contas."
+ },
+ "regras": [
+  "Post do canal: MANCHETE EM CAIXA ALTA na 1ª linha, comentário em texto normal, #GastoPublico, sem link (o código põe a fonte oficial no 1º comentário). Até 3 por rodada; fato já publicado reprova.",
+  "Sempre: até 280 caracteres, sem @, sem link no texto.",
+  "Só números que estão nos fatos citados (campo numeros). Cite os ids dos fatos usados.",
+  "Situação manda no verbo: 'contratado' = contratou/fechou contrato; 'empenhado' = reservou; 'pago' = pagou. Contrato não é pagamento. Publicidade (valor_e_teto) = 'de até'.",
+  "Sem palavra de acusação (corrupção, desvio, roubo, superfaturamento, fraude, crime, esquema...).",
+  "emenda_municipio/emenda_destino = prefeitura e fundos municipais. emenda_local_funcao = aplicada na cidade (pode ser gasto federal lá): escreva 'aplicadas em', nunca 'a prefeitura recebeu'. emenda_favorecido = empresa, entidade, estatal ou governo estadual que recebeu: pagamento a empresa não é irregular, não insinue nada.",
+  "Emenda Pix (transferência especial) aparece como 'Encargos especiais' na função: não diga para que área foi.",
+  "Mesmo critério para todos os partidos; o verificador reprova se um partido passar de 40% na semana.",
+  "Passe cada resposta pelo verificador antes de entregar; reescreva o que for reprovado."
+ ],
+ "desempenho_7_dias": [],
+ "destaques": {
+  "contratos_recentes_por_morador": [
+   {
+    "id": "pncp:44959021000104-2-000444/2026",
+    "valor_txt": "R$ 8.000.400,00",
+    "situacao": "contratado",
+    "partido": "PODE",
+    "texto": "MUNICIPIO DE GUARUJA (SP) – contrato com RP PROPAGANDA LTDA: CONTRATACAO DE AGENCIA DE PUBLICIDADE"
+   },
+   {
+    "id": "pncp:13347539000163-2-000243/2026",
+    "valor_txt": "R$ 340.000,00",
+    "situacao": "contratado",
+    "partido": "PSD",
+    "texto": "MUNICIPIO DE NORDESTINA (BA) – contrato com GOMES 86 PRODUÇÕES ARTÍSTICAS LTDA: Contratação de empresa produto"
+   },
+   {
+    "id": "pncp:13347539000163-2-000245/2026",
+    "valor_txt": "R$ 250.000,00",
+    "situacao": "contratado",
+    "partido": "PSD",
+    "texto": "MUNICIPIO DE NORDESTINA (BA) – contrato com R. MOURA MOTA EVENTOS : Contratação de empresa produtora de evento"
+   },
+   {
+    "id": "pncp:13846902000195-2-000342/2026",
+    "valor_txt": "R$ 350.000,00",
+    "situacao": "contratado",
+    "partido": "PT",
+    "texto": "MUNICIPIO DE ITACARE (BA) – contrato com SALVADOR PRODUCOES ARTISTICAS E ENTRETENIMENTOS LTDA: Contratacao da "
+   },
+   {
+    "id": "pncp:76208826000102-2-000109/2026",
+    "valor_txt": "R$ 205.000,00",
+    "situacao": "contratado",
+    "partido": "PP",
+    "texto": "MUNICIPIO DE CORBELIA (PR) – contrato com MARIANA FAGUNDES PRODUÇÕES LTDA: Constitui objeto do presente proces"
+   }
+  ],
+  "emendas_maiores_autores": [
+   {
+    "id": "emenda:autor:WEVERTON:2026",
+    "valor_txt": "R$ 83.171.574,50",
+    "situacao": "pago",
+    "partido": "PDT",
+    "texto": "Sen. Weverton (PDT-MA): emendas pagas em 2026"
+   },
+   {
+    "id": "emenda:autor:CONFUCIO MOURA:2026",
+    "valor_txt": "R$ 78.763.515,79",
+    "situacao": "pago",
+    "partido": "MDB",
+    "texto": "Sen. Confúcio Moura (MDB-RO): emendas pagas em 2026"
+   },
+   {
+    "id": "emenda:autor:CARLOS FAVARO:2026",
+    "valor_txt": "R$ 78.742.027,16",
+    "situacao": "pago",
+    "partido": "PSD",
+    "texto": "Sen. Carlos Fávaro (PSD-MT): emendas pagas em 2026"
+   }
+  ],
+  "cota_maiores_notas": [
+   {
+    "id": "cota:maior:Dep.:ALEX MANENTE:2026",
+    "valor_txt": "R$ 250.000,00",
+    "situacao": "pago",
+    "partido": "CIDADANIA",
+    "texto": "Dep. Alex Manente (CIDADANIA-SP): maior nota da cota em 2026 – Divulgação da atividade parlamentar., JOEL DOS "
+   },
+   {
+    "id": "cota:maior:Dep.:CARLOS HENRIQUE GAGUIM:2026",
+    "valor_txt": "R$ 150.000,00",
+    "situacao": "pago",
+    "partido": "UNIÃO",
+    "texto": "Dep. Carlos Henrique Gaguim (UNIÃO-TO): maior nota da cota em 2026 – Divulgação da atividade parlamentar., NOV"
+   }
+  ]
+ },
+ "log": [
+  "prefeitos (TSE 2024): 5541 municípios",
+  "contratos (acervo PNCP): 1992",
+  "emendas 2026: 22908 fatos",
+  "emendas por função: 3867 fatos",
+  "cota Câmara: 577 parlamentares",
+  "cota Senado: 91 parlamentares",
+  "métricas: cópia salva em dados/diag/metricas.json"
+ ]
+}
