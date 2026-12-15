@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-14T08:55-03:00",
+ "gerado_em": "2026-12-15T03:35-03:00",
  "como_usar": {
   "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
   "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
@@ -32,27 +32,6 @@
  "destaques": {
   "contratos_recentes_por_morador": [
    {
-    "id": "pncp:44959021000104-2-000444/2026",
-    "valor_txt": "R$ 8.000.400,00",
-    "situacao": "contratado",
-    "partido": "PODE",
-    "texto": "MUNICIPIO DE GUARUJA (SP) – contrato com RP PROPAGANDA LTDA: CONTRATACAO DE AGENCIA DE PUBLICIDADE"
-   },
-   {
-    "id": "pncp:13347539000163-2-000243/2026",
-    "valor_txt": "R$ 340.000,00",
-    "situacao": "contratado",
-    "partido": "PSD",
-    "texto": "MUNICIPIO DE NORDESTINA (BA) – contrato com GOMES 86 PRODUÇÕES ARTÍSTICAS LTDA: Contratação de empresa produto"
-   },
-   {
-    "id": "pncp:13347539000163-2-000245/2026",
-    "valor_txt": "R$ 250.000,00",
-    "situacao": "contratado",
-    "partido": "PSD",
-    "texto": "MUNICIPIO DE NORDESTINA (BA) – contrato com R. MOURA MOTA EVENTOS : Contratação de empresa produtora de evento"
-   },
-   {
     "id": "pncp:13846902000195-2-000342/2026",
     "valor_txt": "R$ 350.000,00",
     "situacao": "contratado",
@@ -65,26 +44,47 @@
     "situacao": "contratado",
     "partido": "PP",
     "texto": "MUNICIPIO DE CORBELIA (PR) – contrato com MARIANA FAGUNDES PRODUÇÕES LTDA: Constitui objeto do presente proces"
+   },
+   {
+    "id": "pncp:76208479000118-2-000109/2026",
+    "valor_txt": "R$ 400.000,00",
+    "situacao": "contratado",
+    "partido": "PL",
+    "texto": "MUNICIPIO DE ASSIS CHATEAUBRIAND (PR) – contrato com TURMA DO PAGODE PRODUCOES ARTISTICAS LTDA: Contratacao de"
+   },
+   {
+    "id": "pncp:20955386000100-2-000012/2026",
+    "valor_txt": "R$ 490.000,00",
+    "situacao": "contratado",
+    "partido": "PL",
+    "texto": "FUNDACAO MUNICIPAL DE CULTURA DE ICARA (SC) – contrato com B4 PRODUCOES ARTISTICAS LTDA: CONTRATAÇÃO DE APRESE"
+   },
+   {
+    "id": "pncp:07735541000107-2-000126/2026",
+    "valor_txt": "R$ 200.000,00",
+    "situacao": "contratado",
+    "partido": "PSB",
+    "texto": "MUNICIPIO DE UBAJARA (CE) – contrato com MBS PRODUCOES ARTISTICAS E EVENTOS LTDA: Contratação do show artístic"
    }
   ],
   "emendas_maiores_autores": [
    {
     "id": "emenda:autor:WEVERTON:2026",
-    "valor_txt": "R$ 83.171.574,50",
+    "valor_txt": "R$ 83.215.844,69",
     "situacao": "pago",
     "partido": "PDT",
     "texto": "Sen. Weverton (PDT-MA): emendas pagas em 2026"
    },
    {
     "id": "emenda:autor:CONFUCIO MOURA:2026",
-    "valor_txt": "R$ 78.763.515,79",
+    "valor_txt": "R$ 80.454.245,47",
     "situacao": "pago",
     "partido": "MDB",
     "texto": "Sen. Confúcio Moura (MDB-RO): emendas pagas em 2026"
    },
    {
     "id": "emenda:autor:CARLOS FAVARO:2026",
-    "valor_txt": "R$ 78.742.027,16",
+    "valor_txt": "R$ 79.189.001,16",
     "situacao": "pago",
     "partido": "PSD",
     "texto": "Sen. Carlos Fávaro (PSD-MT): emendas pagas em 2026"
@@ -109,9 +109,9 @@
  },
  "log": [
   "prefeitos (TSE 2024): 5541 municípios",
-  "contratos (acervo PNCP): 1992",
-  "emendas 2026: 22908 fatos",
-  "emendas por função: 3867 fatos",
+  "contratos (acervo PNCP): 1973",
+  "emendas 2026: 22969 fatos",
+  "emendas por função: 3906 fatos",
   "cota Câmara: 577 parlamentares",
   "cota Senado: 91 parlamentares",
   "métricas: cópia salva em dados/diag/metricas.json"
