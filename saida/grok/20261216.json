@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-16T01:17-03:00",
+ "gerado_em": "2026-12-16T01:33-03:00",
  "como_usar": {
   "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
   "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
@@ -69,25 +69,25 @@
   ],
   "emendas_maiores_autores": [
    {
-    "id": "emenda:autor:WEVERTON:2026",
-    "valor_txt": "R$ 83.215.844,69",
+    "id": "emenda:autor:JUNINHO DO PNEU:2026",
+    "valor_txt": "R$ 52.563.201,84",
     "situacao": "pago",
-    "partido": "PDT",
-    "texto": "Sen. Weverton (PDT-MA): emendas pagas em 2026"
+    "partido": "PSDB",
+    "texto": "Dep. Juninho do Pneu (PSDB-RJ): emendas pagas em 2026"
    },
    {
-    "id": "emenda:autor:CONFUCIO MOURA:2026",
-    "valor_txt": "R$ 80.454.245,47",
+    "id": "emenda:autor:ARTHUR LIRA:2026",
+    "valor_txt": "R$ 52.290.329,35",
     "situacao": "pago",
-    "partido": "MDB",
-    "texto": "Sen. Confúcio Moura (MDB-RO): emendas pagas em 2026"
+    "partido": "PP",
+    "texto": "Dep. Arthur Lira (PP-AL): emendas pagas em 2026"
    },
    {
-    "id": "emenda:autor:CARLOS FAVARO:2026",
-    "valor_txt": "R$ 79.189.001,16",
+    "id": "emenda:autor:ALEX MANENTE:2026",
+    "valor_txt": "R$ 51.552.007,00",
     "situacao": "pago",
-    "partido": "PSD",
-    "texto": "Sen. Carlos Fávaro (PSD-MT): emendas pagas em 2026"
+    "partido": "CIDADANIA",
+    "texto": "Dep. Alex Manente (CIDADANIA-SP): emendas pagas em 2026"
    }
   ],
   "cota_maiores_notas": [
@@ -110,10 +110,10 @@
  "log": [
   "prefeitos (TSE 2024): 5541 municípios",
   "contratos (acervo PNCP): 1941",
-  "emendas 2026: 22969 fatos",
-  "emendas por função: 3906 fatos",
+  "emendas 2026: 22894 fatos",
+  "emendas por função: 3568 fatos",
   "cota Câmara: 577 parlamentares",
-  "cota Senado: 91 parlamentares",
+  "cota Senado: indisponível (HTTPSConnectionPool(host='www.senado.leg.br', port=443): Max retries exceeded with url: /transparencia/LAI/verba/despesa)",
   "métricas: cópia salva em dados/diag/metricas.json"
  ]
 }
