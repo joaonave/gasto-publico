@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-16T16:39-03:00",
+ "gerado_em": "2026-12-17T12:46-03:00",
  "como_usar": {
   "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
   "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
@@ -39,6 +39,13 @@
     "texto": "MINISTERIO DA SAUDE (AC) – contrato com BLUE AIR TAXI AEREO LTDA: O OBJETO DO PRESENTE INSTRUMENTO É A CONTRAT"
    },
    {
+    "id": "pncp:83102764000115-2-001654/2026",
+    "valor_txt": "R$ 2.000.000,00",
+    "situacao": "contratado",
+    "partido": "PL",
+    "texto": "MUNICIPIO DE TIMBO (SC) – contrato com FREE REICHERT COMUNICAÇÃO LTDA: CONTRATAÇÃO DE AGÊNCIA DE PROPAGANDA E/"
+   },
+   {
     "id": "pncp:36985455000150-2-000127/2026",
     "valor_txt": "R$ 300.000,00",
     "situacao": "contratado",
@@ -58,36 +65,29 @@
     "situacao": "contratado",
     "partido": "PSB",
     "texto": "MUNICIPIO DE SARANDI (PR) – contrato com TRADE COMUNICAÇÃO E MARKETING SS LTDA: Contratação de serviços de pub"
-   },
-   {
-    "id": "pncp:18836965000184-2-000180/2026",
-    "valor_txt": "R$ 400.000,00",
-    "situacao": "contratado",
-    "partido": "PP",
-    "texto": "MUNICIPIO DE RAUL SOARES (MG) – contrato com MW PRODUCOES E EVENTOS LTDA: Contratação da apresentação de show "
    }
   ],
   "emendas_maiores_autores": [
    {
+    "id": "emenda:autor:IRAJA:2026",
+    "valor_txt": "R$ 104.830.892,78",
+    "situacao": "pago",
+    "partido": "PSD",
+    "texto": "Sen. Irajá (PSD-TO): emendas pagas em 2026"
+   },
+   {
     "id": "emenda:autor:WEVERTON:2026",
-    "valor_txt": "R$ 83.215.844,69",
+    "valor_txt": "R$ 84.279.395,29",
     "situacao": "pago",
     "partido": "PDT",
     "texto": "Sen. Weverton (PDT-MA): emendas pagas em 2026"
    },
    {
-    "id": "emenda:autor:CONFUCIO MOURA:2026",
-    "valor_txt": "R$ 80.454.245,47",
-    "situacao": "pago",
-    "partido": "MDB",
-    "texto": "Sen. Confúcio Moura (MDB-RO): emendas pagas em 2026"
-   },
-   {
-    "id": "emenda:autor:CARLOS FAVARO:2026",
-    "valor_txt": "R$ 79.189.001,16",
+    "id": "emenda:autor:VANDERLAN CARDOSO:2026",
+    "valor_txt": "R$ 83.683.964,28",
     "situacao": "pago",
     "partido": "PSD",
-    "texto": "Sen. Carlos Fávaro (PSD-MT): emendas pagas em 2026"
+    "texto": "Sen. Vanderlan Cardoso (PSD-GO): emendas pagas em 2026"
    }
   ],
   "cota_maiores_notas": [
@@ -109,9 +109,9 @@
  },
  "log": [
   "prefeitos (TSE 2024): 5541 municípios",
-  "contratos (acervo PNCP): 1962",
-  "emendas 2026: 22969 fatos",
-  "emendas por função: 3906 fatos",
+  "contratos (acervo PNCP): 1975",
+  "emendas 2026: 23045 fatos",
+  "emendas por função: 3984 fatos",
   "cota Câmara: 577 parlamentares",
   "cota Senado: 91 parlamentares",
   "métricas: cópia salva em dados/diag/metricas.json"
