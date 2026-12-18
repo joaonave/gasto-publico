@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-17T13:03-03:00",
+ "gerado_em": "2026-12-18T12:44-03:00",
  "como_usar": {
   "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
   "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
@@ -39,6 +39,13 @@
     "texto": "MINISTERIO DA SAUDE (AC) – contrato com BLUE AIR TAXI AEREO LTDA: O OBJETO DO PRESENTE INSTRUMENTO É A CONTRAT"
    },
    {
+    "id": "pncp:08153462000150-2-000114/2026",
+    "valor_txt": "R$ 400.000,00",
+    "situacao": "contratado",
+    "partido": "PSB",
+    "texto": "MUNICIPIO DE MARTINS (RN) – contrato com SAIA RODADA PROMOCOES ARTISTICAS LTDA: Contratação de serviços artíst"
+   },
+   {
     "id": "pncp:83102764000115-2-001654/2026",
     "valor_txt": "R$ 2.000.000,00",
     "situacao": "contratado",
@@ -58,22 +65,22 @@
     "situacao": "contratado",
     "partido": "PSD",
     "texto": "MUNICIPIO DE TARUMA (SP) – contrato com MINEIRINHO PRODUCOES LTDA: CONTRATAÇÃO DE SHOW ARTÍSTICO DO GRUPO SÓ P"
-   },
-   {
-    "id": "pncp:78200482000110-2-000187/2026",
-    "valor_txt": "R$ 3.000.000,00",
-    "situacao": "contratado",
-    "partido": "PSB",
-    "texto": "MUNICIPIO DE SARANDI (PR) – contrato com TRADE COMUNICAÇÃO E MARKETING SS LTDA: Contratação de serviços de pub"
    }
   ],
   "emendas_maiores_autores": [
    {
     "id": "emenda:autor:IRAJA:2026",
-    "valor_txt": "R$ 104.830.892,78",
+    "valor_txt": "R$ 105.550.474,78",
     "situacao": "pago",
     "partido": "PSD",
     "texto": "Sen. Irajá (PSD-TO): emendas pagas em 2026"
+   },
+   {
+    "id": "emenda:autor:WELLINGTON FAGUNDES:2026",
+    "valor_txt": "R$ 85.033.048,07",
+    "situacao": "pago",
+    "partido": "PL",
+    "texto": "Sen. Wellington Fagundes (PL-MT): emendas pagas em 2026"
    },
    {
     "id": "emenda:autor:WEVERTON:2026",
@@ -81,13 +88,6 @@
     "situacao": "pago",
     "partido": "PDT",
     "texto": "Sen. Weverton (PDT-MA): emendas pagas em 2026"
-   },
-   {
-    "id": "emenda:autor:VANDERLAN CARDOSO:2026",
-    "valor_txt": "R$ 83.683.964,28",
-    "situacao": "pago",
-    "partido": "PSD",
-    "texto": "Sen. Vanderlan Cardoso (PSD-GO): emendas pagas em 2026"
    }
   ],
   "cota_maiores_notas": [
@@ -109,9 +109,9 @@
  },
  "log": [
   "prefeitos (TSE 2024): 5541 municípios",
-  "contratos (acervo PNCP): 1975",
-  "emendas 2026: 23045 fatos",
-  "emendas por função: 3984 fatos",
+  "contratos (acervo PNCP): 1960",
+  "emendas 2026: 23057 fatos",
+  "emendas por função: 4006 fatos",
   "cota Câmara: 577 parlamentares",
   "cota Senado: 91 parlamentares",
   "métricas: cópia salva em dados/diag/metricas.json"
