@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-18T12:57-03:00",
+ "gerado_em": "2026-12-19T11:58-03:00",
  "como_usar": {
   "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
   "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
@@ -109,7 +109,7 @@
  },
  "log": [
   "prefeitos (TSE 2024): 5541 municípios",
-  "contratos (acervo PNCP): 1960",
+  "contratos (acervo PNCP): 1941",
   "emendas 2026: 23057 fatos",
   "emendas por função: 4006 fatos",
   "cota Câmara: 577 parlamentares",

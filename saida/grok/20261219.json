@@ -1,0 +1,119 @@
+{
+ "gerado_em": "2026-12-19T11:58-03:00",
+ "como_usar": {
+  "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
+  "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
+  "preparar": "git clone https://github.com/joaonave/gasto-publico && cd gasto-publico && pip install requests (depois, todo dia: git pull)",
+  "buscar_fatos": "python -m robo.buscar \"cidade ou parlamentar\" (não abra o fatos.json: gasta pool)",
+  "posts_do_canal": "python -m robo.verificar posts.json --modo post --historico ../historico.jsonl --registrar --publicar",
+  "formato_json": [
+   {
+    "alvo": "link do post/pauta no X",
+    "texto": "texto",
+    "fatos": [
+     "id do fato"
+    ]
+   }
+  ],
+  "divisao": "O código coleta, calcula, verifica e agenda no Buffer. O Grok lê o X, acha as pautas, escreve até 3 posts do canal, publicados pelo verificador. Sem respostas a outras contas."
+ },
+ "regras": [
+  "Post do canal: MANCHETE EM CAIXA ALTA na 1ª linha, comentário em texto normal, #GastoPublico, sem link (o código põe a fonte oficial no 1º comentário). Até 3 por rodada; fato já publicado reprova.",
+  "Sempre: até 280 caracteres, sem @, sem link no texto.",
+  "Só números que estão nos fatos citados (campo numeros). Cite os ids dos fatos usados.",
+  "Situação manda no verbo: 'contratado' = contratou/fechou contrato; 'empenhado' = reservou; 'pago' = pagou. Contrato não é pagamento. Publicidade (valor_e_teto) = 'de até'.",
+  "Sem palavra de acusação (corrupção, desvio, roubo, superfaturamento, fraude, crime, esquema...).",
+  "emenda_municipio/emenda_destino = prefeitura e fundos municipais. emenda_local_funcao = aplicada na cidade (pode ser gasto federal lá): escreva 'aplicadas em', nunca 'a prefeitura recebeu'. emenda_favorecido = empresa, entidade, estatal ou governo estadual que recebeu: pagamento a empresa não é irregular, não insinue nada.",
+  "Emenda Pix (transferência especial) aparece como 'Encargos especiais' na função: não diga para que área foi.",
+  "Mesmo critério para todos os partidos; o verificador reprova se um partido passar de 40% na semana.",
+  "Passe cada resposta pelo verificador antes de entregar; reescreva o que for reprovado."
+ ],
+ "desempenho_7_dias": [],
+ "destaques": {
+  "contratos_recentes_por_morador": [
+   {
+    "id": "pncp:00394544000185-2-014312/2026",
+    "valor_txt": "R$ 6.014.493,75",
+    "situacao": "contratado",
+    "partido": "PP",
+    "texto": "MINISTERIO DA SAUDE (AC) – contrato com BLUE AIR TAXI AEREO LTDA: O OBJETO DO PRESENTE INSTRUMENTO É A CONTRAT"
+   },
+   {
+    "id": "pncp:08153462000150-2-000114/2026",
+    "valor_txt": "R$ 400.000,00",
+    "situacao": "contratado",
+    "partido": "PSB",
+    "texto": "MUNICIPIO DE MARTINS (RN) – contrato com SAIA RODADA PROMOCOES ARTISTICAS LTDA: Contratação de serviços artíst"
+   },
+   {
+    "id": "pncp:83102764000115-2-001654/2026",
+    "valor_txt": "R$ 2.000.000,00",
+    "situacao": "contratado",
+    "partido": "PL",
+    "texto": "MUNICIPIO DE TIMBO (SC) – contrato com FREE REICHERT COMUNICAÇÃO LTDA: CONTRATAÇÃO DE AGÊNCIA DE PROPAGANDA E/"
+   },
+   {
+    "id": "pncp:36985455000150-2-000127/2026",
+    "valor_txt": "R$ 300.000,00",
+    "situacao": "contratado",
+    "partido": "PP",
+    "texto": "MUNICIPIO DE TEREZOPOLIS DE GOIAS (GO) – contrato com LM PASSOS PRODUCOES ARTISTICAS LTDA: O OBJETO DO PRESENT"
+   },
+   {
+    "id": "pncp:64614449000122-2-005968/2026",
+    "valor_txt": "R$ 495.000,00",
+    "situacao": "contratado",
+    "partido": "PSD",
+    "texto": "MUNICIPIO DE TARUMA (SP) – contrato com MINEIRINHO PRODUCOES LTDA: CONTRATAÇÃO DE SHOW ARTÍSTICO DO GRUPO SÓ P"
+   }
+  ],
+  "emendas_maiores_autores": [
+   {
+    "id": "emenda:autor:IRAJA:2026",
+    "valor_txt": "R$ 105.550.474,78",
+    "situacao": "pago",
+    "partido": "PSD",
+    "texto": "Sen. Irajá (PSD-TO): emendas pagas em 2026"
+   },
+   {
+    "id": "emenda:autor:WELLINGTON FAGUNDES:2026",
+    "valor_txt": "R$ 85.033.048,07",
+    "situacao": "pago",
+    "partido": "PL",
+    "texto": "Sen. Wellington Fagundes (PL-MT): emendas pagas em 2026"
+   },
+   {
+    "id": "emenda:autor:WEVERTON:2026",
+    "valor_txt": "R$ 84.279.395,29",
+    "situacao": "pago",
+    "partido": "PDT",
+    "texto": "Sen. Weverton (PDT-MA): emendas pagas em 2026"
+   }
+  ],
+  "cota_maiores_notas": [
+   {
+    "id": "cota:maior:Dep.:ALEX MANENTE:2026",
+    "valor_txt": "R$ 250.000,00",
+    "situacao": "pago",
+    "partido": "CIDADANIA",
+    "texto": "Dep. Alex Manente (CIDADANIA-SP): maior nota da cota em 2026 – Divulgação da atividade parlamentar., JOEL DOS "
+   },
+   {
+    "id": "cota:maior:Dep.:PROFESSOR ALCIDES:2026",
+    "valor_txt": "R$ 195.000,00",
+    "situacao": "pago",
+    "partido": "PSDB",
+    "texto": "Dep. Professor Alcides (PSDB-GO): maior nota da cota em 2026 – Divulgação da atividade parlamentar., IBOX INDU"
+   }
+  ]
+ },
+ "log": [
+  "prefeitos (TSE 2024): 5541 municípios",
+  "contratos (acervo PNCP): 1941",
+  "emendas 2026: 23057 fatos",
+  "emendas por função: 4006 fatos",
+  "cota Câmara: 577 parlamentares",
+  "cota Senado: 91 parlamentares",
+  "métricas: cópia salva em dados/diag/metricas.json"
+ ]
+}
