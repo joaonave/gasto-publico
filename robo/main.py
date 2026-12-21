@@ -102,8 +102,10 @@ def _emendas(estado, dia, log):
 # ---------- rodada ----------
 
 def executar(data=None):
+    # 21/12: dados = véspera do DIA DE PUBLICAÇÃO (não do relógio). Com "ontem do relógio", a rodada que caía antes
+    # da meia-noite (15/12 21:23) repetia os dados de 14/12 e o dia 15/12 nunca era lido.
     data = (_normalizar_data(data or os.environ.get("DATA"))
-            or (datetime.now(BRT) - timedelta(days=1)).strftime("%Y%m%d"))
+            or (datetime.strptime(dia_de_publicacao(), "%Y-%m-%d") - timedelta(days=1)).strftime("%Y%m%d"))
     ligar = os.environ.get("PUBLICAR", "false").lower() == "true"
     simular = os.environ.get("SIMULAR") == "1"
     estado = _carregar_estado()
@@ -191,7 +193,7 @@ def executar(data=None):
         cidade = municipio.comentario(f, muni.dados(cod), pop.por_cod.get(cod), hom.de(cod),
                                       getattr(hom, "anos", "")) if cod else ""
         assinado = f"📅 Contrato assinado em {f['data_assinatura']}" if f.get("data_assinatura") else ""
-        post["dados_municipio"] = "\n".join(x for x in (assinado, itens.linha(f.get("item_confirmado")), cidade) if x)
+        post["dados_municipio"] = "\n".join(x for x in (assinado, itens.linha(f.get("item_confirmado"), f.get("valor")), cidade) if x)
         post["erros"] += qa.conferencia_final(f, post)  # último portão antes do Buffer
         status = "OK" if not post["erros"] else "BLOQUEADO: " + "; ".join(post["erros"])
         hab = f" | R$/hab {f['por_habitante']:.2f}" if f.get("por_habitante") else ""

@@ -42,6 +42,9 @@ def _autor(a, cadastro):
         .replace("Da ", "da ").replace(" E ", " e ")
 
 
+_CONECTIVOS = {"E", "DE", "DA", "DO", "DAS", "DOS", "PARA", "A", "O", "EM", "NO", "NA", "-", "&"}
+
+
 def favorecidos(linhas, funcoes, cadastro, ano=None):
     """Fatos 'quem recebe' do ano corrente (ano do pagamento), com ação e autores."""
     ano = ano or str(datetime.now().year)
@@ -79,6 +82,8 @@ def favorecidos(linhas, funcoes, cadastro, ano=None):
         ps = nome.split()
         for n in range(3, len(ps) + 1):
             c = " ".join(ps[:n]).rstrip(",.-")
+            if emendas_portal._n(ps[n - 1]) in _CONECTIVOS:
+                continue  # 21/12: "INSTITUTO SERVIR E" (nome cortado no conectivo)
             cn = emendas_portal._n(c)
             if {x for nm, cods in nomes.items() if nm.startswith(cn) for x in cods} == {k}:
                 return c

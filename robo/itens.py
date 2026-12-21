@@ -112,12 +112,17 @@ def _corta(t, n=70):
     return t[:n].rsplit(" ", 1)[0].rstrip(" ,.;-:") + "…"
 
 
-def linha(item):
-    """Linha do 1º comentário com o item confirmado (preço é o estimado na compra)."""
+def linha(item, valor=None):
+    """Linha do 1º comentário com o item confirmado (preço é o estimado na compra).
+    21/12: Caucaia (CE) saiu com manchete "ATÉ R$ 600 MIL" e item "12 unidades a R$ 841.666,67 cada" (R$ 10,1 mi
+    estimados na compra inteira). Se o estimado do item destoa do valor do contrato, mostra só a descrição."""
     if not item:
         return ""
     q = item["quantidade"]
     desc = _corta(item["descricao"])
+    est = item["total"] or (q or 0) * (item["unitario"] or 0)
+    if valor and est and not (0.5 * valor <= est <= 1.5 * valor):
+        return f"🧾 Item: {desc}"
     if not item["unitario"] or not q:
         return f"🧾 Item: {desc}"
     if q == 1:
