@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-21T16:28-03:00",
+ "gerado_em": "2026-12-22T13:42-03:00",
  "como_usar": {
   "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
   "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
@@ -32,18 +32,18 @@
  "destaques": {
   "contratos_recentes_por_morador": [
    {
-    "id": "pncp:00394544000185-2-014312/2026",
-    "valor_txt": "R$ 6.014.493,75",
-    "situacao": "contratado",
-    "partido": "PP",
-    "texto": "MINISTERIO DA SAUDE (AC) – contrato com BLUE AIR TAXI AEREO LTDA: O OBJETO DO PRESENTE INSTRUMENTO É A CONTRAT"
-   },
-   {
     "id": "pncp:08153462000150-2-000114/2026",
     "valor_txt": "R$ 400.000,00",
     "situacao": "contratado",
     "partido": "PSB",
     "texto": "MUNICIPIO DE MARTINS (RN) – contrato com SAIA RODADA PROMOCOES ARTISTICAS LTDA: Contratação de serviços artíst"
+   },
+   {
+    "id": "pncp:13098736000196-2-000040/2026",
+    "valor_txt": "R$ 300.000,00",
+    "situacao": "contratado",
+    "partido": "PSD",
+    "texto": "MUNICIPIO DE PEDRINHAS (SE) – contrato com ANDRADE ENTRETENIMENTO LTDA: O presente contrato tem por objeto a c"
    },
    {
     "id": "pncp:83102764000115-2-001654/2026",
@@ -60,11 +60,11 @@
     "texto": "MUNICIPIO DE TEREZOPOLIS DE GOIAS (GO) – contrato com LM PASSOS PRODUCOES ARTISTICAS LTDA: O OBJETO DO PRESENT"
    },
    {
-    "id": "pncp:64614449000122-2-005968/2026",
-    "valor_txt": "R$ 495.000,00",
+    "id": "pncp:13098736000196-2-000036/2026",
+    "valor_txt": "R$ 250.000,00",
     "situacao": "contratado",
     "partido": "PSD",
-    "texto": "MUNICIPIO DE TARUMA (SP) – contrato com MINEIRINHO PRODUCOES LTDA: CONTRATAÇÃO DE SHOW ARTÍSTICO DO GRUPO SÓ P"
+    "texto": "MUNICIPIO DE PEDRINHAS (SE) – contrato com BONDE DO BRASIL PROMOCOES E EDICOES MUSICAIS LTDA: O presente contr"
    }
   ],
   "emendas_maiores_autores": [
@@ -92,27 +92,27 @@
   ],
   "cota_maiores_notas": [
    {
-    "id": "cota:maior:Dep.:ALEX MANENTE:2026",
-    "valor_txt": "R$ 250.000,00",
+    "id": "cota:maior:Sen.:PROFESSORA DORINHA SEABRA:2026",
+    "valor_txt": "R$ 120.000,00",
     "situacao": "pago",
-    "partido": "CIDADANIA",
-    "texto": "Dep. Alex Manente (CIDADANIA-SP): maior nota da cota em 2026 – Divulgação da atividade parlamentar., JOEL DOS "
+    "partido": "UNIÃO",
+    "texto": "Sen. Professora Dorinha Seabra (UNIÃO-TO): maior nota da cota em 2026 – Contratação de consultorias, assessori"
    },
    {
-    "id": "cota:maior:Dep.:PROFESSOR ALCIDES:2026",
-    "valor_txt": "R$ 195.000,00",
+    "id": "cota:maior:Sen.:STYVENSON VALENTIM:2026",
+    "valor_txt": "R$ 100.000,00",
     "situacao": "pago",
-    "partido": "PSDB",
-    "texto": "Dep. Professor Alcides (PSDB-GO): maior nota da cota em 2026 – Divulgação da atividade parlamentar., IBOX INDU"
+    "partido": "PODE",
+    "texto": "Sen. Styvenson Valentim (PODE-RN): maior nota da cota em 2026 – Divulgação da atividade parlamentar, PLANALTO "
    }
   ]
  },
  "log": [
   "prefeitos (TSE 2024): 5541 municípios",
-  "contratos (acervo PNCP): 1836",
+  "contratos (acervo PNCP): 1805",
   "emendas 2026: 23058 fatos",
   "emendas por função: 4009 fatos",
-  "cota Câmara: 577 parlamentares",
+  "cota Câmara: 582 parlamentares",
   "cota Senado: 91 parlamentares",
   "métricas: cópia salva em dados/diag/metricas.json"
  ]
