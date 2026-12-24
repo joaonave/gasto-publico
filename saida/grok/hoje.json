@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-23T13:52-03:00",
+ "gerado_em": "2026-12-24T13:27-03:00",
  "como_usar": {
   "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
   "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
@@ -32,6 +32,20 @@
  "destaques": {
   "contratos_recentes_por_morador": [
    {
+    "id": "pncp:94705936000161-2-002291/2026",
+    "valor_txt": "R$ 876.080,16",
+    "situacao": "contratado",
+    "partido": "PP",
+    "texto": "MUNICIPIO DE SANTA CLARA DO SUL (RS) – contrato com JORNAL A HORA LTDA: CREDENCIAMENTO DE PESSOAS JURÍDICAS PA"
+   },
+   {
+    "id": "pncp:08309239000150-2-000074/2026",
+    "valor_txt": "R$ 350.000,00",
+    "situacao": "contratado",
+    "partido": "PT",
+    "texto": "MUNICIPIO DE JANDAIRA (RN) – contrato com MARCIA A FENOMENAL SHOWS LTDA: CONTRATAÇÃO DO SHOW DA CANTORA MÁRCIA"
+   },
+   {
     "id": "pncp:08153462000150-2-000114/2026",
     "valor_txt": "R$ 400.000,00",
     "situacao": "contratado",
@@ -51,20 +65,6 @@
     "situacao": "contratado",
     "partido": "PL",
     "texto": "MUNICIPIO DE TIMBO (SC) – contrato com FREE REICHERT COMUNICAÇÃO LTDA: CONTRATAÇÃO DE AGÊNCIA DE PROPAGANDA E/"
-   },
-   {
-    "id": "pncp:36985455000150-2-000127/2026",
-    "valor_txt": "R$ 300.000,00",
-    "situacao": "contratado",
-    "partido": "PP",
-    "texto": "MUNICIPIO DE TEREZOPOLIS DE GOIAS (GO) – contrato com LM PASSOS PRODUCOES ARTISTICAS LTDA: O OBJETO DO PRESENT"
-   },
-   {
-    "id": "pncp:13098736000196-2-000036/2026",
-    "valor_txt": "R$ 250.000,00",
-    "situacao": "contratado",
-    "partido": "PSD",
-    "texto": "MUNICIPIO DE PEDRINHAS (SE) – contrato com BONDE DO BRASIL PROMOCOES E EDICOES MUSICAIS LTDA: O presente contr"
    }
   ],
   "emendas_maiores_autores": [
@@ -109,10 +109,10 @@
  },
  "log": [
   "prefeitos (TSE 2024): 5541 municípios",
-  "contratos (acervo PNCP): 1810",
-  "emendas 2026: 23058 fatos",
-  "emendas por função: 4009 fatos",
-  "cota Câmara: 582 parlamentares",
+  "contratos (acervo PNCP): 1819",
+  "emendas 2026: 23059 fatos",
+  "emendas por função: 4010 fatos",
+  "cota Câmara: 577 parlamentares",
   "cota Senado: 91 parlamentares",
   "métricas: cópia salva em dados/diag/metricas.json"
  ]
