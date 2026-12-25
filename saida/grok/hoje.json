@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-25T13:31-03:00",
+ "gerado_em": "2026-12-25T13:51-03:00",
  "como_usar": {
   "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
   "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
@@ -90,15 +90,30 @@
     "texto": "Sen. Weverton (PDT-MA): emendas pagas em 2026"
    }
   ],
-  "cota_maiores_notas": []
+  "cota_maiores_notas": [
+   {
+    "id": "cota:maior:Sen.:PROFESSORA DORINHA SEABRA:2026",
+    "valor_txt": "R$ 120.000,00",
+    "situacao": "pago",
+    "partido": "UNIÃO",
+    "texto": "Sen. Professora Dorinha Seabra (UNIÃO-TO): maior nota da cota em 2026 – Contratação de consultorias, assessori"
+   },
+   {
+    "id": "cota:maior:Sen.:STYVENSON VALENTIM:2026",
+    "valor_txt": "R$ 100.000,00",
+    "situacao": "pago",
+    "partido": "PODE",
+    "texto": "Sen. Styvenson Valentim (PODE-RN): maior nota da cota em 2026 – Divulgação da atividade parlamentar, PLANALTO "
+   }
+  ]
  },
  "log": [
   "prefeitos (TSE 2024): 5541 municípios",
   "contratos (acervo PNCP): 1782",
   "emendas 2026: 23059 fatos",
   "emendas por função: 4010 fatos",
-  "cota Câmara: indisponível (HTTPSConnectionPool(host='www.camara.leg.br', port=443): Max retries exceeded with url: /cotas/Ano-2026.csv.zip (Caused )",
-  "cota Senado: indisponível (HTTPSConnectionPool(host='www.senado.leg.br', port=443): Max retries exceeded with url: /transparencia/LAI/verba/despesa)",
+  "cota Câmara: 582 parlamentares",
+  "cota Senado: 91 parlamentares",
   "métricas: cópia salva em dados/diag/metricas.json"
  ]
 }
