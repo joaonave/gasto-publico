@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-26T12:40-03:00",
+ "gerado_em": "2026-12-26T12:54-03:00",
  "como_usar": {
   "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
   "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
@@ -69,51 +69,51 @@
   ],
   "emendas_maiores_autores": [
    {
-    "id": "emenda:autor:IRAJA:2026",
-    "valor_txt": "R$ 105.550.474,78",
+    "id": "emenda:autor:DIMAS GADELHA:2026",
+    "valor_txt": "R$ 55.482.133,39",
     "situacao": "pago",
-    "partido": "PSD",
-    "texto": "Sen. Irajá (PSD-TO): emendas pagas em 2026"
+    "partido": "PT",
+    "texto": "Dep. Dimas Gadelha (PT-RJ): emendas pagas em 2026"
    },
    {
-    "id": "emenda:autor:WELLINGTON FAGUNDES:2026",
-    "valor_txt": "R$ 85.033.048,07",
+    "id": "emenda:autor:MARCOS TAVARES:2026",
+    "valor_txt": "R$ 54.513.253,22",
     "situacao": "pago",
-    "partido": "PL",
-    "texto": "Sen. Wellington Fagundes (PL-MT): emendas pagas em 2026"
+    "partido": "PODE",
+    "texto": "Dep. Marcos Tavares (PODE-RJ): emendas pagas em 2026"
    },
    {
-    "id": "emenda:autor:WEVERTON:2026",
-    "valor_txt": "R$ 84.279.395,29",
+    "id": "emenda:autor:JUNINHO DO PNEU:2026",
+    "valor_txt": "R$ 52.563.201,84",
     "situacao": "pago",
-    "partido": "PDT",
-    "texto": "Sen. Weverton (PDT-MA): emendas pagas em 2026"
+    "partido": "PSDB",
+    "texto": "Dep. Juninho do Pneu (PSDB-RJ): emendas pagas em 2026"
    }
   ],
   "cota_maiores_notas": [
    {
-    "id": "cota:maior:Sen.:PROFESSORA DORINHA SEABRA:2026",
-    "valor_txt": "R$ 120.000,00",
+    "id": "cota:maior:Dep.:AGUINALDO RIBEIRO:2026",
+    "valor_txt": "R$ 29.811,85",
     "situacao": "pago",
-    "partido": "UNIÃO",
-    "texto": "Sen. Professora Dorinha Seabra (UNIÃO-TO): maior nota da cota em 2026 – Contratação de consultorias, assessori"
+    "partido": "PP",
+    "texto": "Dep. Aguinaldo Ribeiro (PP-PB): maior nota da cota em 2026 – Passagem aérea - missão oficial, "
    },
    {
-    "id": "cota:maior:Sen.:STYVENSON VALENTIM:2026",
-    "valor_txt": "R$ 100.000,00",
+    "id": "cota:maior:Dep.:CLAUDIO CAJADO:2026",
+    "valor_txt": "R$ 21.128,83",
     "situacao": "pago",
-    "partido": "PODE",
-    "texto": "Sen. Styvenson Valentim (PODE-RN): maior nota da cota em 2026 – Divulgação da atividade parlamentar, PLANALTO "
+    "partido": "PP",
+    "texto": "Dep. Claudio Cajado (PP-BA): maior nota da cota em 2026 – Passagem aérea - missão oficial, "
    }
   ]
  },
  "log": [
   "prefeitos (TSE 2024): 5541 municípios",
   "contratos (acervo PNCP): 1759",
-  "emendas 2026: 23059 fatos",
-  "emendas por função: 4010 fatos",
+  "emendas 2026: 22983 fatos",
+  "emendas por função: 3646 fatos",
   "cota Câmara: 582 parlamentares",
-  "cota Senado: 91 parlamentares",
+  "cota Senado: indisponível (HTTPSConnectionPool(host='www.senado.leg.br', port=443): Max retries exceeded with url: /transparencia/LAI/verba/despesa)",
   "métricas: cópia salva em dados/diag/metricas.json"
  ]
 }
