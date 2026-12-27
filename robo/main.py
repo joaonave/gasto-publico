@@ -243,7 +243,8 @@ def executar(data=None):
         estado["vistos"] += [f["id"]] + f.get("ids_extras", [])
 
     # fila quase cheia = dia feito; com fonte fora do ar ou poucos posts, as próximas tentativas completam
-    if estado.get("pub_dia") == dia and estado.get("pub_qtd", 0) >= pontos.TETO_DIA - 2:
+    # 27/12: com teto 2, "teto - 2" daria 0 e marcaria o dia feito sem post; quase cheia = teto - 2, mínimo 2 (ou o teto)
+    if estado.get("pub_dia") == dia and estado.get("pub_qtd", 0) >= min(pontos.TETO_DIA, max(pontos.TETO_DIA - 2, 2)):
         estado["ultima_rodada"] = dia
     SAIDA.mkdir(exist_ok=True)
     arq = SAIDA / f"{data}.md"

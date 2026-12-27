@@ -621,9 +621,11 @@ def test_congelamento_bloqueia_buffer_quando_ligado(monkeypatch):
     assert publicar.agendar([{"texto": "x"}])[0][1].startswith("congelado")
 
 
-def test_teto_seis_por_dia():
-    from robo import pontos, publicar
-    assert pontos.TETO_DIA == 6 and publicar.MAX_POR_DIA == 6 and not publicar.CONGELADO
+def test_teto_dois_por_dia():
+    """27/12 (João): 2 posts por dia em todos os caminhos (robô diário, post forte, posts do Grok)."""
+    from robo import forte, pontos, publicar, verificar
+    assert pontos.TETO_DIA == 2 and publicar.MAX_POR_DIA == 2 and not publicar.CONGELADO
+    assert forte.MAX_DIA == 2 and verificar.MAX_POSTS_RODADA == 2
 
 
 def test_artista_trio_nao_vira_nome_do_fornecedor():
@@ -682,11 +684,13 @@ def test_repasse_fica_quando_cabe():
 def test_cota_30d_do_buffer_bloqueia_sem_chamar(monkeypatch, tmp_path):
     """14/12: cota de 30 dias esgotada → nenhuma chamada até o reset; agendar devolve erro (post volta a concorrer)."""
     from robo import publicar
+    # 27/12: o reset era fixo (26/12 09:24 UTC); depois dessa data o teste passou a falhar e derrubava a rodada
+    RESET = int(datetime.now(publicar.timezone.utc).timestamp()) + 3 * 86400
 
     class R:
         status_code = 429
         text = '{"errors":[{"extensions":{"code":"RATE_LIMIT_EXCEEDED","window":"30d"}}]}'
-        headers = {"x-ratelimit-reset": "1798287878", "Retry-After": "1118032"}
+        headers = {"x-ratelimit-reset": str(RESET), "Retry-After": "1118032"}
     chamadas = []
     monkeypatch.setenv("BUFFER_KEY", "x")
     monkeypatch.setattr(publicar, "COTA_ARQ", str(tmp_path / "cota.json"))
@@ -697,10 +701,10 @@ def test_cota_30d_do_buffer_bloqueia_sem_chamar(monkeypatch, tmp_path):
     with pytest.raises(publicar.BufferSemCota):
         publicar._gql("query { x }")
     assert len(chamadas) == 1  # bloqueio guardado em disco
-    assert publicar.bloqueado_ate().strftime("%Y-%m-%d") == "2026-12-26"
+    assert publicar.bloqueado_ate() == datetime.fromtimestamp(RESET, publicar.timezone.utc)
     assert publicar.agendar([{"texto": "x"}])[0][1].startswith("erro: cota")
     assert len(chamadas) == 1
-    assert publicar.bloqueado_ate(datetime(2026, 12, 27, tzinfo=publicar.timezone.utc)) is None
+    assert publicar.bloqueado_ate(datetime.fromtimestamp(RESET + 60, publicar.timezone.utc)) is None
 
 
 def test_canal_do_buffer_em_cache(monkeypatch, tmp_path):

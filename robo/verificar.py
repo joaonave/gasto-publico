@@ -24,7 +24,7 @@ BASE_PADRAO = RAIZ / "saida" / "grok" / "fatos.json"
 LIMITE = 280
 PARTIDO_MAX = 0.40     # nenhum partido acima de 40% das respostas da semana...
 PARTIDO_MIN_N = 5      # ...quando já há pelo menos 5 respostas com partido
-MAX_POSTS_RODADA = 3   # posts do canal que o Grok agenda por vez
+MAX_POSTS_RODADA = 2   # posts do canal que o Grok agenda por vez (27/12: 2 por dia; antes 3)
 REPETIR_DIAS = 30
 _ACUSACAO = re.compile(r"corrup|desvi|roub|superfatur|propina|ladr|crime|crimin|fraud|il[ée]gal|esquema|mamata|"
                        r"bandid|quadrilha|lavagem|rachadinha|safad|vagabund", re.IGNORECASE)

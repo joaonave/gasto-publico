@@ -18,7 +18,7 @@ Ações:
 2. **"Procure a sua cidade".** Fio por estado (quarta, 19h30–20h) com tabela em imagem.
    Na quinta de manhã, responder posts da imprensa local de cada cidade citada.
 3. **Post fixado forte.** Um fio-âncora nacional (show × dependência de repasse), atualizado de tempos em tempos.
-4. **Constância.** Até 3 posts por dia em horários fixos. Não sumir.
+4. **Constância.** Até 2 posts por dia em horários fixos (27/12). Não sumir.
 5. **Responder quem comenta.** Pedidos de "faz a minha cidade" viram post.
 6. **Bio clara**: o que o canal faz, fontes oficiais, sem partido.
 7. **Variar o tema** para não ficar só em show: Ideb, despesa por área, CAPAG, saneamento, Bolsa Família.

@@ -21,7 +21,7 @@ em texto normal. Ninguém publica automaticamente.
   ou empenhado; cota da Câmara/Senado = pago; indicadores IBGE/PNUD/DataSUS; partido do prefeito pelo TSE 2024).
 - `python -m robo.buscar "cidade ou parlamentar"`: acha os fatos (id, números, link) sem abrir a base inteira.
 - `python -m robo.verificar posts.json --modo post --historico historico.jsonl --registrar --publicar`: post do
-  próprio canal (manchete em CAIXA ALTA + comentário + #GastoPublico); fato já publicado reprova; até 3 por rodada;
+  próprio canal (manchete em CAIXA ALTA + comentário + #GastoPublico); fato já publicado reprova; até 2 por rodada;
   agenda no Buffer com a fonte oficial no 1º comentário (precisa de BUFFER_KEY no ambiente do Grok).
 - `python -m robo.verificar respostas.json --historico historico.jsonl --registrar`: resposta a outra conta (não
   publica: resposta automática é proibida pelo X). Reprova resposta com mais de 280
