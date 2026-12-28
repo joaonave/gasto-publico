@@ -715,3 +715,33 @@ def test_canal_do_buffer_em_cache(monkeypatch, tmp_path):
     monkeypatch.setattr(publicar, "_CANAL", {})
     monkeypatch.setattr(publicar, "_gql", lambda *a, **k: (_ for _ in ()).throw(AssertionError("chamou o Buffer")))
     assert publicar.canal_x()["id"] == "c1" and publicar.org_ids() == [{"id": "o1"}]
+
+
+def test_buffer_recusou_libera_nova_tentativa_do_dia(monkeypatch, tmp_path):
+    """28/12: cota do Buffer recusou os posts de 26/12 na 1ª tentativa e o dia ficou 'preparado' (ultima_rodada);
+    as tentativas seguintes, já com a cota liberada, foram ignoradas. Falha no Buffer reabre o dia."""
+    import json as _j
+    from robo import publicar_pendentes as pp
+    (tmp_path / "dados").mkdir()
+    est = tmp_path / "dados" / "estado.json"
+    est.write_text(_j.dumps({"ultima_rodada": "2026-12-26", "pub_dia": "2026-12-26", "pub_qtd": 2,
+                             "pub_cat": {"ranking": 1, "area": 1}, "vistos": ["a", "b"],
+                             "manchetes_dia": {"2026-12-26": ["M1", "M2"]}}))
+    monkeypatch.setattr(pp, "RAIZ", tmp_path)
+    posts = [{"id": "a", "categoria": "ranking", "manchete": "M1"}, {"id": "b", "categoria": "area", "manchete": "M2"}]
+    res = [("x", "erro: cota de 30 dias do Buffer esgotada"), ("y", "erro: cota de 30 dias do Buffer esgotada")]
+    pp._devolver_falhas(posts, res, "2026-12-26")
+    e = _j.loads(est.read_text())
+    assert e["ultima_rodada"] is None and e["pub_qtd"] == 0 and e["vistos"] == []
+    assert e["manchetes_dia"]["2026-12-26"] == []
+
+
+def test_auditoria_retroativa_acumulado_que_cresceu_nao_diverge():
+    """28/12: 'XCMG recebeu R$ 288,67 mi em 2026' com o Portal hoje em R$ 294,45 mi é pagamento novo, não erro
+    (abria issue de DIVERGE toda semana pedindo para apagar post certo). Portal com menos continua segurando."""
+    from robo import auditoria as a
+    p = {"corpo_sem_link": "XCMG BRASIL INDUSTRIA RECEBEU R$ 288,67 MILHÕES EM EMENDAS EM 2026\n\nPara quê: x"}
+    cresceu = a._acumulou(p, [("segurar", "quem recebe: Portal mostra R$ 294,45 MILHÕES em 2026")])
+    assert cresceu[0][0] == "aviso"
+    caiu = a._acumulou(p, [("segurar", "quem recebe: Portal mostra R$ 280,1 MILHÕES em 2026")])
+    assert caiu[0][0] == "segurar"

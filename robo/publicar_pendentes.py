@@ -17,7 +17,7 @@ def executar():
         return
     d = json.loads(PEND.read_text(encoding="utf-8"))
     resultados = publicar.agendar(d["posts"], dia=d.get("dia"))
-    _devolver_falhas(d["posts"], resultados)
+    _devolver_falhas(d["posts"], resultados, d.get("dia"))
     arq = RAIZ / d["saida"]
     linhas = ["", "# Publicação (Buffer)", ""] + [f"- {r}: {t.splitlines()[0][:90]}" for t, r in resultados]
     with arq.open("a", encoding="utf-8") as fh:
@@ -28,8 +28,10 @@ def executar():
     _avisar(d, resultados)
 
 
-def _devolver_falhas(posts, resultados):
-    """Post que o Buffer recusou volta a concorrer: sai dos 'vistos' e do teto do dia."""
+def _devolver_falhas(posts, resultados, dia=None):
+    """Post que o Buffer recusou volta a concorrer: sai dos 'vistos' e do teto do dia.
+    28/12: o dia também deixa de contar como 'preparado' (ultima_rodada); antes, a cota do Buffer recusou os 6 posts
+    de 26/12 às 03h35 e as tentativas seguintes (já com a cota liberada às 06h24) foram ignoradas."""
     falhas = [p for p, (_, r) in zip(posts, resultados) if not r.startswith("agendado")]
     if not falhas:
         return
@@ -46,9 +48,11 @@ def _devolver_falhas(posts, resultados):
             e["pub_cat"][cat] -= 1
         if p.get("categoria") == "ranking":
             e["ranking_dia"] = None
-        for dia, lst in e.get("manchetes_dia", {}).items():  # a manchete não pode barrar a nova tentativa
+        for _d, lst in e.get("manchetes_dia", {}).items():  # a manchete não pode barrar a nova tentativa
             if p.get("manchete") in lst:
                 lst.remove(p["manchete"])
+    if dia and e.get("ultima_rodada") == dia:
+        e["ultima_rodada"] = None
     arq.write_text(json.dumps(e, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"  {len(falhas)} post(s) recusado(s) pelo Buffer voltam a concorrer")
 

@@ -881,6 +881,33 @@ def _enviados():
     return {_n((x.get("text") or "").split("\n")[0])[:80] for x in posts if x.get("status", "sent") == "sent"}
 
 
+def _valor_txt(t):
+    """'R$ 294,45 MILHÕES' -> 294450000.0 (None se não reconhecer)."""
+    m = re.search(r"R\$ ?([\d.,]+) ?(BILH|MILH|MIL)?", _n(t))
+    if not m:
+        return None
+    base = _num(m.group(1))
+    return base * {"BILH": 1e9, "MILH": 1e6, "MIL": 1e3}.get(m.group(2), 1)
+
+
+def _acumulou(post, res):
+    """28/12: no retroativo, 'X recebeu R$ N em <ano>' com o Portal mostrando MAIS que N é o acumulado do ano que
+    cresceu depois do post (pagamentos novos), não erro: vira aviso. Portal com MENOS continua segurando."""
+    m = re.match(r".+ RECEBEU (R\$ .+) EM EMENDAS(?: PARLAMENTARES)? EM \d{4}$",
+                 _n((post.get("corpo_sem_link") or post.get("texto") or "").split("\n")[0]))
+    if not m:
+        return res
+    postado = _valor_txt(m.group(1))
+    out = []
+    for g, msg in res:
+        if g == "segurar" and msg.startswith("quem recebe: Portal mostra") and postado:
+            atual = _valor_txt(msg)
+            if atual and atual >= postado:
+                g, msg = "aviso", msg + " (acumulado cresceu depois do post)"
+        out.append((g, msg))
+    return out
+
+
 def historico(dias=30):
     """Retroativo: todas as versões de pendentes.json no git dos últimos N dias (posts enviados ao Buffer)."""
     desde = (date.today() - timedelta(days=dias)).isoformat()
@@ -909,7 +936,7 @@ def historico(dias=30):
     shows = _acervo_shows()
     ruins, linhas = 0, []
     for dia, p in sorted(posts, key=lambda x: x[0]):
-        res = conferir(p, shows)
+        res = _acumulou(p, conferir(p, shows))
         manch = (p.get("corpo_sem_link") or p.get("texto") or "").split("\n")[0]
         if any(g == "segurar" for g, _ in res):
             ruins += 1
