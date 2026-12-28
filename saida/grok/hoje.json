@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-27T13:38-03:00",
+ "gerado_em": "2026-12-28T16:59-03:00",
  "como_usar": {
   "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
   "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
@@ -28,16 +28,43 @@
   "Mesmo critério para todos os partidos; o verificador reprova se um partido passar de 40% na semana.",
   "Passe cada resposta pelo verificador antes de entregar; reescreva o que for reprovado."
  ],
- "desempenho_7_dias": [],
+ "desempenho_7_dias": [
+  {
+   "enviado": "2026-12-28T11:00:53.682Z",
+   "manchete": "EMENDAS PAGAS EM 2026 POR ESTADO: TO LIDERA COM R$ 52,5 MILHÕES POR PARLAMENTAR",
+   "link_x": "https://x.com/2125902334320431104/status/2137504050522259882",
+   "impressoes": 0,
+   "reacoes": 0,
+   "comentarios": 0,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-28T11:01:02.451Z"
+  },
+  {
+   "enviado": "2026-12-27T13:26:16.244Z",
+   "manchete": "EMENDAS PARA TRABALHO CAÍRAM 45% DE 2023 A 2025: R$ 66,64 MILHÕES",
+   "link_x": "https://x.com/2125902334320431104/status/2137178247708188934",
+   "impressoes": 3,
+   "reacoes": 0,
+   "comentarios": 1,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-28T02:04:40.947Z"
+  },
+  {
+   "enviado": "2026-12-27T12:11:16.216Z",
+   "manchete": "RANKING DA \"EMENDA PIX\" EM 2026: MARCOS ROGÉRIO LIDERA COM R$ 36,8 MILHÕES",
+   "link_x": "https://x.com/2125902334320431104/status/2137159373377905039",
+   "impressoes": 7,
+   "reacoes": 0,
+   "comentarios": 1,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-28T02:04:40.947Z"
+  }
+ ],
  "destaques": {
   "contratos_recentes_por_morador": [
-   {
-    "id": "pncp:94705936000161-2-002291/2026",
-    "valor_txt": "R$ 876.080,16",
-    "situacao": "contratado",
-    "partido": "PP",
-    "texto": "MUNICIPIO DE SANTA CLARA DO SUL (RS) – contrato com JORNAL A HORA LTDA: CREDENCIAMENTO DE PESSOAS JURÍDICAS PA"
-   },
    {
     "id": "pncp:08309239000150-2-000074/2026",
     "valor_txt": "R$ 350.000,00",
@@ -65,6 +92,13 @@
     "situacao": "contratado",
     "partido": "PSD",
     "texto": "MUNICIPIO DE PEDRINHAS (SE) – contrato com PRESSAO PRODUCOES ARTISTICAS LTDA: O presente contrato tem por obje"
+   },
+   {
+    "id": "pncp:13098736000196-2-000039/2026",
+    "valor_txt": "R$ 200.000,00",
+    "situacao": "contratado",
+    "partido": "PSD",
+    "texto": "MUNICIPIO DE PEDRINHAS (SE) – contrato com TH SALVADOR E EVENTOS LTDA: O presente contrato tem por objeto a co"
    }
   ],
   "emendas_maiores_autores": [
@@ -109,7 +143,7 @@
  },
  "log": [
   "prefeitos (TSE 2024): 5541 municípios",
-  "contratos (acervo PNCP): 1730",
+  "contratos (acervo PNCP): 1669",
   "emendas 2026: 23059 fatos",
   "emendas por função: 4010 fatos",
   "cota Câmara: 582 parlamentares",
