@@ -85,6 +85,7 @@ jobs:
           import json, os, subprocess
           from datetime import datetime, timedelta, timezone
           from robo.main import dia_de_publicacao
+          from robo.pontos import TETO_DIA  # 28/12: o aviso segue o teto (era fixo em 3; com teto 2, todo dia cheio virava alarme)
           agora = datetime.now(timezone(timedelta(hours=-3)))
           hoje = dia_de_publicacao(agora)
           if os.environ.get("GITHUB_EVENT_NAME") == "push" and 3 <= agora.hour < 10:
@@ -92,7 +93,7 @@ jobs:
           e = json.load(open("dados/estado.json"))
           qtd = e.get("pub_qtd", 0) if e.get("pub_dia") == hoje else 0
           print("posts hoje:", qtd)
-          if qtd < 3:
+          if qtd < TETO_DIA:
               url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
               subprocess.run(["gh", "issue", "create", "--title", f"Dia sem posts – {hoje}", "--body",
                               f"@joaonave a rodada terminou com só {qtd} post(s) agendado(s) para {hoje}. As próximas tentativas do dia vão completar; veja o relatório. Relatório em saida/. Execução: {url}"])
