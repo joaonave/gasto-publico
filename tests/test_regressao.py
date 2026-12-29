@@ -745,3 +745,24 @@ def test_auditoria_retroativa_acumulado_que_cresceu_nao_diverge():
     assert cresceu[0][0] == "aviso"
     caiu = a._acumulou(p, [("segurar", "quem recebe: Portal mostra R$ 280,1 MILHÕES em 2026")])
     assert caiu[0][0] == "segurar"
+
+
+def test_duas_vagas_uma_para_contrato_com_pix():
+    """Proposta 29/12: com teto 2, 1 vaga vai para ranking/temas e 1 para contrato (show com Pix na frente)."""
+    from robo import pontos
+    def c(tipo, valor, **k):
+        return dict(id=f"{tipo}{valor}", tipo=tipo, valor=valor, objeto="", **k)
+    cands = [c("ranking_uf", 1), c("area_x", 2), c("favorecido_y", 3),
+             c("show", 900_000, artista="X"), c("show", 500_000, artista="Y", pix=True), c("midia", 2_000_000)]
+    estado = {}
+    esc = pontos.escolher(cands, estado, "2026-12-29", None)
+    assert len(esc) == 2
+    assert {pontos.categoria(f) for f in esc} == {"ranking", "show"}
+    assert next(f for f in esc if f["tipo"] == "show").get("pix")
+
+
+def test_sem_contrato_a_vaga_volta_para_temas():
+    from robo import pontos
+    cands = [dict(id="r", tipo="ranking_uf", valor=1, objeto=""), dict(id="a", tipo="area_x", valor=2, objeto="")]
+    esc = pontos.escolher(cands, {}, "2026-12-29", None)
+    assert [pontos.categoria(f) for f in esc] == ["ranking", "area"]
