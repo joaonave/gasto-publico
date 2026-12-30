@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-29T14:33-03:00",
+ "gerado_em": "2026-12-30T13:58-03:00",
  "como_usar": {
   "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
   "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
@@ -73,6 +73,20 @@
     "texto": "MUNICIPIO DE JANDAIRA (RN) – contrato com MARCIA A FENOMENAL SHOWS LTDA: CONTRATAÇÃO DO SHOW DA CANTORA MÁRCIA"
    },
    {
+    "id": "pncp:85361863000147-2-000680/2026",
+    "valor_txt": "R$ 339.790,00",
+    "situacao": "contratado",
+    "partido": "PL",
+    "texto": "MUNICIPIO DE PALMITOS (SC) – contrato com KOWALSKI PROMOCAO DE EVENTOS LTDA: CONTRATAÇÃO DA EMPRESA KOWALSKI P"
+   },
+   {
+    "id": "pncp:11354180000126-2-000179/2026",
+    "valor_txt": "R$ 600.000,00",
+    "situacao": "contratado",
+    "partido": "REPUBLICANOS",
+    "texto": "MUNICIPIO DE SAO JOSE DO EGITO (PE) – contrato com REY VAQUEIRO PRODUCOES ARTISTICAS LTDA: Contratação de Empr"
+   },
+   {
     "id": "pncp:07963739000148-2-000109/2026",
     "valor_txt": "R$ 300.000,00",
     "situacao": "contratado",
@@ -85,20 +99,6 @@
     "situacao": "contratado",
     "partido": "UNIÃO",
     "texto": "MUNICIPIO DE JAPARATUBA (SE) – contrato com MM PRODUCOES E MARKETING LTDA: CONTRATAÇÃO DE SHOW ARTÍSTICO DA BA"
-   },
-   {
-    "id": "pncp:07735541000107-2-000129/2026",
-    "valor_txt": "R$ 280.000,00",
-    "situacao": "contratado",
-    "partido": "PSB",
-    "texto": "MUNICIPIO DE UBAJARA (CE) – contrato com MT PRODUCOES LTDA: CONTRATAÇÃO DO SHOW ARTÍSTICO DA CANTORA MARÍLIA T"
-   },
-   {
-    "id": "pncp:27174168000170-2-000157/2026",
-    "valor_txt": "R$ 350.000,00",
-    "situacao": "contratado",
-    "partido": "PDT",
-    "texto": "MUNICIPIO DE ITAPEMIRIM (ES) – contrato com POLY&EDRO PRODUÃ‡Ã•ES ARTISTICAS E EDIÃ‡Ã•ES MUSICAIS LTDA: Contra"
    }
   ],
   "emendas_maiores_autores": [
@@ -143,9 +143,9 @@
  },
  "log": [
   "prefeitos (TSE 2024): 5541 municípios",
-  "contratos (acervo PNCP): 1621",
+  "contratos (acervo PNCP): 1629",
   "emendas 2026: 23059 fatos",
-  "emendas por função: 4010 fatos",
+  "emendas por função: 4007 fatos",
   "cota Câmara: 582 parlamentares",
   "cota Senado: 91 parlamentares",
   "métricas: cópia salva em dados/diag/metricas.json"
