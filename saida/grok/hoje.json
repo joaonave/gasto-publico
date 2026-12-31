@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-30T14:18-03:00",
+ "gerado_em": "2026-12-31T14:09-03:00",
  "como_usar": {
   "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
   "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
@@ -66,6 +66,13 @@
  "destaques": {
   "contratos_recentes_por_morador": [
    {
+    "id": "pncp:08790172000118-2-000077/2026",
+    "valor_txt": "R$ 250.000,00",
+    "situacao": "contratado",
+    "partido": "PSB",
+    "texto": "MUNICIPIO DE SERRARIA (PB) – contrato com AGILIZZE PRODUCOES E EVENTOS LTDA: Contratação da Banda Encantu’s pa"
+   },
+   {
     "id": "pncp:08309239000150-2-000074/2026",
     "valor_txt": "R$ 350.000,00",
     "situacao": "contratado",
@@ -87,41 +94,34 @@
     "texto": "MUNICIPIO DE SAO JOSE DO EGITO (PE) – contrato com REY VAQUEIRO PRODUCOES ARTISTICAS LTDA: Contratação de Empr"
    },
    {
-    "id": "pncp:07963739000148-2-000109/2026",
-    "valor_txt": "R$ 300.000,00",
-    "situacao": "contratado",
-    "partido": "PP",
-    "texto": "MUNICIPIO DE ITATIRA (CE) – contrato com THIAGO FREITAS PROMOCOES ARTISTICAS LTDA: Contratação de apresentação"
-   },
-   {
-    "id": "pncp:13093786000180-2-000089/2026",
-    "valor_txt": "R$ 200.000,00",
+    "id": "pncp:09067562000127-2-000076/2026",
+    "valor_txt": "R$ 560.000,00",
     "situacao": "contratado",
     "partido": "UNIÃO",
-    "texto": "MUNICIPIO DE JAPARATUBA (SE) – contrato com MM PRODUCOES E MARKETING LTDA: CONTRATAÇÃO DE SHOW ARTÍSTICO DA BA"
+    "texto": "MUNICIPIO DE CATOLE DO ROCHA (PB) – contrato com MARI FERNANDEZ EVENTOS E PRODUCOES LTDA: Contratação de atraç"
    }
   ],
   "emendas_maiores_autores": [
    {
     "id": "emenda:autor:IRAJA:2026",
-    "valor_txt": "R$ 105.550.474,78",
+    "valor_txt": "R$ 106.832.166,78",
     "situacao": "pago",
     "partido": "PSD",
     "texto": "Sen. Irajá (PSD-TO): emendas pagas em 2026"
    },
    {
     "id": "emenda:autor:WELLINGTON FAGUNDES:2026",
-    "valor_txt": "R$ 85.033.048,07",
+    "valor_txt": "R$ 89.412.214,63",
     "situacao": "pago",
     "partido": "PL",
     "texto": "Sen. Wellington Fagundes (PL-MT): emendas pagas em 2026"
    },
    {
-    "id": "emenda:autor:WEVERTON:2026",
-    "valor_txt": "R$ 84.279.395,29",
+    "id": "emenda:autor:VANDERLAN CARDOSO:2026",
+    "valor_txt": "R$ 85.602.524,77",
     "situacao": "pago",
-    "partido": "PDT",
-    "texto": "Sen. Weverton (PDT-MA): emendas pagas em 2026"
+    "partido": "PSD",
+    "texto": "Sen. Vanderlan Cardoso (PSD-GO): emendas pagas em 2026"
    }
   ],
   "cota_maiores_notas": [
@@ -143,10 +143,10 @@
  },
  "log": [
   "prefeitos (TSE 2024): 5541 municípios",
-  "contratos (acervo PNCP): 1629",
-  "emendas 2026: 23059 fatos",
-  "emendas por função: 4007 fatos",
-  "cota Câmara: 582 parlamentares",
+  "contratos (acervo PNCP): 1643",
+  "emendas 2026: 23169 fatos",
+  "emendas por função: 4076 fatos",
+  "cota Câmara: 577 parlamentares",
   "cota Senado: 91 parlamentares",
   "métricas: cópia salva em dados/diag/metricas.json"
  ]
