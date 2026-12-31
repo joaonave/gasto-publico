@@ -139,6 +139,37 @@ def tabela_png(res, destino):
     return destino
 
 
+def _subir_card(img, espera_seg=120):
+    """30/12: o Buffer recusou o fio ("Image could not be read from its URL") porque a tabela era gerada na
+    rodada e o link apontava para o main antes do push. No GitHub Actions, sobe a imagem e espera o link responder."""
+    import os
+    import subprocess
+    import time
+    import requests
+    from . import publicar as pub
+    rel = str(img.relative_to(RAIZ))
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        git = ["git", "-C", str(RAIZ)]
+        subprocess.run(git + ["config", "user.name", "github-actions[bot]"], check=True)
+        subprocess.run(git + ["config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
+        subprocess.run(git + ["add", rel], check=True)
+        if subprocess.run(git + ["diff", "--cached", "--quiet"]).returncode:
+            subprocess.run(git + ["commit", "-m", "Tabela do fio semanal"], check=True)
+        subprocess.run(git + ["pull", "--rebase", "--autostash", "-X", "theirs", "origin", "main"], check=True)
+        subprocess.run(git + ["push", "origin", "HEAD:main"], check=True)
+    url = pub.REPO_RAW + rel
+    fim = time.time() + espera_seg
+    while True:
+        try:
+            if requests.head(url, timeout=15).status_code == 200:
+                return rel
+        except requests.RequestException:
+            pass
+        if time.time() > fim:
+            raise RuntimeError(f"tabela do fio não ficou acessível em {espera_seg}s: {url}")
+        time.sleep(10)
+
+
 def _estado():
     return json.loads(ESTADO.read_text(encoding="utf-8")) if ESTADO.exists() else {"feitos": [], "ancora": None}
 
@@ -207,7 +238,7 @@ def rodar(publicar=False, simular=None):
                     f"Abertura: {res['abertura_motivos'] or 'ok'}"]
             if publicar and not res["abertura_motivos"]:
                 img = tabela_png(res, RAIZ / "cards" / f"fio-{uf}-{date.today().isoformat()}.png")
-                r = pub.criar_fio(textos, str(img.relative_to(RAIZ)), due)
+                r = pub.criar_fio(textos, _subir_card(img), due)
                 est["feitos"].append(uf)
                 est.setdefault("agendados", []).append({"uf": uf, "buffer_id": r, "due": due})
                 rel.append(f"Agendado para {due} (Buffer {r})")

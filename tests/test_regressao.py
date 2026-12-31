@@ -745,3 +745,14 @@ def test_auditoria_retroativa_acumulado_que_cresceu_nao_diverge():
     assert cresceu[0][0] == "aviso"
     caiu = a._acumulou(p, [("segurar", "quem recebe: Portal mostra R$ 280,1 MILHÕES em 2026")])
     assert caiu[0][0] == "segurar"
+
+
+def test_fio_espera_a_tabela_estar_no_link(monkeypatch, tmp_path):
+    """30/12: o fio ia ao Buffer com link de imagem que ainda não existia no main."""
+    from robo import fios
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    img = fios.RAIZ / "cards" / "fio-teste.png"
+    codigos = iter([404, 404, 200])
+    monkeypatch.setattr("requests.head", lambda *a, **k: type("R", (), {"status_code": next(codigos)})())
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    assert fios._subir_card(img, espera_seg=60) == "cards/fio-teste.png"
