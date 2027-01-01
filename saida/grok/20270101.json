@@ -1,0 +1,116 @@
+{
+ "gerado_em": "2027-01-01T14:20-03:00",
+ "como_usar": {
+  "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
+  "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
+  "preparar": "git clone https://github.com/joaonave/gasto-publico && cd gasto-publico && pip install requests (depois, todo dia: git pull)",
+  "buscar_fatos": "python -m robo.buscar \"cidade ou parlamentar\" (não abra o fatos.json: gasta pool)",
+  "posts_do_canal": "python -m robo.verificar posts.json --modo post --historico ../historico.jsonl --registrar --publicar",
+  "formato_json": [
+   {
+    "alvo": "link do post/pauta no X",
+    "texto": "texto",
+    "fatos": [
+     "id do fato"
+    ]
+   }
+  ],
+  "divisao": "O código coleta, calcula, verifica e agenda no Buffer. O Grok lê o X, acha as pautas, escreve até 3 posts do canal, publicados pelo verificador. Sem respostas a outras contas."
+ },
+ "regras": [
+  "Post do canal: MANCHETE EM CAIXA ALTA na 1ª linha, comentário em texto normal, #GastoPublico, sem link (o código põe a fonte oficial no 1º comentário). Até 3 por rodada; fato já publicado reprova.",
+  "Sempre: até 280 caracteres, sem @, sem link no texto.",
+  "Só números que estão nos fatos citados (campo numeros). Cite os ids dos fatos usados.",
+  "Situação manda no verbo: 'contratado' = contratou/fechou contrato; 'empenhado' = reservou; 'pago' = pagou. Contrato não é pagamento. Publicidade (valor_e_teto) = 'de até'.",
+  "Sem palavra de acusação (corrupção, desvio, roubo, superfaturamento, fraude, crime, esquema...).",
+  "emenda_municipio/emenda_destino = prefeitura e fundos municipais. emenda_local_funcao = aplicada na cidade (pode ser gasto federal lá): escreva 'aplicadas em', nunca 'a prefeitura recebeu'. emenda_favorecido = empresa, entidade, estatal ou governo estadual que recebeu: pagamento a empresa não é irregular, não insinue nada.",
+  "Emenda Pix (transferência especial) aparece como 'Encargos especiais' na função: não diga para que área foi.",
+  "Mesmo critério para todos os partidos; o verificador reprova se um partido passar de 40% na semana.",
+  "Passe cada resposta pelo verificador antes de entregar; reescreva o que for reprovado."
+ ],
+ "desempenho_7_dias": [
+  {
+   "enviado": "2026-12-28T11:00:53.682Z",
+   "manchete": "EMENDAS PAGAS EM 2026 POR ESTADO: TO LIDERA COM R$ 52,5 MILHÕES POR PARLAMENTAR",
+   "link_x": "https://x.com/2125902334320431104/status/2137504050522259882",
+   "impressoes": 0,
+   "reacoes": 0,
+   "comentarios": 0,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-28T11:01:02.451Z"
+  },
+  {
+   "enviado": "2026-12-27T13:26:16.244Z",
+   "manchete": "EMENDAS PARA TRABALHO CAÍRAM 45% DE 2023 A 2025: R$ 66,64 MILHÕES",
+   "link_x": "https://x.com/2125902334320431104/status/2137178247708188934",
+   "impressoes": 3,
+   "reacoes": 0,
+   "comentarios": 1,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-28T02:04:40.947Z"
+  },
+  {
+   "enviado": "2026-12-27T12:11:16.216Z",
+   "manchete": "RANKING DA \"EMENDA PIX\" EM 2026: MARCOS ROGÉRIO LIDERA COM R$ 36,8 MILHÕES",
+   "link_x": "https://x.com/2125902334320431104/status/2137159373377905039",
+   "impressoes": 7,
+   "reacoes": 0,
+   "comentarios": 1,
+   "reposts": 0,
+   "cliques": 0,
+   "metricas_em": "2026-12-28T02:04:40.947Z"
+  }
+ ],
+ "destaques": {
+  "contratos_recentes_por_morador": [
+   {
+    "id": "pncp:08790172000118-2-000077/2026",
+    "valor_txt": "R$ 250.000,00",
+    "situacao": "contratado",
+    "partido": "PSB",
+    "texto": "MUNICIPIO DE SERRARIA (PB) – contrato com AGILIZZE PRODUCOES E EVENTOS LTDA: Contratação da Banda Encantu’s pa"
+   },
+   {
+    "id": "pncp:08309239000150-2-000074/2026",
+    "valor_txt": "R$ 350.000,00",
+    "situacao": "contratado",
+    "partido": "PT",
+    "texto": "MUNICIPIO DE JANDAIRA (RN) – contrato com MARCIA A FENOMENAL SHOWS LTDA: CONTRATAÇÃO DO SHOW DA CANTORA MÁRCIA"
+   },
+   {
+    "id": "pncp:45111952000110-2-000153/2026",
+    "valor_txt": "R$ 450.000,00",
+    "situacao": "contratado",
+    "partido": "MDB",
+    "texto": "MUNICIPIO DE UCHOA (SP) – contrato com MARIANA FAGUNDES PRODUCOES LTDA: CONTRATAÇÃO DE APRESENTAÇÃO MUSICAL DA"
+   },
+   {
+    "id": "pncp:11354180000126-2-000179/2026",
+    "valor_txt": "R$ 600.000,00",
+    "situacao": "contratado",
+    "partido": "REPUBLICANOS",
+    "texto": "MUNICIPIO DE SAO JOSE DO EGITO (PE) – contrato com REY VAQUEIRO PRODUCOES ARTISTICAS LTDA: Contratação de Empr"
+   },
+   {
+    "id": "pncp:09067562000127-2-000076/2026",
+    "valor_txt": "R$ 560.000,00",
+    "situacao": "contratado",
+    "partido": "UNIÃO",
+    "texto": "MUNICIPIO DE CATOLE DO ROCHA (PB) – contrato com MARI FERNANDEZ EVENTOS E PRODUCOES LTDA: Contratação de atraç"
+   }
+  ],
+  "emendas_maiores_autores": [],
+  "cota_maiores_notas": []
+ },
+ "log": [
+  "prefeitos (TSE 2024): 5541 municípios",
+  "contratos (acervo PNCP): 1632",
+  "emendas 2027: 0 fatos",
+  "emendas por função: 1603 fatos",
+  "cota Câmara: indisponível (404 Client Error: Not Found for url: https://www.camara.leg.br/cotas/Ano-2027.csv.zip)",
+  "cota Senado: 0 parlamentares",
+  "métricas: cópia salva em dados/diag/metricas.json"
+ ]
+}

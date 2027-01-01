@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-31T14:31-03:00",
+ "gerado_em": "2027-01-01T14:20-03:00",
  "como_usar": {
   "base_de_fatos": "https://github.com/joaonave/gasto-publico/releases/download/grok/fatos.json",
   "resumo_do_dia": "https://raw.githubusercontent.com/joaonave/gasto-publico/main/saida/grok/hoje.json",
@@ -80,11 +80,11 @@
     "texto": "MUNICIPIO DE JANDAIRA (RN) – contrato com MARCIA A FENOMENAL SHOWS LTDA: CONTRATAÇÃO DO SHOW DA CANTORA MÁRCIA"
    },
    {
-    "id": "pncp:85361863000147-2-000680/2026",
-    "valor_txt": "R$ 339.790,00",
+    "id": "pncp:45111952000110-2-000153/2026",
+    "valor_txt": "R$ 450.000,00",
     "situacao": "contratado",
-    "partido": "PL",
-    "texto": "MUNICIPIO DE PALMITOS (SC) – contrato com KOWALSKI PROMOCAO DE EVENTOS LTDA: CONTRATAÇÃO DA EMPRESA KOWALSKI P"
+    "partido": "MDB",
+    "texto": "MUNICIPIO DE UCHOA (SP) – contrato com MARIANA FAGUNDES PRODUCOES LTDA: CONTRATAÇÃO DE APRESENTAÇÃO MUSICAL DA"
    },
    {
     "id": "pncp:11354180000126-2-000179/2026",
@@ -101,53 +101,16 @@
     "texto": "MUNICIPIO DE CATOLE DO ROCHA (PB) – contrato com MARI FERNANDEZ EVENTOS E PRODUCOES LTDA: Contratação de atraç"
    }
   ],
-  "emendas_maiores_autores": [
-   {
-    "id": "emenda:autor:IRAJA:2026",
-    "valor_txt": "R$ 106.832.166,78",
-    "situacao": "pago",
-    "partido": "PSD",
-    "texto": "Sen. Irajá (PSD-TO): emendas pagas em 2026"
-   },
-   {
-    "id": "emenda:autor:WELLINGTON FAGUNDES:2026",
-    "valor_txt": "R$ 89.412.214,63",
-    "situacao": "pago",
-    "partido": "PL",
-    "texto": "Sen. Wellington Fagundes (PL-MT): emendas pagas em 2026"
-   },
-   {
-    "id": "emenda:autor:VANDERLAN CARDOSO:2026",
-    "valor_txt": "R$ 85.602.524,77",
-    "situacao": "pago",
-    "partido": "PSD",
-    "texto": "Sen. Vanderlan Cardoso (PSD-GO): emendas pagas em 2026"
-   }
-  ],
-  "cota_maiores_notas": [
-   {
-    "id": "cota:maior:Sen.:PROFESSORA DORINHA SEABRA:2026",
-    "valor_txt": "R$ 120.000,00",
-    "situacao": "pago",
-    "partido": "UNIÃO",
-    "texto": "Sen. Professora Dorinha Seabra (UNIÃO-TO): maior nota da cota em 2026 – Contratação de consultorias, assessori"
-   },
-   {
-    "id": "cota:maior:Sen.:STYVENSON VALENTIM:2026",
-    "valor_txt": "R$ 100.000,00",
-    "situacao": "pago",
-    "partido": "PODE",
-    "texto": "Sen. Styvenson Valentim (PODE-RN): maior nota da cota em 2026 – Divulgação da atividade parlamentar, PLANALTO "
-   }
-  ]
+  "emendas_maiores_autores": [],
+  "cota_maiores_notas": []
  },
  "log": [
   "prefeitos (TSE 2024): 5541 municípios",
-  "contratos (acervo PNCP): 1643",
-  "emendas 2026: 23169 fatos",
-  "emendas por função: 4076 fatos",
-  "cota Câmara: 577 parlamentares",
-  "cota Senado: 91 parlamentares",
+  "contratos (acervo PNCP): 1632",
+  "emendas 2027: 0 fatos",
+  "emendas por função: 1603 fatos",
+  "cota Câmara: indisponível (404 Client Error: Not Found for url: https://www.camara.leg.br/cotas/Ano-2027.csv.zip)",
+  "cota Senado: 0 parlamentares",
   "métricas: cópia salva em dados/diag/metricas.json"
  ]
 }
