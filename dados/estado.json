@@ -680,7 +680,10 @@
   "ranking-deputados-20261230",
   "area-CIENCIA E TECNOLOGIA-2025",
   "ranking-senadores-20261231",
-  "area-URBANISMO-2025"
+  "area-URBANISMO-2025",
+  "area-TRANSPORTE-2026",
+  "01005917000141-2-009943/2026",
+  "01005917000141-2-009944/2026"
  ],
  "contador_posts": 27,
  "cota_ids": [
@@ -14762,16 +14765,16 @@
   "CRISTIANE LOPES"
  ],
  "pos_raio_x": 43,
- "pub_dia": "2026-12-31",
+ "pub_dia": "2027-01-02",
  "pub_qtd": 2,
  "pub_cat": {
-  "ranking": 1,
-  "area": 1
+  "area": 1,
+  "show": 1
  },
  "manchetes_dia": {
-  "2026-12-31": [
-   "EMENDAS PARA URBANISMO SUBIRAM 38% DE 2023 A 2025: R$ 4,74 BILHÕES",
-   "SEN. IRAJÁ LIDERA O RANKING DE EMENDAS PAGAS EM 2026: R$ 106,8 MILHÕES"
+  "2027-01-02": [
+   "EMENDAS PARA TRANSPORTE CAÍRAM 89% EM 2026: R$ 15,45 MILHÕES",
+   "PREFEITURA DE BELA VISTA DE GOIAS (GO) CONTRATA SHOW DE PARANÁ POR R$ 450 MIL"
   ]
  },
  "raiox_dia": null,
@@ -14779,7 +14782,7 @@
   "GUSTAVO GAYER": "2026-11-27",
   "HUGO MOTTA": "2026-11-27"
  },
- "ultima_rodada": "2026-12-31",
+ "ultima_rodada": "2027-01-02",
  "ranking_dia": "2026-12-31",
  "ranking_pos": 2,
  "shows_vistos": [
@@ -14837,6 +14840,7 @@
   "MUNICIPIO DE JUCAS|LIMÃO|350000",
   "MUNICIPIO DE SAO MIGUEL DO ARAGUAIA|GOLFAO ZRT|280000",
   "MUNICIPIO DE CARPINA|GUSTTAVO LIMA|1500000",
-  "MUNICIPIO DE CARPINA|WESLEY SAFADÃO|1500000"
+  "MUNICIPIO DE CARPINA|WESLEY SAFADÃO|1500000",
+  "MUNICIPIO DE BELA VISTA DE GOIAS|PARANÁ|450000"
  ]
 }
