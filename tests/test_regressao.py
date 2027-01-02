@@ -131,15 +131,18 @@ def test_link_vai_no_primeiro_comentario_e_marca_nunca_some():
 
 
 def test_rankings_cabem_em_280_e_nao_quebram():
+    # 02/01/2027: usava o ano corrente; em janeiro o ranking do ano não sai (regra do robô) e o teste derrubava
+    # toda rodada. Agora usa o ano anterior, que tem pagamentos o ano todo.
+    ano = str(HOJE.year - 1)
     cad, linhas = {}, []
     for i in range(80):
         k = f"P{i}"
         cad[k] = {"nome": "Fulano de Tal Sobrenome", "cargo": "Dep." if i < 60 else "Sen.",
                   "partido": ["REPUBLICANOS", "SOLIDARIEDADE", "UNIÃO", "PL", "PT"][i % 5], "uf": ["MG", "SP", "BA", "RJ"][i % 4]}
-        linhas.append({"autor": k, "ano_mes": f"{HOJE.year}06", "pago": 1e6 * (i + 1), "tipo": ranking.PIX})
-    linhas.append({"autor": "BANCADA DE MINAS", "ano_mes": f"{HOJE.year}06", "pago": 1.8e10, "tipo": "Bancada"})
+        linhas.append({"autor": k, "ano_mes": f"{ano}06", "pago": 1e6 * (i + 1), "tipo": ranking.PIX})
+    linhas.append({"autor": "BANCADA DE MINAS", "ano_mes": f"{ano}06", "pago": 1.8e10, "tipo": "Bancada"})
     for v in ranking.VARIANTES:
-        f = ranking.fato(v, linhas, cad)
+        f = ranking.fato(v, linhas, cad, ano=ano)
         assert f, v
         f["nota"] = 99
         p = redacao.montar(f, True)
